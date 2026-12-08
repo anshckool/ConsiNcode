@@ -1,0 +1,623 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Plans — Student Playlist Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0C',
+        'on-background': '#F3F0F2',
+        'surface': '#121214',
+        'on-surface': '#F3F0F2',
+        'surface-elevated': '#1A1A1E',
+        'on-surface-elevated': '#F3F0F2',
+        'on-surface-muted': '#929093',
+        'border': '#242428',
+        'border-subtle': '#303032',
+        'primary': '#FACC15',
+        'on-primary': '#0B0B0C',
+        'primary-tint': '#231B00',
+        'success': '#22C55E',
+        'on-success': '#0B0B0C',
+        'error': '#DE3730',
+        'on-error': '#070707',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-sm { font-size: 16px; }
+    .icon-md { font-size: 18px; }
+    .icon-lg { font-size: 20px; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar (240px wide on desktop) -->
+    <aside class="w-full lg:w-60 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined icon-md text-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">TrackTube</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted mt-1">Playlist Learning Tracker</span>
+          </div>
+        </div>
+
+        <!-- Compact Streak Block -->
+        <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined icon-lg text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">2-day streak</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">17 days active total</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (Study Plans Active) -->
+        <nav aria-label="Main navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="../my-playlists/MyPlaylists.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_play</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">My Playlists</span>
+              </a>
+            </li>
+            <li>
+              <a href="../add-playlist-modal/AddPlaylistModal.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_add</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Add Playlist</span>
+              </a>
+            </li>
+            <li>
+              <a href="#study-plans" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-primary-tint text-primary border border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Study Plans</span>
+              </a>
+            </li>
+            <li>
+              <a href="#checklist" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">checklist</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Pinned TODAY'S GOALS Mini-Widget -->
+      <section aria-label="Today&#39;s Goals" class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TODAY&#39;S GOALS</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">0/0</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <input type="text" placeholder="Add a goal..." aria-label="Add a goal" class="flex-1 min-w-0 px-gutter-sm py-gutter-xs bg-background border border-border rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" aria-label="Add goal" class="w-8 h-8 shrink-0 inline-flex items-center justify-center bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">+</span>
+          </button>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">No goals yet today</p>
+      </section>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar -->
+      <header class="bg-surface border-b border-border px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Good evening, Ansh</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ansh.student@tracktube.app · Active Workspace</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span id="header-deadline-pill" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-full text-on-surface-muted font-label text-label-md tabular-nums">
+            <span data-design-text-token="label-md">• Web Dev Playlist • May 2, 2027 • <strong class="text-primary font-semibold">146</strong> days left</span>
+          </span>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 bg-surface-elevated text-on-surface-muted border border-border rounded-full transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area: Study Plans -->
+      <main class="p-page-margin flex flex-col gap-gutter-xl">
+
+        <!-- 1. Page Header Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Study Plans</h1>
+            <p id="plans-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">2 active plans</p>
+          </div>
+
+          <button id="open-create-plan-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">+ Create / Upload Plan</span>
+          </button>
+        </div>
+
+        <!-- 2. Active Study Plans List -->
+        <div id="plans-list" class="flex flex-col gap-gutter-xl">
+
+          <!-- Plan Card 1: Sigma Web Development Course (Behind) -->
+          <article data-plan-id="sigma-web-dev" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="plan-card bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+            <!-- Card Header -->
+            <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sigma Web Development Course</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">CodeWithHarry</p>
+              </div>
+
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="label-md" class="plan-status-badge font-label text-label-md px-gutter-md py-gutter-xs rounded bg-surface-elevated border border-border text-primary">Behind</span>
+                <button type="button" class="edit-plan-btn inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">edit</span>
+                  <span data-design-text-token="label-md">Edit</span>
+                </button>
+                <button type="button" class="delete-plan-btn inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-muted hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span>
+                  <span data-design-text-token="label-md">Delete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Plan Summary Row (4 Inline Tabular Stats) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Target Goal</span>
+                <span data-design-text-token="mono-sm" class="plan-goal-val font-mono text-mono-sm text-on-surface tabular-nums">30 Days • Jan 6, 2027</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Daily Commitment</span>
+                <span data-design-text-token="mono-sm" class="plan-commit-val font-mono text-mono-sm text-on-surface tabular-nums">2 lectures / day</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Today&#39;s Progress</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">1 / 2 lectures</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Deviation</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">-2 lectures behind</span>
+              </div>
+            </div>
+
+            <!-- Compact Pace Flow Bar -->
+            <div class="w-full pt-gutter-xs">
+              <svg viewBox="0 0 900 84" class="w-full h-20" role="img" aria-label="Pace flow bar showing behind ideal progress">
+                <line x1="24" y1="40" x2="876" y2="40" stroke="#3F3F46" stroke-width="2"></line>
+                <line x1="24" y1="35" x2="24" y2="45" stroke="#3F3F46" stroke-width="2"></line>
+                <line x1="420" y1="30" x2="420" y2="50" stroke="#929093" stroke-width="2"></line>
+                <line x1="876" y1="35" x2="876" y2="45" stroke="#3F3F46" stroke-width="2"></line>
+                <text x="24" y="64" fill="#929093" font-size="11" font-family="Instrument Sans, sans-serif" text-anchor="start">Start</text>
+                <text x="420" y="20" fill="#929093" font-size="11" font-family="Spline Sans Mono, monospace" text-anchor="middle">Today (Ideal: 20)</text>
+                <text x="876" y="64" fill="#929093" font-size="11" font-family="Instrument Sans, sans-serif" text-anchor="end">Target</text>
+                <line x1="420" y1="40" x2="420" y2="62" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 3"></line>
+                <polyline points="24,40 140,40 240,52 340,56 420,62" fill="none" stroke="#EF4444" stroke-width="2" stroke-linejoin="round"></polyline>
+                <circle cx="420" cy="62" r="4.5" fill="#EF4444" stroke="#121214" stroke-width="2"></circle>
+              </svg>
+            </div>
+
+            <!-- Card Footer -->
+            <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">113 checkpoints remaining • 27h 55m left</span>
+              <a href="../playlist-workspace/PlaylistWorkspace.html?playlist=sigma-web-dev" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Open Workspace →</a>
+            </footer>
+          </article>
+
+          <!-- Plan Card 2: Striver's A2Z DSA Course & Sheet (Ahead) -->
+          <article data-plan-id="striver-dsa" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="plan-card bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+            <!-- Card Header -->
+            <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Striver&#39;s A2Z DSA Course &amp; Sheet</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">take U forward</p>
+              </div>
+
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="label-md" class="plan-status-badge font-label text-label-md px-gutter-md py-gutter-xs rounded bg-surface-elevated border border-border text-success">Ahead</span>
+                <button type="button" class="edit-plan-btn inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">edit</span>
+                  <span data-design-text-token="label-md">Edit</span>
+                </button>
+                <button type="button" class="delete-plan-btn inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-muted hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span>
+                  <span data-design-text-token="label-md">Delete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Plan Summary Row (4 Inline Tabular Stats) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Target Goal</span>
+                <span data-design-text-token="mono-sm" class="plan-goal-val font-mono text-mono-sm text-on-surface tabular-nums">90 Days • Mar 14, 2027</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Daily Commitment</span>
+                <span data-design-text-token="mono-sm" class="plan-commit-val font-mono text-mono-sm text-on-surface tabular-nums">1h 30m / day</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Today&#39;s Progress</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">90m / 90m</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Deviation</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">+3 lectures ahead</span>
+              </div>
+            </div>
+
+            <!-- Compact Pace Flow Bar -->
+            <div class="w-full pt-gutter-xs">
+              <svg viewBox="0 0 900 84" class="w-full h-20" role="img" aria-label="Pace flow bar showing ahead of ideal progress">
+                <line x1="24" y1="48" x2="876" y2="48" stroke="#3F3F46" stroke-width="2"></line>
+                <line x1="24" y1="43" x2="24" y2="53" stroke="#3F3F46" stroke-width="2"></line>
+                <line x1="560" y1="38" x2="560" y2="58" stroke="#929093" stroke-width="2"></line>
+                <line x1="876" y1="43" x2="876" y2="53" stroke="#3F3F46" stroke-width="2"></line>
+                <text x="24" y="72" fill="#929093" font-size="11" font-family="Instrument Sans, sans-serif" text-anchor="start">Start</text>
+                <text x="560" y="72" fill="#929093" font-size="11" font-family="Spline Sans Mono, monospace" text-anchor="middle">Today (Ideal: 338)</text>
+                <text x="876" y="72" fill="#929093" font-size="11" font-family="Instrument Sans, sans-serif" text-anchor="end">Target</text>
+                <polyline points="24,48 180,48 310,34 450,26 560,18" fill="none" stroke="#22C55E" stroke-width="2" stroke-linejoin="round"></polyline>
+                <circle cx="560" cy="18" r="4.5" fill="#22C55E" stroke="#121214" stroke-width="2"></circle>
+              </svg>
+            </div>
+
+            <!-- Card Footer -->
+            <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">114 checkpoints remaining • 29h 40m left</span>
+              <a href="../playlist-workspace/PlaylistWorkspace.html?playlist=striver-dsa" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Open Workspace →</a>
+            </footer>
+          </article>
+
+        </div>
+
+        <!-- Empty State (Shown when all plans are deleted) -->
+        <section id="plans-empty" aria-label="Empty study plans state" class="hidden bg-surface border border-border rounded-lg p-section flex-col items-center justify-center gap-gutter-lg text-center">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">No study plans created yet</p>
+          <button id="empty-create-plan-btn" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">+ Create / Upload Plan</span>
+          </button>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <!-- 3. Create / Upload Study Plan Modal (Flat Dimmed Backdrop, No Blur) -->
+  <div id="plan-modal-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 items-center justify-center p-gutter-xl">
+    <div role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" class="w-full max-w-lg bg-surface border border-border rounded-lg flex flex-col">
+      <!-- Modal Header -->
+      <header class="px-gutter-xl py-gutter-lg border-b border-border flex items-center justify-between gap-gutter-md">
+        <h2 id="plan-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Create / Upload Study Plan</h2>
+        <button id="close-plan-modal-btn" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined icon-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Modal Body -->
+      <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Select Playlist -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="plan-playlist-select" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Select Playlist</label>
+          <select id="plan-playlist-select" class="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md text-body-sm text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <option value="sigma-web-dev">Sigma Web Development Course (131 videos)</option>
+            <option value="striver-dsa">Striver&#39;s A2Z DSA Course &amp; Sheet (455 videos)</option>
+            <option value="system-design">System Design Primer (38 videos)</option>
+          </select>
+        </div>
+
+        <!-- Mode Switch (2 Flat Tabs) -->
+        <div class="grid grid-cols-2 gap-gutter-sm" role="tablist" aria-label="Plan creation mode">
+          <button type="button" role="tab" aria-selected="true" data-tab="set" class="modal-tab-btn px-gutter-md py-gutter-sm rounded-md border border-primary bg-primary-tint text-primary font-label text-label-lg transition-colors duration-state-change">
+            Set Plan
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="upload" class="modal-tab-btn px-gutter-md py-gutter-sm rounded-md border border-border bg-surface-elevated text-on-surface-muted font-label text-label-lg hover:text-on-surface transition-colors duration-state-change">
+            Upload Plan
+          </button>
+        </div>
+
+        <!-- Tab 1: Set Plan -->
+        <div id="tab-panel-set" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="plan-days-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Completion Goal (days)</label>
+              <input id="plan-days-input" type="number" min="1" value="30" class="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="plan-commit-input" id="plan-commit-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Lectures per day</label>
+              <input id="plan-commit-input" type="number" min="1" value="2" class="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </div>
+
+          <!-- Daily Commitment Toggle -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Daily Commitment</span>
+            <div class="inline-flex items-center gap-gutter-xs">
+              <button type="button" data-commit-mode="lectures" class="commit-mode-btn px-gutter-md py-gutter-xs rounded border border-primary bg-primary-tint text-primary font-label text-label-md">
+                Lectures / day
+              </button>
+              <button type="button" data-commit-mode="time" class="commit-mode-btn px-gutter-md py-gutter-xs rounded border border-border bg-surface-elevated text-on-surface-muted font-label text-label-md hover:text-on-surface">
+                Time / day
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Math Check -->
+          <p id="live-math-readout" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted bg-surface-elevated border border-border rounded-md px-gutter-md py-gutter-sm tabular-nums">
+            131 lectures at 2/day = 66 days
+          </p>
+        </div>
+
+        <!-- Tab 2: Upload Plan -->
+        <div id="tab-panel-upload" class="hidden flex-col gap-gutter-md">
+          <label for="plan-file-input" class="cursor-pointer bg-surface-elevated border border-dashed border-border rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center hover:border-border-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined icon-lg text-on-surface-muted" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Click to upload plan file (.txt, .md, .csv)</span>
+            <input id="plan-file-input" type="file" accept=".txt,.md,.csv,.json" class="sr-only">
+          </label>
+
+          <!-- Clean Preview Box -->
+          <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">EXTRACTED PLAN PREVIEW</span>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Target Timeframe</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">30 Days</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Daily Commitment</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">2 lectures / day</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <footer class="px-gutter-xl py-gutter-lg border-t border-border flex items-center justify-end gap-gutter-md">
+        <button id="cancel-plan-modal-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md border border-border bg-surface-elevated text-on-surface-muted font-label text-label-lg hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          Cancel
+        </button>
+        <button id="save-plan-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md border border-primary bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          Save Plan
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('plan-modal-backdrop');
+      const openBtn = document.getElementById('open-create-plan-btn');
+      const emptyOpenBtn = document.getElementById('empty-create-plan-btn');
+      const closeBtn = document.getElementById('close-plan-modal-btn');
+      const cancelBtn = document.getElementById('cancel-plan-modal-btn');
+      const saveBtn = document.getElementById('save-plan-btn');
+
+      const tabButtons = document.querySelectorAll('.modal-tab-btn');
+      const panelSet = document.getElementById('tab-panel-set');
+      const panelUpload = document.getElementById('tab-panel-upload');
+
+      const playlistSelect = document.getElementById('plan-playlist-select');
+      const daysInput = document.getElementById('plan-days-input');
+      const commitInput = document.getElementById('plan-commit-input');
+      const commitLabel = document.getElementById('plan-commit-label');
+      const mathReadout = document.getElementById('live-math-readout');
+      const commitModeButtons = document.querySelectorAll('.commit-mode-btn');
+
+      const plansList = document.getElementById('plans-list');
+      const plansEmpty = document.getElementById('plans-empty');
+      const plansCount = document.getElementById('plans-count');
+
+      let commitMode = 'lectures';
+
+      const videoCounts = {
+        'sigma-web-dev': 131,
+        'striver-dsa': 455,
+        'system-design': 38,
+      };
+
+      function updateMath() {
+        const total = videoCounts[playlistSelect.value] || 131;
+        const val = Math.max(1, parseInt(commitInput.value || '1', 10));
+        if (commitMode === 'lectures') {
+          const days = Math.ceil(total / val);
+          mathReadout.textContent = total + ' lectures at ' + val + '/day = ' + days + ' days';
+        } else {
+          const totalMins = total * 19;
+          const days = Math.ceil(totalMins / val);
+          mathReadout.textContent = total + ' lectures at ' + val + ' mins/day = ' + days + ' days';
+        }
+      }
+
+      function updatePlansCount() {
+        const count = document.querySelectorAll('.plan-card').length;
+        plansCount.textContent = count + (count === 1 ? ' active plan' : ' active plans');
+        if (count === 0) {
+          plansList.classList.add('hidden');
+          plansEmpty.classList.remove('hidden');
+          plansEmpty.classList.add('flex');
+        } else {
+          plansList.classList.remove('hidden');
+          plansEmpty.classList.add('hidden');
+          plansEmpty.classList.remove('flex');
+        }
+      }
+
+      function openModal(planId) {
+        if (planId) playlistSelect.value = planId;
+        updateMath();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      openBtn.addEventListener('click', () => openModal());
+      if (emptyOpenBtn) emptyOpenBtn.addEventListener('click', () => openModal());
+      closeBtn.addEventListener('click', closeModal);
+      cancelBtn.addEventListener('click', closeModal);
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          tabButtons.forEach((b) => {
+            b.classList.remove('border-primary', 'bg-primary-tint', 'text-primary');
+            b.classList.add('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.remove('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+          btn.classList.add('border-primary', 'bg-primary-tint', 'text-primary');
+          btn.setAttribute('aria-selected', 'true');
+
+          if (tab === 'upload') {
+            panelSet.classList.add('hidden');
+            panelUpload.classList.remove('hidden');
+            panelUpload.classList.add('flex');
+          } else {
+            panelUpload.classList.add('hidden');
+            panelUpload.classList.remove('flex');
+            panelSet.classList.remove('hidden');
+          }
+        });
+      });
+
+      commitModeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          commitMode = btn.dataset.commitMode;
+          commitModeButtons.forEach((b) => {
+            b.classList.remove('border-primary', 'bg-primary-tint', 'text-primary');
+            b.classList.add('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+          });
+          btn.classList.remove('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+          btn.classList.add('border-primary', 'bg-primary-tint', 'text-primary');
+          commitLabel.textContent = commitMode === 'time' ? 'Minutes per day' : 'Lectures per day';
+          commitInput.value = commitMode === 'time' ? '60' : '2';
+          updateMath();
+        });
+      });
+
+      playlistSelect.addEventListener('change', updateMath);
+      commitInput.addEventListener('input', updateMath);
+
+      document.querySelectorAll('.edit-plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.plan-card');
+          openModal(card ? card.dataset.planId : undefined);
+        });
+      });
+
+      document.querySelectorAll('.delete-plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.plan-card');
+          if (card) card.remove();
+          updatePlansCount();
+        });
+      });
+
+      saveBtn.addEventListener('click', () => {
+        const id = playlistSelect.value;
+        const days = Math.max(1, parseInt(daysInput.value || '30', 10));
+        const val = Math.max(1, parseInt(commitInput.value || '2', 10));
+        const commitText = commitMode === 'time' ? val + ' mins / day' : val + ' lectures / day';
+        const card = document.querySelector('.plan-card[data-plan-id="' + id + '"]');
+        if (card) {
+          const goalEl = card.querySelector('.plan-goal-val');
+          const commitEl = card.querySelector('.plan-commit-val');
+          if (goalEl) goalEl.textContent = days + ' Days \u2022 Jan 6, 2027';
+          if (commitEl) commitEl.textContent = commitText;
+        }
+        try {
+          const plans = JSON.parse(localStorage.getItem('tracktube_study_plans') || '{}');
+          plans[id] = { days: days, commitText: commitText };
+          localStorage.setItem('tracktube_study_plans', JSON.stringify(plans));
+        } catch (err) {}
+        closeModal();
+      });
+    })();
+  </script>
+
+
+</body></html>

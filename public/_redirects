@@ -1,0 +1,13 @@
+# Cloudflare Pages SPA fallback routes (200 internal rewrite -> /index.html).
+# Note: Cloudflare Pages also falls back to /index.html natively when no 404.html exists,
+# and rejects `/* /index.html 200` as an infinite loop (error 10021).
+# Listing explicit client routes avoids error 10021 while /api/* is served by /functions/api/*
+# (configured via public/_routes.json and Cloudflare Pages Functions precedence).
+
+/overview     /index.html  200
+/playlists    /index.html  200
+/playlists/*  /index.html  200
+/playlist/*   /index.html  200
+/study-plans  /index.html  200
+/checklist    /index.html  200
+/add-playlist /index.html  200

@@ -1,0 +1,8 @@
+# Cloudflare Pages & Pages Functions configuration.
+# For local development with Functions + static SPA output:
+#   1. Put server secrets in `.dev.vars` (never commit `.dev.vars`)
+#   2. Build static assets (`npm run build`) and run `npx wrangler pages dev`
+
+name = "tracktube-playlist-tracker"
+compatibility_date = "2026-12-08"
+pages_build_output_dir = "./dist"

@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Checklist — Student Playlist Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0C',
+        'on-background': '#F3F0F2',
+        'surface': '#121214',
+        'on-surface': '#F3F0F2',
+        'surface-elevated': '#1A1A1E',
+        'on-surface-elevated': '#F3F0F2',
+        'on-surface-muted': '#929093',
+        'border': '#242428',
+        'border-subtle': '#303032',
+        'primary': '#FACC15',
+        'on-primary': '#0B0B0C',
+        'primary-tint': '#231B00',
+        'success': '#22C55E',
+        'on-success': '#0B0B0C',
+        'error': '#DE3730',
+        'on-error': '#070707',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-sm { font-size: 16px; }
+    .icon-md { font-size: 18px; }
+    .icon-lg { font-size: 20px; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar (240px wide on desktop) -->
+    <aside class="w-full lg:w-60 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined icon-md text-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">TrackTube</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted mt-1">Playlist Learning Tracker</span>
+          </div>
+        </div>
+
+        <!-- Compact Streak Block -->
+        <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined icon-lg text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">2-day streak</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">17 days active total</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (Checklist Active) -->
+        <nav aria-label="Main navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="../my-playlists/MyPlaylists.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_play</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">My Playlists</span>
+              </a>
+            </li>
+            <li>
+              <a href="../add-playlist-modal/AddPlaylistModal.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_add</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Add Playlist</span>
+              </a>
+            </li>
+            <li>
+              <a href="../study-plans/StudyPlans.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Study Plans</span>
+              </a>
+            </li>
+            <li>
+              <a href="#checklist" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-primary-tint text-primary border border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">checklist</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Pinned TODAY'S GOALS Mini-Widget -->
+      <section aria-label="Today&#39;s Goals" class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TODAY&#39;S GOALS</span>
+          <span id="sidebar-goals-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">4/7</span>
+        </div>
+        <form id="sidebar-goal-form" class="flex items-center gap-gutter-sm">
+          <input id="sidebar-goal-input" type="text" placeholder="Add a goal..." aria-label="Add a goal" class="flex-1 min-w-0 px-gutter-sm py-gutter-xs bg-background border border-border rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="submit" aria-label="Add goal" class="w-8 h-8 shrink-0 inline-flex items-center justify-center bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">+</span>
+          </button>
+        </form>
+        <p id="sidebar-goals-status" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">3 remaining today</p>
+      </section>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar -->
+      <header class="bg-surface border-b border-border px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Good evening, Ansh</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ansh.student@tracktube.app · Active Workspace</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-full text-on-surface-muted font-label text-label-md tabular-nums">
+            <span data-design-text-token="label-md">• Web Dev Playlist • May 2, 2027 • <strong class="text-primary font-semibold">146</strong> days left</span>
+          </span>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 bg-surface-elevated text-on-surface-muted border border-border rounded-full transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area: Personal Checklist -->
+      <main class="p-page-margin flex flex-col gap-gutter-xl">
+
+        <!-- 1. Page Header Bar -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Personal Checklist</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Monday, Dec 7, 2026</p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm w-60">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Progress</span>
+              <span id="header-progress-text" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">4 / 7 completed</span>
+            </div>
+            <div class="w-full h-2 bg-surface border border-border rounded-full overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-primary rounded-full" style="width: 57.14%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Add Task Bar (Top Card) -->
+        <section aria-label="Add Task" class="bg-surface border border-border rounded-lg p-gutter-lg">
+          <form id="add-task-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
+            <input id="task-title-input" type="text" placeholder="Add a daily task..." aria-label="Add a daily task" class="flex-1 min-w-0 px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <input id="task-deadline-input" type="text" placeholder="Set deadline (e.g. Today, 9:00 PM)" aria-label="Set deadline" class="w-full sm:w-56 px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="shrink-0 inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg">+ Add Task</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- 3. Task List Card (Main Content) -->
+        <section aria-label="Task List" data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+          <!-- Filter Tabs (Top of Card) -->
+          <div class="flex items-center gap-gutter-xl border-b border-border pb-gutter-md" role="tablist" aria-label="Filter tasks">
+            <button type="button" role="tab" aria-selected="true" data-filter="all" class="task-filter-tab font-label text-label-lg text-primary border-b-2 border-primary pb-gutter-xs transition-colors duration-state-change">
+              All
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-filter="pending" class="task-filter-tab font-label text-label-lg text-on-surface-muted hover:text-on-surface border-b-2 border-transparent pb-gutter-xs transition-colors duration-state-change">
+              Pending
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-filter="completed" class="task-filter-tab font-label text-label-lg text-on-surface-muted hover:text-on-surface border-b-2 border-transparent pb-gutter-xs transition-colors duration-state-change">
+              Completed
+            </button>
+          </div>
+
+          <!-- Task Rows (Vertical Stack) -->
+          <ul id="task-list" class="flex flex-col gap-gutter-sm w-full">
+
+            <!-- Pending Task 1 (Due Today - Yellow) -->
+            <li data-status="pending" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark task as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Finish Sigma Web Dev #04 &amp; #05</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <button type="button" class="edit-deadline-btn font-mono text-mono-sm text-primary tabular-nums hover:underline" title="Click to edit deadline">Today, 9:00 PM</button>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <!-- Pending Task 2 (Overdue - High-contrast Error Pill) -->
+            <li data-status="pending" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark task as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Practice 3 Sliding Window problems</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <button type="button" class="edit-deadline-btn font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-error text-on-error tabular-nums" title="Click to edit deadline">Overdue · Dec 6</button>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <!-- Pending Task 3 (Upcoming - Muted Gray) -->
+            <li data-status="pending" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark task as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Build HTML Semantic Form exercise</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <button type="button" class="edit-deadline-btn font-mono text-mono-sm text-on-surface-muted tabular-nums hover:text-on-surface" title="Click to edit deadline">Dec 10</button>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <!-- Completed Task 1 -->
+            <li data-status="completed" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark task as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface line-through opacity-80">Set up VS Code extensions &amp; Live Server</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Today, 10:30 AM</span>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <!-- Completed Task 2 -->
+            <li data-status="completed" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark task as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface line-through opacity-80">Review Two-Pointer notes from DSA Sheet</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Today, 1:15 PM</span>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <!-- Completed Task 3 -->
+            <li data-status="completed" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark task as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface line-through opacity-80">Watch Sigma Web Dev Tutorial #03</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Today, 4:00 PM</span>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <!-- Completed Task 4 -->
+            <li data-status="completed" class="task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark task as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface line-through opacity-80">Push HTML &amp; CSS practice repo to GitHub</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Today, 6:10 PM</span>
+                <button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+          </ul>
+
+          <!-- Empty State -->
+          <div id="tasks-empty" class="hidden py-section text-center">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">No tasks added yet</span>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const taskList = document.getElementById('task-list');
+      const tasksEmpty = document.getElementById('tasks-empty');
+      const addForm = document.getElementById('add-task-form');
+      const titleInput = document.getElementById('task-title-input');
+      const deadlineInput = document.getElementById('task-deadline-input');
+      const sidebarForm = document.getElementById('sidebar-goal-form');
+      const sidebarInput = document.getElementById('sidebar-goal-input');
+
+      const headerText = document.getElementById('header-progress-text');
+      const headerBar = document.getElementById('header-progress-bar');
+      const sidebarCounter = document.getElementById('sidebar-goals-counter');
+      const sidebarStatus = document.getElementById('sidebar-goals-status');
+      const filterTabs = document.querySelectorAll('.task-filter-tab');
+
+      let activeFilter = 'all';
+
+      function syncStats() {
+        const rows = Array.from(document.querySelectorAll('.task-row'));
+        const total = rows.length;
+        const done = rows.filter((r) => r.dataset.status === 'completed').length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        headerText.textContent = done + ' / ' + total + ' completed';
+        headerBar.style.width = pct + '%';
+        const isAllDone = total > 0 && done === total;
+        headerBar.classList.toggle('bg-success', isAllDone);
+        headerBar.classList.toggle('bg-primary', !isAllDone);
+        headerText.classList.toggle('text-success', isAllDone);
+        headerText.classList.toggle('text-primary', !isAllDone);
+
+        sidebarCounter.textContent = done + '/' + total;
+        sidebarStatus.textContent = (total - done) === 0 ? (total === 0 ? 'No goals yet today' : 'All goals complete') : (total - done) + ' remaining today';
+
+        let visible = 0;
+        rows.forEach((r) => {
+          const match = activeFilter === 'all' || r.dataset.status === activeFilter;
+          r.classList.toggle('hidden', !match);
+          if (match) visible += 1;
+        });
+
+        if (visible === 0) {
+          taskList.classList.add('hidden');
+          tasksEmpty.classList.remove('hidden');
+        } else {
+          taskList.classList.remove('hidden');
+          tasksEmpty.classList.add('hidden');
+        }
+
+        try {
+          const serialized = rows.map((r) => ({
+            text: r.querySelector('.task-title').textContent,
+            done: r.dataset.status === 'completed',
+          }));
+          localStorage.setItem('tracktube_checklist', JSON.stringify(serialized));
+        } catch (err) {}
+      }
+
+      function bindRow(row) {
+        const toggleBtn = row.querySelector('.toggle-task-btn');
+        const deleteBtn = row.querySelector('.delete-task-btn');
+        const deadlineBtn = row.querySelector('.edit-deadline-btn');
+        const titleEl = row.querySelector('.task-title');
+        const iconEl = toggleBtn.querySelector('.material-symbols-outlined');
+
+        toggleBtn.addEventListener('click', () => {
+          const isDone = row.dataset.status === 'completed';
+          if (isDone) {
+            row.dataset.status = 'pending';
+            row.classList.remove('bg-primary-tint', 'border-primary');
+            row.classList.add('bg-surface', 'border-border', 'hover:border-border-subtle');
+            toggleBtn.classList.remove('text-primary');
+            toggleBtn.classList.add('text-on-surface-muted', 'hover:text-on-surface');
+            iconEl.textContent = 'radio_button_unchecked';
+            iconEl.style.fontVariationSettings = '';
+            titleEl.classList.remove('line-through', 'opacity-80');
+          } else {
+            row.dataset.status = 'completed';
+            row.classList.remove('bg-surface', 'border-border', 'hover:border-border-subtle');
+            row.classList.add('bg-primary-tint', 'border-primary');
+            toggleBtn.classList.remove('text-on-surface-muted', 'hover:text-on-surface');
+            toggleBtn.classList.add('text-primary');
+            iconEl.textContent = 'check_circle';
+            iconEl.style.fontVariationSettings = "'FILL' 1";
+            titleEl.classList.add('line-through', 'opacity-80');
+          }
+          syncStats();
+        });
+
+        deleteBtn.addEventListener('click', () => {
+          row.remove();
+          syncStats();
+        });
+
+        if (deadlineBtn) {
+          deadlineBtn.addEventListener('click', () => {
+            const current = deadlineBtn.textContent;
+            const next = window.prompt('Update deadline (leave blank to clear):', current);
+            if (next !== null) {
+              deadlineBtn.textContent = next.trim() || 'No deadline';
+              deadlineBtn.className = next.trim().toLowerCase().includes('today')
+                ? 'edit-deadline-btn font-mono text-mono-sm text-primary tabular-nums hover:underline'
+                : 'edit-deadline-btn font-mono text-mono-sm text-on-surface-muted tabular-nums hover:text-on-surface';
+            }
+          });
+        }
+      }
+
+      function createTask(title, deadline) {
+        const trimmed = title.trim();
+        if (!trimmed) return;
+        const dl = (deadline || '').trim() || 'Today';
+        const isToday = dl.toLowerCase().includes('today');
+
+        const li = document.createElement('li');
+        li.dataset.status = 'pending';
+        li.className = 'task-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change';
+        li.innerHTML =
+          '<div class="flex items-center gap-gutter-md min-w-0">' +
+            '<button type="button" class="toggle-task-btn shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark task as complete">' +
+              '<span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>' +
+            '</button>' +
+            '<span class="task-title font-body text-body-md text-on-surface"></span>' +
+          '</div>' +
+          '<div class="flex items-center gap-gutter-md shrink-0">' +
+            '<button type="button" class="edit-deadline-btn font-mono text-mono-sm ' + (isToday ? 'text-primary' : 'text-on-surface-muted') + ' tabular-nums hover:underline"></button>' +
+            '<button type="button" class="delete-task-btn inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Delete task">' +
+              '<span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>' +
+            '</button>' +
+          '</div>';
+        li.querySelector('.task-title').textContent = trimmed;
+        li.querySelector('.edit-deadline-btn').textContent = dl;
+        taskList.prepend(li);
+        bindRow(li);
+        syncStats();
+      }
+
+      document.querySelectorAll('.task-row').forEach(bindRow);
+
+      addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        createTask(titleInput.value, deadlineInput.value);
+        titleInput.value = '';
+        deadlineInput.value = '';
+      });
+
+      sidebarForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        createTask(sidebarInput.value, 'Today');
+        sidebarInput.value = '';
+      });
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.dataset.filter;
+          filterTabs.forEach((t) => {
+            t.classList.remove('text-primary', 'border-primary');
+            t.classList.add('text-on-surface-muted', 'border-transparent');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.remove('text-on-surface-muted', 'border-transparent');
+          tab.classList.add('text-primary', 'border-primary');
+          tab.setAttribute('aria-selected', 'true');
+          syncStats();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

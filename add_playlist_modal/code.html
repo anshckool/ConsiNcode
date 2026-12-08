@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Playlist Modal — Student Playlist Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0C',
+        'on-background': '#F3F0F2',
+        'surface': '#121214',
+        'on-surface': '#F3F0F2',
+        'surface-elevated': '#1A1A1E',
+        'on-surface-elevated': '#F3F0F2',
+        'on-surface-muted': '#929093',
+        'border': '#242428',
+        'border-subtle': '#303032',
+        'primary': '#FACC15',
+        'on-primary': '#0B0B0C',
+        'primary-tint': '#231B00',
+        'success': '#22C55E',
+        'on-success': '#0B0B0C',
+        'error': '#DE3730',
+        'on-error': '#070707',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-sm { font-size: 16px; }
+    .icon-md { font-size: 18px; }
+    .icon-lg { font-size: 20px; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Underlying App Shell (Dimmed Context) -->
+    <aside class="w-full lg:w-60 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-[1024px]" aria-hidden="true" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined icon-md text-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface leading-none">TrackTube</span>
+            <span class="font-label text-label-sm text-on-surface-muted mt-1">Playlist Learning Tracker</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined icon-lg text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">local_fire_department</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface tabular-nums">2-day streak</span>
+            <span class="font-label text-label-md text-on-surface-muted tabular-nums">17 days active total</span>
+          </div>
+        </div>
+
+        <nav>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted">
+                <span class="material-symbols-outlined icon-md">dashboard</span>
+                <span class="font-body text-body-md">Overview</span>
+              </span>
+            </li>
+            <li>
+              <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted">
+                <span class="material-symbols-outlined icon-md">playlist_play</span>
+                <span class="font-body text-body-md">My Playlists</span>
+              </span>
+            </li>
+            <li>
+              <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-primary-tint text-primary border border-primary">
+                <span class="material-symbols-outlined icon-md">playlist_add</span>
+                <span class="font-body text-body-md">Add Playlist</span>
+              </span>
+            </li>
+            <li>
+              <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted">
+                <span class="material-symbols-outlined icon-md">calendar_today</span>
+                <span class="font-body text-body-md">Study Plans</span>
+              </span>
+            </li>
+            <li>
+              <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted">
+                <span class="material-symbols-outlined icon-md">checklist</span>
+                <span class="font-body text-body-md">Checklist</span>
+              </span>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TODAY&#39;S GOALS</span>
+          <span class="font-mono text-mono-sm text-primary tabular-nums">0/0</span>
+        </div>
+        <p class="font-body text-body-sm text-on-surface-muted">No goals yet today</p>
+      </div>
+    </aside>
+
+    <!-- Background Workspace Placeholder -->
+    <div class="flex-1 min-w-0 flex flex-col" aria-hidden="true">
+      <header class="bg-surface border-b border-border px-page-margin py-gutter-lg flex items-center justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-headline-md text-on-surface">Good evening, Ansh</span>
+          <span class="font-body text-body-sm text-on-surface-muted">ansh.student@tracktube.app · Active Workspace</span>
+        </div>
+        <span class="px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-full text-on-surface-muted font-label text-label-md tabular-nums">• Web Dev Playlist • May 2, 2027 • <strong class="text-primary">146</strong> days left</span>
+      </header>
+
+      <div class="p-page-margin grid grid-cols-6 gap-gutter-sm opacity-40">
+        <div class="bg-surface border border-border rounded-lg p-gutter-md h-28"></div>
+        <div class="bg-surface border border-border rounded-lg p-gutter-md h-28"></div>
+        <div class="bg-surface border border-border rounded-lg p-gutter-md h-28"></div>
+        <div class="bg-surface border border-border rounded-lg p-gutter-md h-28"></div>
+        <div class="bg-surface border border-border rounded-lg p-gutter-md h-28"></div>
+        <div class="bg-surface border border-border rounded-lg p-gutter-md h-28"></div>
+      </div>
+    </div>
+
+    <!-- Flat Dimmed Backdrop (No Blur / No Glassmorphism) -->
+    <div class="fixed inset-0 z-40 bg-background/80 flex items-center justify-center p-gutter-xl">
+
+      <!-- Add Playlist Modal -->
+      <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-lg bg-surface border border-border rounded-lg flex flex-col">
+        <!-- Modal Header -->
+        <header class="px-gutter-xl py-gutter-lg border-b border-border flex items-center justify-between gap-gutter-md">
+          <h1 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Add Playlist</h1>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface hover:border-border-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Modal Body -->
+        <div class="p-gutter-xl flex flex-col gap-gutter-xl">
+
+          <!-- URL Input Row -->
+          <div class="flex flex-col gap-gutter-sm">
+            <label for="playlist-url-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">YouTube Playlist URL</label>
+            <div class="flex items-center gap-gutter-sm">
+              <input id="playlist-url-input" type="url" value="https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz" placeholder="https://www.youtube.com/playlist?list=..." class="flex-1 min-w-0 px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <button id="fetch-playlist-btn" type="button" class="shrink-0 px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-lg text-on-surface hover:border-border-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg">Fetch</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Playlist Preview Box -->
+          <section aria-label="Playlist Preview" id="playlist-preview-box" class="bg-surface-elevated border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Striver&#39;s A2Z DSA Course &amp; Sheet</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">take U forward</p>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider px-gutter-sm py-gutter-xs rounded bg-primary-tint border border-primary text-primary shrink-0">Fetched</span>
+            </div>
+
+            <!-- 3 Tabular Metadata Values -->
+            <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-border">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Total Videos</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">455</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Total Duration</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">118h 40m</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Avg Video Length</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">15m 39s</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Optional Initial Study Plan Section -->
+          <section aria-label="Optional Initial Study Plan" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">INITIAL STUDY PLAN</h2>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Optional</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <!-- Target Timeframe -->
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="timeframe-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Target Timeframe (days)</label>
+                <input id="timeframe-input" type="number" min="1" value="90" class="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+
+              <!-- Daily Pace Value -->
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="pace-input" id="pace-input-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Lectures / day</label>
+                <input id="pace-input" type="number" min="1" value="5" class="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+            </div>
+
+            <!-- Mode Toggle -->
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Daily Mode</span>
+              <div class="inline-flex items-center gap-gutter-xs" role="group" aria-label="Study plan daily mode">
+                <button type="button" data-mode="lectures" aria-pressed="true" class="plan-mode-btn px-gutter-md py-gutter-xs rounded border border-primary bg-primary-tint text-primary font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Lectures / day</span>
+                </button>
+                <button type="button" data-mode="time" aria-pressed="false" class="plan-mode-btn px-gutter-md py-gutter-xs rounded border border-border bg-surface-elevated text-on-surface-muted font-label text-label-md hover:text-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Time / day</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <footer class="px-gutter-xl py-gutter-lg border-t border-border flex items-center justify-end gap-gutter-md">
+          <button id="cancel-modal-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md border border-border bg-surface-elevated text-on-surface-muted font-label text-label-lg hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button id="import-playlist-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-lg py-gutter-sm rounded-md border border-primary bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Import Playlist</span>
+          </button>
+        </footer>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const modeButtons = document.querySelectorAll('.plan-mode-btn');
+      const paceLabel = document.getElementById('pace-input-label');
+      const paceInput = document.getElementById('pace-input');
+      const timeframeInput = document.getElementById('timeframe-input');
+      const cancelBtn = document.getElementById('cancel-modal-btn');
+      const importBtn = document.getElementById('import-playlist-btn');
+
+      let activeMode = 'lectures';
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.mode || 'lectures';
+          modeButtons.forEach((b) => {
+            b.classList.remove('border-primary', 'bg-primary-tint', 'text-primary');
+            b.classList.add('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.remove('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+          btn.classList.add('border-primary', 'bg-primary-tint', 'text-primary');
+          btn.setAttribute('aria-pressed', 'true');
+
+          if (activeMode === 'time') {
+            paceLabel.textContent = 'Minutes / day';
+            paceInput.value = '60';
+          } else {
+            paceLabel.textContent = 'Lectures / day';
+            paceInput.value = '5';
+          }
+        });
+      });
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          window.location.href = '../my-playlists/MyPlaylists.html';
+        });
+      }
+
+      if (importBtn) {
+        importBtn.addEventListener('click', () => {
+          const days = parseInt(timeframeInput.value || '90', 10);
+          const paceVal = parseInt(paceInput.value || '5', 10);
+          const newPlaylist = {
+            id: 'striver-dsa-' + Date.now(),
+            title: "Striver's A2Z DSA Course & Sheet",
+            creator: 'take U forward',
+            totalVideos: 455,
+            totalDuration: '118h 40m',
+            avgLength: '15m 39s',
+            pace: activeMode === 'time' ? paceVal + 'm/day' : paceVal + '/day',
+            targetDays: days,
+            targetDate: 'Mar 14, 2027',
+            pct: 0,
+          };
+          try {
+            const saved = JSON.parse(localStorage.getItem('tracktube_playlists') || '[]');
+            saved.push(newPlaylist);
+            localStorage.setItem('tracktube_playlists', JSON.stringify(saved));
+          } catch (err) {}
+          window.location.href = '../playlist-workspace/PlaylistWorkspace.html?playlist=' + encodeURIComponent(newPlaylist.id);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

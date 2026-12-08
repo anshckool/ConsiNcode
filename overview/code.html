@@ -1,0 +1,603 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — Student Playlist Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0C',
+        'on-background': '#F3F0F2',
+        'surface': '#121214',
+        'on-surface': '#F3F0F2',
+        'surface-elevated': '#1A1A1E',
+        'on-surface-elevated': '#F3F0F2',
+        'on-surface-muted': '#929093',
+        'border': '#242428',
+        'border-subtle': '#303032',
+        'primary': '#FACC15',
+        'on-primary': '#0B0B0C',
+        'primary-tint': '#231B00',
+        'success': '#22C55E',
+        'on-success': '#0B0B0C',
+        'error': '#DE3730',
+        'on-error': '#070707',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-sm { font-size: 16px; }
+    .icon-md { font-size: 18px; }
+    .icon-lg { font-size: 20px; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar (240px wide on desktop) -->
+    <aside class="w-full lg:w-60 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined icon-md text-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">TrackTube</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted mt-1">Playlist Learning Tracker</span>
+          </div>
+        </div>
+
+        <!-- Compact Streak Block -->
+        <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined icon-lg text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">2-day streak</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">17 days active total</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="#overview" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-primary-tint text-primary border border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="../playlist-workspace/PlaylistWorkspace.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_play</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">My Playlists</span>
+              </a>
+            </li>
+            <li>
+              <a href="#add-playlist" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_add</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Add Playlist</span>
+              </a>
+            </li>
+            <li>
+              <a href="#study-plans" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Study Plans</span>
+              </a>
+            </li>
+            <li>
+              <a href="#checklist" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">checklist</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Pinned TODAY'S GOALS Mini-Widget -->
+      <section aria-label="Today&#39;s Goals" class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TODAY&#39;S GOALS</span>
+          <span id="sidebar-goals-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">0/0</span>
+        </div>
+        <form id="sidebar-goal-form" class="flex items-center gap-gutter-sm">
+          <input id="sidebar-goal-input" type="text" placeholder="Add a goal..." aria-label="Add a goal" class="flex-1 min-w-0 px-gutter-sm py-gutter-xs bg-background border border-border rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="submit" aria-label="Add goal" class="w-8 h-8 shrink-0 inline-flex items-center justify-center bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">+</span>
+          </button>
+        </form>
+        <p id="sidebar-goals-empty" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">No goals yet today</p>
+      </section>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar -->
+      <header class="bg-surface border-b border-border px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Good evening, Ansh</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ansh.student@tracktube.app · Active Workspace</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <!-- Deadline Countdown Pill -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-full text-on-surface-muted font-label text-label-md tabular-nums">
+            <span data-design-text-token="label-md">• Web Dev Playlist • May 2, 2027 • <strong class="text-primary font-semibold">146</strong> days left</span>
+          </span>
+
+          <!-- Minimal Circular Notification Bell Icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 bg-surface-elevated text-on-surface-muted border border-border rounded-full transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area (Overview) -->
+      <main class="p-page-margin flex flex-col gap-gutter-xl">
+
+        <!-- Top Row: Asymmetric Split (~72% Left KPI Row, ~28% Right Daily Goals Card) -->
+        <section aria-label="Key Metrics and Daily Goals" class="grid grid-cols-1 xl:grid-cols-[minmax(0,2.57fr)_minmax(0,1fr)] gap-gutter-xl items-start">
+
+          <!-- Left (~72%): 6 Equal-Width KPI Stat Cards in One Horizontal Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
+            <!-- KPI 1 -->
+            <article class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">CHECKPOINTS DONE</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">18</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">of 131 videos</span>
+              </div>
+            </article>
+
+            <!-- KPI 2 -->
+            <article class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">OVERALL PROGRESS</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">42%</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">2 playlists active</span>
+              </div>
+            </article>
+
+            <!-- KPI 3 -->
+            <article class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TIME COMPLETED</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">14h 20m</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">watched so far</span>
+              </div>
+            </article>
+
+            <!-- KPI 4 -->
+            <article class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TIME REMAINING</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">27h 55m</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">at 1.25x speed</span>
+              </div>
+            </article>
+
+            <!-- KPI 5 -->
+            <article class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">DAYS REMAINING</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">30</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Target: Jan 6, 2027</span>
+              </div>
+            </article>
+
+            <!-- KPI 6 -->
+            <article class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">DAILY TARGET</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">2/day</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">lectures per day</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right (~28%): Daily Goals Card with 1px Yellow Border -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Daily Goals</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Dec 7, 2026</span>
+            </header>
+
+            <!-- Slim Progress Bar + 0 / 0 done -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Progress</span>
+                <span id="card-goals-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">0 / 0 done</span>
+              </div>
+              <div class="w-full h-1.5 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div id="card-goals-bar" class="h-full bg-primary rounded-full" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Add Goal Form -->
+            <form id="card-goal-form" class="flex flex-col gap-gutter-sm">
+              <input id="card-goal-input" type="text" placeholder="Add a goal..." aria-label="Add a daily goal" class="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg transition-opacity duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg">+ Add Goal</span>
+              </button>
+            </form>
+
+            <!-- Empty State / Goals List -->
+            <div id="card-goals-empty" class="bg-surface-elevated border border-border rounded-md p-gutter-md text-center">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">No goals yet!</span>
+            </div>
+            <ul id="card-goals-list" class="hidden flex-col gap-gutter-xs"></ul>
+          </article>
+
+        </section>
+
+        <!-- Pace & Schedule Flow Card -->
+        <section aria-label="Pace and Schedule Flow" data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
+            <div class="flex items-center gap-gutter-md">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">PACE &amp; SCHEDULE FLOW</h2>
+              <span id="flow-status-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-surface-elevated border border-border text-on-surface-muted tabular-nums">Behind Ideal (−2 videos)</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs" role="group" aria-label="Flow state preview">
+              <button type="button" data-flow="ahead" class="flow-mode-btn px-gutter-sm py-gutter-xs rounded border border-border bg-surface-elevated text-on-surface-muted font-label text-label-md transition-colors duration-state-change hover:text-on-surface">Ahead</button>
+              <button type="button" data-flow="ontrack" class="flow-mode-btn px-gutter-sm py-gutter-xs rounded border border-border bg-surface-elevated text-on-surface-muted font-label text-label-md transition-colors duration-state-change hover:text-on-surface">On Track</button>
+              <button type="button" data-flow="behind" aria-pressed="true" class="flow-mode-btn px-gutter-sm py-gutter-xs rounded border border-primary bg-primary-tint text-primary font-label text-label-md transition-colors duration-state-change">Behind</button>
+            </div>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 900 124" class="w-full h-32" role="img" aria-label="Horizontal ideal baseline and actual progress branch">
+              <!-- Horizontal Ideal Line (Baseline) -->
+              <line x1="40" y1="62" x2="860" y2="62" stroke="#3F3F46" stroke-width="2"></line>
+
+              <!-- Key Interval Ticks on Baseline -->
+              <line x1="40" y1="56" x2="40" y2="68" stroke="#3F3F46" stroke-width="2"></line>
+              <line x1="230" y1="58" x2="230" y2="66" stroke="#3F3F46" stroke-width="1"></line>
+              <line x1="640" y1="58" x2="640" y2="66" stroke="#3F3F46" stroke-width="1"></line>
+              <line x1="860" y1="56" x2="860" y2="68" stroke="#3F3F46" stroke-width="2"></line>
+
+              <!-- Crisp Vertical Tick for Today's Ideal Checkpoint -->
+              <line x1="420" y1="48" x2="420" y2="76" stroke="#929093" stroke-width="2"></line>
+
+              <!-- Baseline Labels -->
+              <text x="40" y="86" fill="#929093" font-size="11" font-family="Instrument Sans, sans-serif" text-anchor="start">Day 1</text>
+              <text x="420" y="38" fill="#929093" font-size="11" font-family="Spline Sans Mono, monospace" text-anchor="middle">Today (Ideal: 20)</text>
+              <text x="860" y="86" fill="#929093" font-size="11" font-family="Instrument Sans, sans-serif" text-anchor="end">Target (Jan 6, 2027)</text>
+
+              <!-- Thin Vertical Dashed Connector (Behind Ideal Gap) -->
+              <line id="flow-gap-line" x1="420" y1="62" x2="420" y2="94" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 3"></line>
+
+              <!-- Actual Progress Branch (Your Flow) -->
+              <polyline id="flow-branch-line" points="40,62 145,62 225,78 320,84 420,94" fill="none" stroke="#EF4444" stroke-width="2" stroke-linejoin="round"></polyline>
+
+              <!-- Current Position Node -->
+              <circle id="flow-end-node" cx="420" cy="94" r="5" fill="#EF4444" stroke="#121214" stroke-width="2"></circle>
+
+              <!-- Current Position Label -->
+              <text id="flow-end-label" x="434" y="98" fill="#EF4444" font-size="11" font-family="Spline Sans Mono, monospace" text-anchor="start">Actual: 18 (-2 gap)</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Middle Full-Width Card: PROGRESS SUMMARY -->
+        <section aria-label="Progress Summary" data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="pb-gutter-md border-b border-border">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">PROGRESS SUMMARY</h2>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+            <!-- Playlist 1 -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sigma Web Development</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">42%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 42%;"></div>
+              </div>
+            </div>
+
+            <!-- Playlist 2 -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">DSA Playlist</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">75%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 75%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Full-Width Card: PLAYLIST BREAKDOWN -->
+        <section aria-label="Playlist Breakdown" data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="pb-gutter-md border-b border-border">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">PLAYLIST BREAKDOWN</h2>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-gutter-xl gap-y-gutter-lg">
+            <!-- Section 1 (100% Green) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">HTML &amp; Semantic Structure</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">100%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-success rounded-full w-full"></div>
+              </div>
+            </div>
+
+            <!-- Section 2 (100% Green) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">CSS Layouts, Flexbox &amp; Grid</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">100%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-success rounded-full w-full"></div>
+              </div>
+            </div>
+
+            <!-- Section 3 (64% Yellow) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">JavaScript Fundamentals &amp; DOM</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">64%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 64%;"></div>
+              </div>
+            </div>
+
+            <!-- Section 4 (28% Yellow) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Async JS, Fetch &amp; APIs</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">28%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 28%;"></div>
+              </div>
+            </div>
+
+            <!-- Section 5 (100% Green) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Arrays, Hashing &amp; Two Pointers</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">100%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-success rounded-full w-full"></div>
+              </div>
+            </div>
+
+            <!-- Section 6 (45% Yellow) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Trees, Graphs &amp; Dynamic Programming</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">45%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 45%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const goals = [];
+      const sidebarForm = document.getElementById('sidebar-goal-form');
+      const sidebarInput = document.getElementById('sidebar-goal-input');
+      const sidebarCounter = document.getElementById('sidebar-goals-counter');
+      const sidebarEmpty = document.getElementById('sidebar-goals-empty');
+
+      const cardForm = document.getElementById('card-goal-form');
+      const cardInput = document.getElementById('card-goal-input');
+      const cardCounter = document.getElementById('card-goals-counter');
+      const cardBar = document.getElementById('card-goals-bar');
+      const cardEmpty = document.getElementById('card-goals-empty');
+      const cardList = document.getElementById('card-goals-list');
+
+      function renderGoals() {
+        const total = goals.length;
+        const done = goals.filter((g) => g.done).length;
+        sidebarCounter.textContent = done + '/' + total;
+        cardCounter.textContent = done + ' / ' + total + ' done';
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        cardBar.style.width = pct + '%';
+        cardBar.classList.toggle('bg-success', total > 0 && done === total);
+        cardBar.classList.toggle('bg-primary', !(total > 0 && done === total));
+
+        if (total === 0) {
+          sidebarEmpty.classList.remove('hidden');
+          cardEmpty.classList.remove('hidden');
+          cardList.classList.add('hidden');
+        } else {
+          sidebarEmpty.classList.add('hidden');
+          cardEmpty.classList.add('hidden');
+          cardList.classList.remove('hidden');
+          cardList.classList.add('flex');
+        }
+
+        cardList.innerHTML = '';
+        goals.forEach((g, idx) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs bg-surface-elevated border border-border rounded';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'inline-flex items-center justify-center shrink-0 ' + (g.done ? 'text-primary' : 'text-on-surface-muted');
+          btn.innerHTML = '<span class="material-symbols-outlined icon-sm">' + (g.done ? 'check_circle' : 'radio_button_unchecked') + '</span>';
+          btn.addEventListener('click', () => {
+            goals[idx].done = !goals[idx].done;
+            renderGoals();
+          });
+          const span = document.createElement('span');
+          span.className = 'font-body text-body-sm ' + (g.done ? 'line-through text-on-surface-muted' : 'text-on-surface');
+          span.textContent = g.text;
+          li.appendChild(btn);
+          li.appendChild(span);
+          cardList.appendChild(li);
+        });
+      }
+
+      function addGoal(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        goals.push({ text: trimmed, done: false });
+        renderGoals();
+      }
+
+      sidebarForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addGoal(sidebarInput.value);
+        sidebarInput.value = '';
+      });
+
+      cardForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addGoal(cardInput.value);
+        cardInput.value = '';
+      });
+
+      const flowStates = {
+        ahead: {
+          badge: 'Ahead of Ideal (+3 videos)',
+          points: '40,62 145,62 225,46 320,38 420,28',
+          color: '#22C55E',
+          cy: '28',
+          label: 'Actual: 23 (+3 ahead)',
+          labelY: '32',
+          showGap: false,
+        },
+        ontrack: {
+          badge: 'On Track (0 gap)',
+          points: '40,62 420,62',
+          color: '#FACC15',
+          cy: '62',
+          label: 'Actual: 20 (on track)',
+          labelY: '54',
+          showGap: false,
+        },
+        behind: {
+          badge: 'Behind Ideal (\u22122 videos)',
+          points: '40,62 145,62 225,78 320,84 420,94',
+          color: '#EF4444',
+          cy: '94',
+          label: 'Actual: 18 (-2 gap)',
+          labelY: '98',
+          showGap: true,
+        },
+      };
+
+      const flowButtons = document.querySelectorAll('.flow-mode-btn');
+      const flowBadge = document.getElementById('flow-status-badge');
+      const flowBranch = document.getElementById('flow-branch-line');
+      const flowGap = document.getElementById('flow-gap-line');
+      const flowNode = document.getElementById('flow-end-node');
+      const flowLabel = document.getElementById('flow-end-label');
+
+      flowButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const state = flowStates[btn.dataset.flow];
+          if (!state) return;
+
+          flowButtons.forEach((b) => {
+            b.classList.remove('border-primary', 'bg-primary-tint', 'text-primary');
+            b.classList.add('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.remove('border-border', 'bg-surface-elevated', 'text-on-surface-muted');
+          btn.classList.add('border-primary', 'bg-primary-tint', 'text-primary');
+          btn.setAttribute('aria-pressed', 'true');
+
+          flowBadge.textContent = state.badge;
+          flowBranch.setAttribute('points', state.points);
+          flowBranch.setAttribute('stroke', state.color);
+          flowNode.setAttribute('cy', state.cy);
+          flowNode.setAttribute('fill', state.color);
+          flowLabel.setAttribute('y', state.labelY);
+          flowLabel.setAttribute('fill', state.color);
+          flowLabel.textContent = state.label;
+          flowGap.style.display = state.showGap ? 'inline' : 'none';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

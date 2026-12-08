@@ -1,0 +1,571 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playlist Workspace — Student Playlist Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0C',
+        'on-background': '#F3F0F2',
+        'surface': '#121214',
+        'on-surface': '#F3F0F2',
+        'surface-elevated': '#1A1A1E',
+        'on-surface-elevated': '#F3F0F2',
+        'on-surface-muted': '#929093',
+        'border': '#242428',
+        'border-subtle': '#303032',
+        'primary': '#FACC15',
+        'on-primary': '#0B0B0C',
+        'primary-tint': '#231B00',
+        'success': '#22C55E',
+        'on-success': '#0B0B0C',
+        'error': '#DE3730',
+        'on-error': '#070707',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-sm { font-size: 16px; }
+    .icon-md { font-size: 18px; }
+    .icon-lg { font-size: 20px; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar (240px on desktop) -->
+    <aside class="w-full lg:w-60 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-primary-tint border border-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined icon-md text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">TrackTube</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted mt-1">Study Tracker</span>
+          </div>
+        </div>
+
+        <!-- Streak Block -->
+        <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined icon-lg text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">12 Day Streak</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Daily habit active</span>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">2/2</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="#overview" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="#playlists" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-primary-tint text-primary border border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_play</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">My Playlists</span>
+              </a>
+            </li>
+            <li>
+              <a href="#schedule" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Study Schedule</span>
+              </a>
+            </li>
+            <li>
+              <a href="#analytics" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">bar_chart</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom TODAY'S GOALS Mini-Widget -->
+      <section aria-label="Today&#39;s Goals" class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TODAY&#39;S GOALS</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">100%</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Lectures</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">2 / 2</span>
+          </div>
+          <div class="w-full h-1.5 bg-background rounded-full overflow-hidden border border-border">
+            <div class="h-full bg-success rounded-full w-full"></div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-border">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Watch time</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">45m / 45m</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar -->
+      <header class="bg-surface border-b border-border px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Good morning, Aarav</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Playlist Workspace · Active Course</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <!-- Active Deadline Countdown Pill -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md text-on-surface font-label text-label-md tabular-nums">
+            <span class="material-symbols-outlined icon-sm text-primary" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md">Deadline: 30d left</span>
+          </span>
+
+          <!-- Notification Bell Icon Button -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 bg-surface-elevated text-on-surface-muted border border-border rounded-md transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area: 2-Column Asymmetric Split (~65% Left, ~35% Right) -->
+      <main class="p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-gutter-xl items-start">
+
+        <!-- Left Column (~65% width): Single Main Playlist Card -->
+        <section aria-label="Playlist Checkpoints" data-component-id="card-playlist-main" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-xl">
+          <!-- Playlist Card Header -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-xl pb-gutter-xl border-b border-border">
+            <div class="flex flex-col gap-gutter-md min-w-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Sigma Web Development Course</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">CodeWithHarry</p>
+              </div>
+
+              <!-- 3 Subtle Dark Pill Badges -->
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">131 Videos</span>
+                </span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">42h 15m</span>
+                </span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">Avg 19m</span>
+                </span>
+              </div>
+
+              <!-- Flat Inline Playback Speed Selector -->
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs" role="group" aria-label="Playback speed">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted mr-gutter-xs">Speed:</span>
+                <button type="button" data-speed="1" data-component-id="button-speed-default" data-component-type="button" data-component-variant="tertiary" class="speed-btn inline-flex items-center justify-center px-gutter-md py-gutter-xs bg-surface-elevated text-on-surface-muted border border-border rounded font-mono text-mono-sm tabular-nums transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle">
+                  <span data-design-text-token="mono-sm">1x</span>
+                </button>
+                <button type="button" data-speed="1.25" aria-pressed="true" data-component-id="button-speed-active" data-component-type="button" data-component-variant="secondary" class="speed-btn inline-flex items-center justify-center px-gutter-md py-gutter-xs bg-primary-tint text-primary border border-primary rounded font-mono text-mono-sm tabular-nums transition-colors duration-state-change">
+                  <span data-design-text-token="mono-sm">1.25x</span>
+                </button>
+                <button type="button" data-speed="1.5" data-component-id="button-speed-default" data-component-type="button" data-component-variant="tertiary" class="speed-btn inline-flex items-center justify-center px-gutter-md py-gutter-xs bg-surface-elevated text-on-surface-muted border border-border rounded font-mono text-mono-sm tabular-nums transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle">
+                  <span data-design-text-token="mono-sm">1.5x</span>
+                </button>
+                <button type="button" data-speed="1.75" data-component-id="button-speed-default" data-component-type="button" data-component-variant="tertiary" class="speed-btn inline-flex items-center justify-center px-gutter-md py-gutter-xs bg-surface-elevated text-on-surface-muted border border-border rounded font-mono text-mono-sm tabular-nums transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle">
+                  <span data-design-text-token="mono-sm">1.75x</span>
+                </button>
+                <button type="button" data-speed="2" data-component-id="button-speed-default" data-component-type="button" data-component-variant="tertiary" class="speed-btn inline-flex items-center justify-center px-gutter-md py-gutter-xs bg-surface-elevated text-on-surface-muted border border-border rounded font-mono text-mono-sm tabular-nums transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle">
+                  <span data-design-text-token="mono-sm">2x</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Flat Circular Progress Ring (42%) -->
+            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center self-start" aria-label="Playlist completion 42%">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#242428" stroke-width="6"></circle>
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#FACC15" stroke-width="6" stroke-linecap="butt" stroke-dasharray="213.628" stroke-dashoffset="123.904"></circle>
+              </svg>
+              <span data-design-text-token="headline-md" class="absolute font-headline text-headline-md text-on-surface tabular-nums">42%</span>
+            </div>
+          </div>
+
+          <!-- Checkpoint List -->
+          <ul id="checkpoint-list" data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="flex flex-col gap-gutter-sm w-full">
+            <!-- Completed Row #01 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark #01 as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-primary shrink-0">#01</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface">Installing VS Code &amp; How Websites Work</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">18:42</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #01 on YouTube" class="text-on-surface-muted hover:text-primary transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Completed Row #02 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark #02 as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-primary shrink-0">#02</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface">Your First HTML Website</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">24:15</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #02 on YouTube" class="text-on-surface-muted hover:text-primary transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Completed Row #03 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-primary-tint border border-primary rounded-md transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-primary" aria-label="Mark #03 as incomplete">
+                  <span class="material-symbols-outlined icon-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-primary shrink-0">#03</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface">Basic Structure of an HTML Website</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">16:08</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #03 on YouTube" class="text-on-surface-muted hover:text-primary transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Incomplete Row #04 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark #04 as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-on-surface-muted shrink-0">#04</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface-muted">Heading, Paragraphs and Links</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">19:34</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #04 on YouTube" class="text-on-surface-muted hover:text-on-surface transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Incomplete Row #05 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark #05 as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-on-surface-muted shrink-0">#05</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface-muted">Image, Lists, and Tables in HTML</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">21:47</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #05 on YouTube" class="text-on-surface-muted hover:text-on-surface transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Incomplete Row #06 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark #06 as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-on-surface-muted shrink-0">#06</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface-muted">SEO and Core Web Vitals in HTML</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">15:29</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #06 on YouTube" class="text-on-surface-muted hover:text-on-surface transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Incomplete Row #07 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark #07 as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-on-surface-muted shrink-0">#07</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface-muted">Forms and input tags in HTML</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">22:11</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #07 on YouTube" class="text-on-surface-muted hover:text-on-surface transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Incomplete Row #08 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark #08 as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-on-surface-muted shrink-0">#08</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface-muted">Inline &amp; Block Elements in HTML</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">14:52</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #08 on YouTube" class="text-on-surface-muted hover:text-on-surface transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Incomplete Row #09 -->
+            <li class="checkpoint-row flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-surface border border-border rounded-md hover:border-border-subtle transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <button type="button" class="toggle-check shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface" aria-label="Mark #09 as complete">
+                  <span class="material-symbols-outlined icon-lg" aria-hidden="true">radio_button_unchecked</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="seq-num font-mono text-mono-sm tabular-nums text-on-surface-muted shrink-0">#09</span>
+                <span data-design-text-token="body-md" class="row-title font-body text-body-md text-on-surface-muted">Id &amp; Classes in HTML</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-muted">17:19</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open video #09 on YouTube" class="text-on-surface-muted hover:text-on-surface transition-colors duration-state-change inline-flex items-center">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Right Column (~35% width): Two Stacked Cards -->
+        <div class="flex flex-col gap-gutter-xl">
+
+          <!-- Top Card: STUDY PLAN -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">STUDY PLAN</h2>
+              <a href="#edit-plan" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">Upload / Edit Plan</a>
+            </header>
+
+            <!-- Summary Grid -->
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Target Timeframe</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">30 Days</span>
+              </div>
+              <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Daily Mode</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">2 lectures/day</span>
+              </div>
+            </div>
+
+            <!-- Two Slim Horizontal Progress Bars -->
+            <div class="flex flex-col gap-gutter-lg pt-gutter-xs">
+              <!-- Checkpoints Completed (Yellow) -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Checkpoints Completed</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">(18 / 131)</span>
+                </div>
+                <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 13.74%;"></div>
+                </div>
+              </div>
+
+              <!-- Today's Target (Green 100%) -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Today&#39;s Target</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">(2 / 2)</span>
+                </div>
+                <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div class="h-full bg-success rounded-full w-full"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bottom Card: TIME ANALYSIS -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TIME ANALYSIS</h2>
+            </header>
+
+            <dl class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Total Duration</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">33h 48m</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Time Completed</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">11h 28m</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Time Remaining</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">22h 20m</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Remaining Checkpoints</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">113 videos</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Average Video Length</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">19m 21s</dd>
+              </div>
+              <div class="pt-gutter-md border-t border-border flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Projected Finish Date</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">Jan 6, 2027</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Required Daily Pace</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">45 mins / day</dd>
+              </div>
+            </dl>
+          </article>
+
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const speedButtons = document.querySelectorAll('.speed-btn');
+      const activeClasses = ['bg-primary-tint', 'text-primary', 'border-primary'];
+      const defaultClasses = ['bg-surface-elevated', 'text-on-surface-muted', 'border-border', 'hover:text-on-surface', 'hover:border-border-subtle'];
+
+      speedButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speedButtons.forEach((b) => {
+            b.classList.remove(...activeClasses);
+            b.classList.add(...defaultClasses);
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.remove(...defaultClasses);
+          btn.classList.add(...activeClasses);
+          btn.setAttribute('aria-pressed', 'true');
+        });
+      });
+
+      const checkButtons = document.querySelectorAll('.toggle-check');
+      checkButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.checkpoint-row');
+          const icon = btn.querySelector('.material-symbols-outlined');
+          const seq = row.querySelector('.seq-num');
+          const title = row.querySelector('.row-title');
+          const isCompleted = row.classList.contains('bg-primary-tint');
+
+          if (isCompleted) {
+            row.classList.remove('bg-primary-tint', 'border-primary');
+            row.classList.add('bg-surface', 'border-border', 'hover:border-border-subtle');
+            btn.classList.remove('text-primary');
+            btn.classList.add('text-on-surface-muted', 'hover:text-on-surface');
+            icon.textContent = 'radio_button_unchecked';
+            icon.style.fontVariationSettings = '';
+            seq.classList.remove('text-primary');
+            seq.classList.add('text-on-surface-muted');
+            title.classList.remove('text-on-surface');
+            title.classList.add('text-on-surface-muted');
+          } else {
+            row.classList.remove('bg-surface', 'border-border', 'hover:border-border-subtle');
+            row.classList.add('bg-primary-tint', 'border-primary');
+            btn.classList.remove('text-on-surface-muted', 'hover:text-on-surface');
+            btn.classList.add('text-primary');
+            icon.textContent = 'check_circle';
+            icon.style.fontVariationSettings = "'FILL' 1";
+            seq.classList.remove('text-on-surface-muted');
+            seq.classList.add('text-primary');
+            title.classList.remove('text-on-surface-muted');
+            title.classList.add('text-on-surface');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

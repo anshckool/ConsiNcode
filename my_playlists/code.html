@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Playlists — Student Playlist Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0C',
+        'on-background': '#F3F0F2',
+        'surface': '#121214',
+        'on-surface': '#F3F0F2',
+        'surface-elevated': '#1A1A1E',
+        'on-surface-elevated': '#F3F0F2',
+        'on-surface-muted': '#929093',
+        'border': '#242428',
+        'border-subtle': '#303032',
+        'primary': '#FACC15',
+        'on-primary': '#0B0B0C',
+        'primary-tint': '#231B00',
+        'success': '#22C55E',
+        'on-success': '#0B0B0C',
+        'error': '#DE3730',
+        'on-error': '#070707',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-sm { font-size: 16px; }
+    .icon-md { font-size: 18px; }
+    .icon-lg { font-size: 20px; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar (240px wide on desktop) -->
+    <aside class="w-full lg:w-60 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined icon-md text-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">TrackTube</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted mt-1">Playlist Learning Tracker</span>
+          </div>
+        </div>
+
+        <!-- Compact Streak Block -->
+        <div class="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined icon-lg text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">2-day streak</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">17 days active total</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="#my-playlists" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-primary-tint text-primary border border-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_play</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">My Playlists</span>
+              </a>
+            </li>
+            <li>
+              <a href="../add-playlist-modal/AddPlaylistModal.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">playlist_add</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Add Playlist</span>
+              </a>
+            </li>
+            <li>
+              <a href="#study-plans" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Study Plans</span>
+              </a>
+            </li>
+            <li>
+              <a href="#checklist" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+                <span class="material-symbols-outlined icon-md" aria-hidden="true">checklist</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Pinned TODAY'S GOALS Mini-Widget -->
+      <section aria-label="Today&#39;s Goals" class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">TODAY&#39;S GOALS</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">0/0</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <input type="text" placeholder="Add a goal..." aria-label="Add a goal" class="flex-1 min-w-0 px-gutter-sm py-gutter-xs bg-background border border-border rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" aria-label="Add goal" class="w-8 h-8 shrink-0 inline-flex items-center justify-center bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">+</span>
+          </button>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">No goals yet today</p>
+      </section>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar -->
+      <header class="bg-surface border-b border-border px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Good evening, Ansh</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ansh.student@tracktube.app · Active Workspace</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-full text-on-surface-muted font-label text-label-md tabular-nums">
+            <span data-design-text-token="label-md">• Web Dev Playlist • May 2, 2027 • <strong class="text-primary font-semibold">146</strong> days left</span>
+          </span>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 bg-surface-elevated text-on-surface-muted border border-border rounded-full transition-colors duration-state-change hover:text-on-surface hover:border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area: My Playlists -->
+      <main class="p-page-margin flex flex-col gap-gutter-xl">
+
+        <!-- Page Header Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex items-baseline gap-gutter-md">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">My Playlists</h1>
+            <span id="playlists-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">3 playlists</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-lg">
+            <!-- Minimal Text Filter Tabs -->
+            <div class="flex items-center gap-gutter-sm" role="tablist" aria-label="Filter playlists">
+              <button type="button" role="tab" aria-selected="true" data-filter="all" class="filter-tab px-gutter-md py-gutter-xs rounded font-label text-label-md text-primary bg-primary-tint border border-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-md">All</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-filter="in-progress" class="filter-tab px-gutter-md py-gutter-xs rounded font-label text-label-md text-on-surface-muted border border-border bg-surface hover:text-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-md">In Progress</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-filter="completed" class="filter-tab px-gutter-md py-gutter-xs rounded font-label text-label-md text-on-surface-muted border border-border bg-surface hover:text-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Completed</span>
+              </button>
+            </div>
+
+            <!-- Solid Yellow + Add Playlist Button -->
+            <a href="../add-playlist-modal/AddPlaylistModal.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg">+ Add Playlist</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Playlists Grid (2-Column Flat Card Grid) -->
+        <div id="playlists-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+
+          <!-- Card 1: Sigma Web Development Course (In Progress 42%) -->
+          <article data-playlist-id="sigma-web-dev" data-status="in-progress" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="playlist-card cursor-pointer bg-surface border border-border rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:border-border-subtle transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-lg">
+              <!-- Top Row -->
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sigma Web Development Course</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">CodeWithHarry</p>
+                </div>
+
+                <!-- Minimal ••• Menu Button -->
+                <div class="relative shrink-0">
+                  <button type="button" aria-label="Playlist options" aria-expanded="false" class="card-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface hover:border-border-subtle transition-colors duration-state-change">
+                    <span class="material-symbols-outlined icon-md" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div class="card-menu-dropdown hidden absolute right-0 mt-gutter-xs w-44 bg-surface-elevated border border-border rounded-md py-gutter-xs z-20">
+                    <a href="../playlist-workspace/PlaylistWorkspace.html" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface hover:bg-surface">Edit Study Plan</a>
+                    <button type="button" class="delete-playlist-btn w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-error hover:bg-surface">Delete Playlist</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadata Pills -->
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">131 Videos</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">42h 15m</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">2/day</span>
+              </div>
+
+              <!-- Progress Section -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">18 / 131 checkpoints</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">42%</span>
+                </div>
+                <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 42%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <footer class="pt-gutter-md border-t border-border flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">27h 55m left · Target: Jan 6, 2027</span>
+              <a href="../playlist-workspace/PlaylistWorkspace.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change shrink-0">Open →</a>
+            </footer>
+          </article>
+
+          <!-- Card 2: Striver's A2Z DSA Course & Sheet (In Progress 75%) -->
+          <article data-status="in-progress" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="playlist-card bg-surface border border-border rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-lg">
+              <!-- Top Row -->
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Striver&#39;s A2Z DSA Course &amp; Sheet</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">take U forward</p>
+                </div>
+
+                <!-- Minimal ••• Menu Button -->
+                <div class="relative shrink-0">
+                  <button type="button" aria-label="Playlist options" aria-expanded="false" class="card-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface hover:border-border-subtle transition-colors duration-state-change">
+                    <span class="material-symbols-outlined icon-md" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div class="card-menu-dropdown hidden absolute right-0 mt-gutter-xs w-44 bg-surface-elevated border border-border rounded-md py-gutter-xs z-20">
+                    <a href="../playlist-workspace/PlaylistWorkspace.html" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface hover:bg-surface">Edit Study Plan</a>
+                    <button type="button" class="delete-playlist-btn w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-error hover:bg-surface">Delete Playlist</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadata Pills -->
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">455 Videos</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">118h 40m</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">5/day</span>
+              </div>
+
+              <!-- Progress Section -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">341 / 455 checkpoints</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">75%</span>
+                </div>
+                <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 75%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <footer class="pt-gutter-md border-t border-border flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">29h 40m left · Target: Mar 14, 2027</span>
+              <a href="../playlist-workspace/PlaylistWorkspace.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change shrink-0">Open →</a>
+            </footer>
+          </article>
+
+          <!-- Card 3: System Design Primer (Completed 100% Green) -->
+          <article data-playlist-id="system-design" data-status="completed" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="playlist-card cursor-pointer bg-surface border border-border rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:border-border-subtle transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-lg">
+              <!-- Top Row -->
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">System Design Primer</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Gaurav Sen</p>
+                </div>
+
+                <!-- Minimal ••• Menu Button -->
+                <div class="relative shrink-0">
+                  <button type="button" aria-label="Playlist options" aria-expanded="false" class="card-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface hover:border-border-subtle transition-colors duration-state-change">
+                    <span class="material-symbols-outlined icon-md" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div class="card-menu-dropdown hidden absolute right-0 mt-gutter-xs w-44 bg-surface-elevated border border-border rounded-md py-gutter-xs z-20">
+                    <a href="../playlist-workspace/PlaylistWorkspace.html" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface hover:bg-surface">Edit Study Plan</a>
+                    <button type="button" class="delete-playlist-btn w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-error hover:bg-surface">Delete Playlist</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadata Pills -->
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">38 Videos</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">12h 10m</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">1h/day</span>
+              </div>
+
+              <!-- Progress Section -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">38 / 38 checkpoints</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">100%</span>
+                </div>
+                <div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div class="h-full bg-success rounded-full w-full"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <footer class="pt-gutter-md border-t border-border flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">0h 00m left · Target: Nov 28, 2026</span>
+              <a href="../playlist-workspace/PlaylistWorkspace.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change shrink-0">Open →</a>
+            </footer>
+          </article>
+
+        </div>
+
+        <!-- Empty State (Shown when no playlists match or all are deleted) -->
+        <section id="playlists-empty" aria-label="Empty playlists state" class="hidden bg-surface border border-border rounded-lg p-section flex-col items-center justify-center gap-gutter-lg text-center">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">No playlists added yet</p>
+          <a href="../add-playlist-modal/AddPlaylistModal.html" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">+ Add Playlist</span>
+          </a>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const grid = document.getElementById('playlists-grid');
+      const emptyState = document.getElementById('playlists-empty');
+      const countEl = document.getElementById('playlists-count');
+
+      let activeFilter = 'all';
+
+      function bindCardEvents(card) {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.card-menu-btn') || e.target.closest('.card-menu-dropdown') || e.target.closest('a')) return;
+          const id = card.dataset.playlistId || 'sigma-web-dev';
+          window.location.href = '../playlist-workspace/PlaylistWorkspace.html?playlist=' + encodeURIComponent(id);
+        });
+
+        const menuBtn = card.querySelector('.card-menu-btn');
+        if (menuBtn) {
+          menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const dropdown = menuBtn.nextElementSibling;
+            const wasOpen = !dropdown.classList.contains('hidden');
+            document.querySelectorAll('.card-menu-dropdown').forEach((d) => d.classList.add('hidden'));
+            if (!wasOpen) dropdown.classList.remove('hidden');
+          });
+        }
+
+        const delBtn = card.querySelector('.delete-playlist-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = card.dataset.playlistId;
+            try {
+              const saved = JSON.parse(localStorage.getItem('tracktube_playlists') || '[]');
+              localStorage.setItem('tracktube_playlists', JSON.stringify(saved.filter((p) => p.id !== id)));
+            } catch (err) {}
+            card.remove();
+            updateView();
+          });
+        }
+      }
+
+      function loadImportedPlaylists() {
+        let imported = [];
+        try {
+          imported = JSON.parse(localStorage.getItem('tracktube_playlists') || '[]');
+        } catch (err) {
+          imported = [];
+        }
+        imported.forEach((p) => {
+          if (document.querySelector('[data-playlist-id="' + p.id + '"]')) return;
+          const article = document.createElement('article');
+          article.dataset.playlistId = p.id;
+          article.dataset.status = p.pct === 100 ? 'completed' : 'in-progress';
+          article.className = 'playlist-card cursor-pointer bg-surface border border-border rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:border-border-subtle transition-colors duration-state-change';
+          article.innerHTML =
+            '<div class="flex flex-col gap-gutter-lg">' +
+              '<div class="flex items-start justify-between gap-gutter-md">' +
+                '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+                  '<h2 class="font-headline text-headline-md text-on-surface">' + p.title + '</h2>' +
+                  '<p class="font-body text-body-sm text-on-surface-muted">' + p.creator + '</p>' +
+                '</div>' +
+                '<div class="relative shrink-0">' +
+                  '<button type="button" aria-label="Playlist options" class="card-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined icon-md">more_horiz</span></button>' +
+                  '<div class="card-menu-dropdown hidden absolute right-0 mt-gutter-xs w-44 bg-surface-elevated border border-border rounded-md py-gutter-xs z-20">' +
+                    '<a href="../playlist-workspace/PlaylistWorkspace.html?playlist=' + encodeURIComponent(p.id) + '" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface hover:bg-surface">Edit Study Plan</a>' +
+                    '<button type="button" class="delete-playlist-btn w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-error hover:bg-surface">Delete Playlist</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-gutter-sm">' +
+                '<span class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">' + p.totalVideos + ' Videos</span>' +
+                '<span class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">' + p.totalDuration + '</span>' +
+                '<span class="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted tabular-nums">' + p.pace + '</span>' +
+              '</div>' +
+              '<div class="flex flex-col gap-gutter-sm">' +
+                '<div class="flex items-center justify-between gap-gutter-md">' +
+                  '<span class="font-body text-body-sm text-on-surface-muted tabular-nums">0 / ' + p.totalVideos + ' checkpoints</span>' +
+                  '<span class="font-mono text-mono-md text-primary tabular-nums">0%</span>' +
+                '</div>' +
+                '<div class="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 0%;"></div></div>' +
+              '</div>' +
+            '</div>' +
+            '<footer class="pt-gutter-md border-t border-border flex items-center justify-between gap-gutter-md">' +
+              '<span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">' + p.totalDuration + ' left &middot; Target: ' + p.targetDate + '</span>' +
+              '<a href="../playlist-workspace/PlaylistWorkspace.html?playlist=' + encodeURIComponent(p.id) + '" class="font-label text-label-lg text-on-surface hover:text-primary shrink-0">Open &rarr;</a>' +
+            '</footer>';
+          grid.appendChild(article);
+        });
+      }
+
+      function updateView() {
+        const cards = Array.from(document.querySelectorAll('.playlist-card'));
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const matches = activeFilter === 'all' || card.dataset.status === activeFilter;
+          card.classList.toggle('hidden', !matches);
+          if (matches) visibleCount += 1;
+        });
+
+        countEl.textContent = cards.length + (cards.length === 1 ? ' playlist' : ' playlists');
+        if (visibleCount === 0) {
+          grid.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+        } else {
+          grid.classList.remove('hidden');
+          emptyState.classList.add('hidden');
+          emptyState.classList.remove('flex');
+        }
+      }
+
+      loadImportedPlaylists();
+      document.querySelectorAll('.playlist-card').forEach(bindCardEvents);
+      updateView();
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.dataset.filter;
+          filterTabs.forEach((t) => {
+            t.classList.remove('text-primary', 'bg-primary-tint', 'border-primary');
+            t.classList.add('text-on-surface-muted', 'border-border', 'bg-surface');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.remove('text-on-surface-muted', 'border-border', 'bg-surface');
+          tab.classList.add('text-primary', 'bg-primary-tint', 'border-primary');
+          tab.setAttribute('aria-selected', 'true');
+          updateView();
+        });
+      });
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.card-menu-dropdown').forEach((d) => d.classList.add('hidden'));
+      });
+    })();
+  </script>
+
+
+</body></html>
