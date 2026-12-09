@@ -57,13 +57,6 @@ export function OverviewPage({
     }
   }
 
-  const flowBadgeColor =
-    activePlaylist?.paceFlow.status === 'ahead'
-      ? 'text-success border-success'
-      : activePlaylist?.paceFlow.status === 'behind'
-        ? 'text-error border-error'
-        : 'text-primary border-primary';
-
   return (
     <main className="p-page-margin flex flex-col gap-gutter-xl">
       {/* Top Row: Asymmetric Split (~72% Left KPI Row, ~28% Right Daily Goals Card) */}
@@ -280,34 +273,17 @@ export function OverviewPage({
       </section>
 
       {/* Pace & Schedule Flow Card */}
-      <section
-        aria-label="Pace and Schedule Flow"
-        className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-md"
-      >
-        <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
-          <div className="flex items-center gap-gutter-md">
-            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              PACE &amp; SCHEDULE FLOW
-            </h2>
-            {activePlaylist?.paceFlow.hasPlan ? (
-              <span
-                className={`font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-surface-elevated border tabular-nums ${flowBadgeColor}`}
-              >
-                {activePlaylist.paceFlow.statusLabel}
-              </span>
-            ) : (
-              <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-surface-elevated border border-border text-on-surface-muted tabular-nums">
-                No study plan active
-              </span>
-            )}
-          </div>
-          {playlists.length > 0 ? (
-            <div className="flex items-center gap-gutter-sm">
+      {activePlaylist ? (
+        <PaceFlowChart
+          paceFlow={activePlaylist.paceFlow}
+          variant="overview"
+          headerControls={
+            playlists.length > 0 ? (
               <select
                 aria-label="Select playlist for pace flow"
-                value={activePlaylist?.youtubePlaylistId ?? ''}
+                value={activePlaylist.youtubePlaylistId}
                 onChange={(e) => setSelectedPlaylistId(e.target.value)}
-                className="px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded font-label text-label-md text-on-surface focus:outline-none focus:border-primary"
+                className="px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface focus:outline-none focus:border-primary max-w-full sm:max-w-xs truncate"
               >
                 {playlists.map((p) => (
                   <option key={p.youtubePlaylistId} value={p.youtubePlaylistId}>
@@ -315,22 +291,29 @@ export function OverviewPage({
                   </option>
                 ))}
               </select>
-            </div>
-          ) : null}
-        </header>
-
-        <div className="w-full">
-          {activePlaylist ? (
-            <PaceFlowChart paceFlow={activePlaylist.paceFlow} variant="overview" />
-          ) : (
-            <div className="py-gutter-lg text-center">
-              <span className="font-body text-body-sm text-on-surface-muted">
-                Import a playlist and set a study plan to visualize Pace Flow.
-              </span>
-            </div>
-          )}
-        </div>
-      </section>
+            ) : null
+          }
+        />
+      ) : (
+        <section
+          aria-label="Pace and Schedule Flow"
+          className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-md"
+        >
+          <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
+            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+              PACE FLOW · SACRED TIMELINE
+            </h2>
+            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded bg-surface-elevated border border-border text-on-surface-muted tabular-nums">
+              NO PLAYLISTS
+            </span>
+          </header>
+          <div className="py-gutter-lg text-center">
+            <span className="font-body text-body-sm text-on-surface-muted">
+              Import a playlist and set a study plan to visualize Pace Flow.
+            </span>
+          </div>
+        </section>
+      )}
 
       {/* Middle Full-Width Card: PROGRESS SUMMARY */}
       <section

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { formatDuration, formatVerboseDuration } from '../lib/analytics';
 import type { EnrichedUserPlaylist } from '../hooks/useTrackerData';
+import { PaceFlowChart } from '../components/PaceFlowChart';
 
 interface PlaylistWorkspacePageProps {
   youtubePlaylistId: string;
@@ -99,6 +100,15 @@ export function PlaylistWorkspacePage({
 
   return (
     <main className="p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-gutter-xl items-start">
+      {/* Full-Width Pace & Schedule Flow Card */}
+      <div className="lg:col-span-2 w-full min-w-0">
+        <PaceFlowChart
+          paceFlow={paceFlow}
+          variant="overview"
+          playlistTitle={playlist?.title ?? targetId}
+        />
+      </div>
+
       {/* Left Column (~65% width): Single Main Playlist Card */}
       <section
         aria-label="Playlist Checkpoints"

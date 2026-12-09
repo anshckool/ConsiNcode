@@ -28,3 +28,110 @@
 .icon-lg {
   font-size: 20px;
 }
+
+.tva-crt {
+  background-color: #080809;
+}
+
+.tva-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.025) 2px,
+    rgba(255, 255, 255, 0.025) 3px
+  );
+}
+
+.tva-sacred-text {
+  color: #FEF3C7;
+}
+
+.tva-sacred-bar {
+  background-color: #FEF3C7;
+}
+
+.tva-amber-text {
+  color: #F59E0B;
+}
+
+.tva-amber-bar {
+  background-color: #F59E0B;
+}
+
+.tva-crimson-text {
+  color: #F87171;
+}
+
+.tva-crimson-bar {
+  background-color: #EF4444;
+}
+
+.tva-badge-branch {
+  background-color: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  color: #FCA5A5;
+}
+
+.tva-badge-ahead {
+  background-color: rgba(180, 83, 9, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FCD34D;
+}
+
+.tva-badge-sacred {
+  background-color: rgba(254, 243, 199, 0.08);
+  border: 1px solid rgba(254, 243, 199, 0.35);
+  color: #FEF3C7;
+}
+
+.tva-tooltip-box {
+  border: 1px solid rgba(217, 119, 6, 0.55);
+  color: #FEF3C7;
+}
+
+@keyframes sacredPulse {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes tipPulse {
+  0%,
+  100% {
+    r: 4.5;
+    opacity: 1;
+  }
+  50% {
+    r: 6;
+    opacity: 0.75;
+  }
+}
+
+@keyframes tipPulseCompact {
+  0%,
+  100% {
+    r: 3.5;
+    opacity: 1;
+  }
+  50% {
+    r: 4.8;
+    opacity: 0.75;
+  }
+}
+
+.sacred-line-anim {
+  animation: sacredPulse 3.6s ease-in-out infinite;
+}
+
+.tip-pulse {
+  animation: tipPulse 2.2s ease-in-out infinite;
+}
+
+.tip-pulse-compact {
+  animation: tipPulseCompact 2.2s ease-in-out infinite;
+}
