@@ -11,3 +11,9 @@
 /study-plans  /index.html  200
 /checklist    /index.html  200
 /add-playlist /index.html  200
+/profile      /index.html  200
+/groups       /index.html  200
+/groups/*     /index.html  200
+/join/*       /index.html  200
+/friends      /index.html  200
+/friends/*    /index.html  200

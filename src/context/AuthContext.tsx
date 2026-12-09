@@ -26,6 +26,23 @@ export interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const OAUTH_RETURN_PATH_KEY = 'tracktube_oauth_return_path';
+
+function consumeOAuthReturnPath(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const saved = window.sessionStorage.getItem(OAUTH_RETURN_PATH_KEY);
+    if (saved && saved.startsWith('/') && saved !== '/' && window.location.pathname === '/') {
+      window.sessionStorage.removeItem(OAUTH_RETURN_PATH_KEY);
+      window.history.replaceState({}, '', saved);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    } else if (saved) {
+      window.sessionStorage.removeItem(OAUTH_RETURN_PATH_KEY);
+    }
+  } catch {
+    // Ignore sessionStorage errors in restricted contexts.
+  }
+}
 
 function useResetOnBfcacheRestore(onRestore: () => void): void {
   useEffect(() => {
@@ -207,6 +224,7 @@ export function AuthProvider({
       setUser(nextSession?.user ?? null);
       if (nextSession) {
         setAuthError(null);
+        consumeOAuthReturnPath();
       }
       setLoading(false);
     });
@@ -226,7 +244,9 @@ export function AuthProvider({
           setSession(initialSession);
           setUser(initialSession?.user ?? null);
 
-          if (!initialSession) {
+          if (initialSession) {
+            consumeOAuthReturnPath();
+          } else {
             const urlError = extractUrlAuthError();
             if (urlError) {
               setAuthError(urlError);
@@ -259,6 +279,13 @@ export function AuthProvider({
     setIsSigningIn(true);
 
     try {
+      if (typeof window !== 'undefined') {
+        const returnPath = `${window.location.pathname}${window.location.search}`;
+        if (returnPath && returnPath !== '/') {
+          window.sessionStorage.setItem(OAUTH_RETURN_PATH_KEY, returnPath);
+        }
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

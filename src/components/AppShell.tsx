@@ -4,7 +4,15 @@ import { formatTaskDeadline } from '../services/trackerService';
 import type { PrimaryDeadlineInfo, StreakStats, TaskStats } from '../hooks/useTrackerData';
 import type { Profile, Task } from '../types/database';
 
-export type AppNavRoute = 'overview' | 'playlists' | 'add-playlist' | 'study-plans' | 'checklist';
+export type AppNavRoute =
+  | 'overview'
+  | 'playlists'
+  | 'add-playlist'
+  | 'study-plans'
+  | 'checklist'
+  | 'groups'
+  | 'friends'
+  | 'profile';
 
 interface AppShellProps {
   activeNav: AppNavRoute;
@@ -212,6 +220,54 @@ export function AppShell({
                     checklist
                   </span>
                   <span className="font-body text-body-md">Checklist</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/groups"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/groups');
+                  }}
+                  aria-current={activeNav === 'groups' ? 'page' : undefined}
+                  className={activeNav === 'groups' ? activeNavClass : inactiveNavClass}
+                >
+                  <span className="material-symbols-outlined icon-md" aria-hidden="true">
+                    groups
+                  </span>
+                  <span className="font-body text-body-md">Groups</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/friends"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/friends');
+                  }}
+                  aria-current={activeNav === 'friends' ? 'page' : undefined}
+                  className={activeNav === 'friends' ? activeNavClass : inactiveNavClass}
+                >
+                  <span className="material-symbols-outlined icon-md" aria-hidden="true">
+                    person_add
+                  </span>
+                  <span className="font-body text-body-md">Friends</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/profile"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/profile');
+                  }}
+                  aria-current={activeNav === 'profile' ? 'page' : undefined}
+                  className={activeNav === 'profile' ? activeNavClass : inactiveNavClass}
+                >
+                  <span className="material-symbols-outlined icon-md" aria-hidden="true">
+                    person
+                  </span>
+                  <span className="font-body text-body-md">Profile</span>
                 </a>
               </li>
             </ul>
