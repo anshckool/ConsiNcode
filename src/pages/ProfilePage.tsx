@@ -37,7 +37,7 @@ export function ProfilePage({
   const [localError, setLocalError] = useState<string | null>(null);
 
   const meta = user?.user_metadata as { full_name?: string; avatar_url?: string } | undefined;
-  const email = profileDetails?.email ?? user?.email ?? 'student@tracktube.app';
+  const email = profileDetails?.email ?? user?.email ?? 'student@consincode.dev';
   const displayName =
     profileDetails?.display_name?.trim() ||
     meta?.full_name?.trim() ||

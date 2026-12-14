@@ -1,4 +1,4 @@
-# Deployment Guide — TrackTube (Student YouTube Playlist Learning Tracker)
+# Deployment Guide — consiNcode (Student YouTube Playlist Learning Tracker)
 
 This project runs a **Vite + React** SPA on **Cloudflare Pages**, backed by **Cloudflare Pages Functions** (`/functions/api/*`) and **Supabase** (Postgres + RLS + Google OAuth).
 
@@ -23,15 +23,16 @@ This project runs a **Vite + React** SPA on **Cloudflare Pages**, backed by **Cl
    - *(Also enable **YouTube Data API v3** in Google Cloud Console and create an API Key for `YOUTUBE_API_KEY`.)*
 2. In your **Supabase Dashboard**, go to **Authentication > Sign In / Providers > Google**, toggle it **Enabled**, and paste your Google **Client ID** and **Client Secret**.
 3. Go to **Authentication > URL Configuration**:
-   - **Site URL:** set to your production Cloudflare Pages URL (e.g., `https://<your-pages-project>.pages.dev`).
-   - **Redirect URLs:** add both local development and Cloudflare Pages preview/production wildcards:
+   - **Site URL:** set to your production URL (`https://consincode.pages.dev`).
+   - **Redirect URLs:** add both local development and production/preview URLs:
      ```text
      http://localhost:5173/**
      http://localhost:8788/**
-     https://*.<your-pages-project>.pages.dev/**
-     https://*.pages.dev/**
+     https://consincode.pages.dev/**
+     https://*.consincode.pages.dev/**
+     https://*.tracktube-playlist-tracker.pages.dev/**
      ```
-   *(Prefer scoping `https://*.<your-pages-project>.pages.dev/**` once your Pages project name is known rather than leaving `https://*.pages.dev/**` broad.)*
+   *(Keep the legacy Cloudflare Pages project `tracktube-playlist-tracker` intact as a 301 redirect target to `https://consincode.pages.dev`.)*
 
 ---
 
@@ -53,6 +54,7 @@ This project runs a **Vite + React** SPA on **Cloudflare Pages**, backed by **Cl
 4. Trigger a deploy.
    - SPA routes (`/overview`, `/playlists`, `/study-plans`, `/checklist`) rewrite cleanly to `/index.html` (`public/_redirects` + native Cloudflare Pages SPA fallback without `404.html`).
    - API calls to `/api/playlist` route directly to `functions/api/playlist.ts` via `public/_routes.json`.
+   - Requests to `https://tracktube-playlist-tracker.pages.dev` (excluding `/api/*` and preview subdomains) 301-redirect to `https://consincode.pages.dev` via `functions/_middleware.ts`.
 
 ---
 

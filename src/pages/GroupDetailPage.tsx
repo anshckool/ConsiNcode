@@ -90,7 +90,9 @@ export function GroupDetailPage({
 
   function handleCopyInviteLink() {
     if (!group) return;
-    const link = `${window.location.origin}/groups/${group.slug}`;
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : 'https://consincode.pages.dev';
+    const link = `${origin}/groups/${group.slug}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(link).catch(() => {});
     }

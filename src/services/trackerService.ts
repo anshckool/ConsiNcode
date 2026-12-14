@@ -1,9 +1,13 @@
 import { supabase } from '../lib/supabase';
 import type {
+  DailyActivityResult,
   PlanDailyMode,
   Playlist,
   PlaylistVideo,
   Profile,
+  StreakProtectionRecord,
+  StreakProtectionStatus,
+  StreakWeekDay,
   Task,
   UserCheckpoint,
   UserPlaylist,
@@ -53,11 +57,13 @@ export interface ImportPlaylistResult extends PreviewPlaylistResult {
 export interface CheckpointToggleResult {
   checkpoint: UserCheckpoint;
   profile: Profile | null;
+  activityResult: DailyActivityResult | null;
 }
 
 export interface TaskToggleResult {
   task: Task;
   profile: Profile | null;
+  activityResult: DailyActivityResult | null;
 }
 
 export type DeadlineStatus = 'overdue' | 'today' | 'upcoming' | 'none';
@@ -756,6 +762,74 @@ export async function fetchPlaylistWorkspace(
 }
 
 /**
+ * Calls `record_daily_activity(p_today)` and normalizes the streak + protection payload.
+ */
+export async function recordDailyActivity(
+  localDate: string = getLocalDateYYYYMMDD(),
+): Promise<DailyActivityResult> {
+  const { data, error } = await supabase.rpc('record_daily_activity', {
+    p_today: localDate,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const row = (Array.isArray(data) ? data[0] : data) as Partial<DailyActivityResult> | null;
+  if (!row) {
+    return {
+      current_streak: 0,
+      total_active_days: 0,
+      last_active_date: null,
+      protected_days_used: 0,
+      weekly_breaks_used: 0,
+      earned_leave_used: 0,
+      protected_dates: [],
+      streak_reset: false,
+    };
+  }
+
+  return {
+    current_streak: Number(row.current_streak ?? 0),
+    total_active_days: Number(row.total_active_days ?? 0),
+    last_active_date: row.last_active_date ?? null,
+    protected_days_used: Number(row.protected_days_used ?? 0),
+    weekly_breaks_used: Number(row.weekly_breaks_used ?? 0),
+    earned_leave_used: Number(row.earned_leave_used ?? 0),
+    protected_dates: Array.isArray(row.protected_dates) ? row.protected_dates : [],
+    streak_reset: Boolean(row.streak_reset),
+  };
+}
+
+/**
+ * Fetches the read-only streak protection status and Mon–Sun 7-day strip from Supabase.
+ */
+export async function fetchStreakProtectionStatus(
+  localDate: string = getLocalDateYYYYMMDD(),
+): Promise<StreakProtectionStatus> {
+  const { data, error } = await supabase.rpc('get_streak_protection_status', {
+    p_today: localDate,
+  });
+
+  if (error) {
+    throw new Error(`Failed to load streak protection status: ${error.message}`);
+  }
+
+  const raw = (data ?? {}) as Partial<StreakProtectionStatus>;
+  return {
+    weekly_break_available: raw.weekly_break_available ?? true,
+    weekly_break_used_date: raw.weekly_break_used_date ?? null,
+    earned_leave_days: Number(raw.earned_leave_days ?? 0),
+    surplus_amount: Number(raw.surplus_amount ?? 0),
+    surplus_unit: raw.surplus_unit === 'mins' ? 'mins' : 'lectures',
+    week_days: Array.isArray(raw.week_days) ? (raw.week_days as StreakWeekDay[]) : [],
+    recent_protections: Array.isArray(raw.recent_protections)
+      ? (raw.recent_protections as StreakProtectionRecord[])
+      : [],
+  };
+}
+
+/**
  * Upserts a video checkpoint completion state and records daily streak activity
  * when `isCompleted === true`.
  */
@@ -786,20 +860,20 @@ export async function toggleCheckpoint(
     throw new Error(`Failed to update checkpoint: ${upsertError.message}`);
   }
 
-  let profile: Profile | null = null;
+  let activityResult: DailyActivityResult | null = null;
   if (isCompleted) {
-    const { data: rpcData, error: rpcError } = await supabase.rpc('record_daily_activity', {
-      p_today: getLocalDateYYYYMMDD(),
-    });
-    if (rpcError) {
-      throw new Error(`Checkpoint saved, but streak update failed: ${rpcError.message}`);
+    try {
+      activityResult = await recordDailyActivity(getLocalDateYYYYMMDD());
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Checkpoint saved, but streak update failed: ${msg}`);
     }
-    profile = (rpcData as Profile | null) ?? null;
   }
 
   return {
     checkpoint: checkpointData as UserCheckpoint,
-    profile,
+    profile: null,
+    activityResult,
   };
 }
 
@@ -963,20 +1037,20 @@ export async function toggleTask(
     throw new Error(`Failed to update task: ${updateError.message}`);
   }
 
-  let profile: Profile | null = null;
+  let activityResult: DailyActivityResult | null = null;
   if (isCompleted) {
-    const { data: rpcData, error: rpcError } = await supabase.rpc('record_daily_activity', {
-      p_today: getLocalDateYYYYMMDD(),
-    });
-    if (rpcError) {
-      throw new Error(`Task updated, but streak update failed: ${rpcError.message}`);
+    try {
+      activityResult = await recordDailyActivity(getLocalDateYYYYMMDD());
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Task updated, but streak update failed: ${msg}`);
     }
-    profile = (rpcData as Profile | null) ?? null;
   }
 
   return {
     task: taskData as Task,
-    profile,
+    profile: null,
+    activityResult,
   };
 }
 

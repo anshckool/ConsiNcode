@@ -1,0 +1,9 @@
+{
+  "name": "consiNcode",
+  "short_name": "consiNcode",
+  "description": "Student YouTube Playlist Learning Tracker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C"
+}

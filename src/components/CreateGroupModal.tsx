@@ -108,7 +108,9 @@ export function CreateGroupModal({
   }
 
   const originHost =
-    typeof window !== 'undefined' ? window.location.host : 'tracktube.app';
+    typeof window !== 'undefined' ? window.location.host : 'consincode.pages.dev';
+  const originUrl =
+    typeof window !== 'undefined' ? window.location.origin : 'https://consincode.pages.dev';
 
   return (
     <div
@@ -149,15 +151,13 @@ export function CreateGroupModal({
               </span>
               <div className="flex items-center gap-gutter-sm">
                 <span className="flex-1 min-w-0 truncate px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface">
-                  {typeof window !== 'undefined'
-                    ? `${window.location.origin}/groups/${createdGroup.slug}`
-                    : `/groups/${createdGroup.slug}`}
+                  {`${originUrl}/groups/${createdGroup.slug}`}
                 </span>
                 <button
                   type="button"
                   onClick={() =>
                     handleCopy(
-                      `${window.location.origin}/groups/${createdGroup.slug}`,
+                      `${originUrl}/groups/${createdGroup.slug}`,
                       'link',
                     )
                   }

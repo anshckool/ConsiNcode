@@ -2,7 +2,8 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { formatTaskDeadline } from '../services/trackerService';
 import type { PrimaryDeadlineInfo, StreakStats, TaskStats } from '../hooks/useTrackerData';
-import type { Profile, Task } from '../types/database';
+import type { Profile, StreakProtectionStatus, Task } from '../types/database';
+import { StreakProtectionPopover } from './StreakProtectionPopover';
 
 export type AppNavRoute =
   | 'overview'
@@ -20,6 +21,10 @@ interface AppShellProps {
   onOpenAddPlaylist: () => void;
   profile: Profile | null;
   streakStats: StreakStats;
+  streakProtection: StreakProtectionStatus | null;
+  isStreakPopoverOpen: boolean;
+  onToggleStreakPopover: () => void;
+  onCloseStreakPopover: () => void;
   primaryDeadline: PrimaryDeadlineInfo | null;
   tasks: Task[];
   taskStats: TaskStats;
@@ -43,6 +48,10 @@ export function AppShell({
   onOpenAddPlaylist,
   profile,
   streakStats,
+  streakProtection,
+  isStreakPopoverOpen,
+  onToggleStreakPopover,
+  onCloseStreakPopover,
   primaryDeadline,
   tasks,
   taskStats,
@@ -58,7 +67,7 @@ export function AppShell({
   const [showNotifications, setShowNotifications] = useState(false);
 
   const meta = user?.user_metadata as { full_name?: string; name?: string } | undefined;
-  const email = profile?.email ?? user?.email ?? 'student@tracktube.app';
+  const email = profile?.email ?? user?.email ?? 'student@consincode.dev';
   const displayName =
     profile?.display_name?.trim() ||
     meta?.full_name?.trim() ||
@@ -114,7 +123,7 @@ export function AppShell({
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-title text-title-md text-on-surface leading-none">
-                TrackTube
+                consiNcode
               </span>
               <span className="font-label text-label-sm text-on-surface-muted mt-1">
                 Playlist Learning Tracker
@@ -122,25 +131,50 @@ export function AppShell({
             </div>
           </button>
 
-          {/* Compact Streak Block */}
-          <div className="bg-surface-elevated border border-border rounded-md p-gutter-md flex items-center gap-gutter-md">
-            <span
-              className="material-symbols-outlined icon-lg text-primary shrink-0"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-              aria-hidden="true"
-            >
-              local_fire_department
-            </span>
-            <div className="flex flex-col min-w-0">
-              <span className="font-label text-label-lg text-on-surface tabular-nums">
-                {streakStats.currentStreak}-day streak
-              </span>
-              <span className="font-label text-label-md text-on-surface-muted tabular-nums">
-                {streakStats.totalActiveDays}{' '}
-                {streakStats.totalActiveDays === 1 ? 'day' : 'days'} active total
-              </span>
-            </div>
-          </div>
+          {/* Upgraded Clickable Streak Block */}
+          {(() => {
+            const weeklyBreakAvailable = streakProtection?.weekly_break_available ?? true;
+            const earnedLeaveDays = streakProtection?.earned_leave_days ?? 0;
+            const isProtected = weeklyBreakAvailable || earnedLeaveDays > 0;
+            return (
+              <button
+                id="sidebar-streak-trigger"
+                type="button"
+                aria-expanded={isStreakPopoverOpen}
+                aria-controls="streak-protection-popover"
+                onClick={onToggleStreakPopover}
+                className="w-full text-left bg-[#1A1A1E] border border-[#242428] hover:border-[#FACC15] rounded-md p-3 flex flex-col gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[#F3F0F2] tabular-nums">
+                    {streakStats.currentStreak}-day streak
+                  </span>
+                  {isProtected ? (
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#231B00] border border-[#FACC15] text-[#FACC15]">
+                      Protected
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#121214] border border-[#242428] text-[#929093]">
+                      At risk
+                    </span>
+                  )}
+                </div>
+                <span className="text-[12px] text-[#929093] tabular-nums">
+                  {streakStats.totalActiveDays}{' '}
+                  {streakStats.totalActiveDays === 1 ? 'day' : 'days'} active total
+                </span>
+                <div className="pt-1.5 border-t border-[#242428] flex items-center gap-1.5 font-mono text-[12px] tabular-nums">
+                  <span className={weeklyBreakAvailable ? 'text-[#FACC15]' : 'text-[#929093]'}>
+                    {weeklyBreakAvailable ? '1 break left' : 'Break used'}
+                  </span>
+                  <span className="text-[#929093]">•</span>
+                  <span className={earnedLeaveDays > 0 ? 'text-[#22C55E]' : 'text-[#929093]'}>
+                    +{earnedLeaveDays}d leave
+                  </span>
+                </div>
+              </button>
+            );
+          })()}
 
           {/* Primary Navigation */}
           <nav aria-label="Main navigation">
@@ -364,6 +398,18 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-gutter-md relative">
+            {/* Mobile Streak Pill */}
+            <button
+              type="button"
+              onClick={onToggleStreakPopover}
+              aria-expanded={isStreakPopoverOpen}
+              aria-controls="streak-protection-popover"
+              aria-label="Open streak protection details"
+              className="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 bg-[#1A1A1E] border border-[#242428] hover:border-[#FACC15] rounded-full font-mono text-[12px] text-[#FACC15] tabular-nums transition-colors"
+            >
+              <span>{streakStats.currentStreak}d</span>
+            </button>
+
             {/* Deadline Countdown Pill */}
             <button
               type="button"
@@ -485,6 +531,12 @@ export function AppShell({
 
         {children}
       </div>
+
+      <StreakProtectionPopover
+        isOpen={isStreakPopoverOpen}
+        onClose={onCloseStreakPopover}
+        streakProtection={streakProtection}
+      />
     </div>
   );
 }

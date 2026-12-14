@@ -19,6 +19,9 @@ interface OverviewPageProps {
   onToggleTask: (taskId: string) => Promise<void>;
   onNavigate: (path: string) => void;
   onOpenAddPlaylist: () => void;
+  protectionNotice: string | null;
+  onViewProtectionDetails: () => void;
+  onDismissProtectionNotice: () => void;
 }
 
 export function OverviewPage({
@@ -31,6 +34,9 @@ export function OverviewPage({
   onToggleTask,
   onNavigate,
   onOpenAddPlaylist,
+  protectionNotice,
+  onViewProtectionDetails,
+  onDismissProtectionNotice,
 }: OverviewPageProps) {
   const [goalInput, setGoalInput] = useState('');
   const [isAdding, setIsAdding] = useState(false);
@@ -59,6 +65,43 @@ export function OverviewPage({
 
   return (
     <main className="p-page-margin flex flex-col gap-gutter-xl">
+      {protectionNotice ? (
+        <section
+          id="streak-protection-banner"
+          aria-label="Streak protection status"
+          className="bg-[#121214] border border-[#FACC15] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="material-symbols-outlined icon-lg text-[#FACC15] shrink-0"
+              aria-hidden="true"
+            >
+              shield
+            </span>
+            <p className="text-[13px] text-[#F3F0F2] tabular-nums">{protectionNotice}</p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              id="banner-view-details-btn"
+              type="button"
+              onClick={onViewProtectionDetails}
+              className="text-[12px] font-medium text-[#FACC15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]"
+            >
+              View details
+            </button>
+            <button
+              id="dismiss-banner-btn"
+              type="button"
+              aria-label="Dismiss banner"
+              onClick={onDismissProtectionNotice}
+              className="w-7 h-7 inline-flex items-center justify-center rounded text-[#929093] hover:text-[#F3F0F2] hover:bg-[#1A1A1E]"
+            >
+              ×
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       {/* Top Row: Asymmetric Split (~72% Left KPI Row, ~28% Right Daily Goals Card) */}
       <section
         aria-label="Key Metrics and Daily Goals"

@@ -265,6 +265,9 @@ function TrackerAppContent() {
         onToggleTask={tracker.toggleTask}
         onNavigate={navigate}
         onOpenAddPlaylist={openAddPlaylistModal}
+        protectionNotice={tracker.lastProtectionNotice}
+        onViewProtectionDetails={() => tracker.setStreakPopoverOpen(true)}
+        onDismissProtectionNotice={tracker.dismissProtectionNotice}
       />
     );
   }
@@ -276,6 +279,10 @@ function TrackerAppContent() {
       onOpenAddPlaylist={openAddPlaylistModal}
       profile={tracker.profile}
       streakStats={tracker.streakStats}
+      streakProtection={tracker.streakProtection}
+      isStreakPopoverOpen={tracker.isStreakPopoverOpen}
+      onToggleStreakPopover={tracker.toggleStreakPopover}
+      onCloseStreakPopover={() => tracker.setStreakPopoverOpen(false)}
       primaryDeadline={tracker.primaryDeadline}
       tasks={tracker.tasks}
       taskStats={tracker.taskStats}

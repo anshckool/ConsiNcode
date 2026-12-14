@@ -26,7 +26,7 @@ export interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-const OAUTH_RETURN_PATH_KEY = 'tracktube_oauth_return_path';
+const OAUTH_RETURN_PATH_KEY = 'consincode_oauth_return_path';
 
 function consumeOAuthReturnPath(): void {
   if (typeof window === 'undefined') return;
@@ -109,7 +109,7 @@ function GoogleLoginGate({
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[15px] font-semibold leading-5 text-[#F3F0F2]">
-              TrackTube
+              consiNcode
             </span>
             <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-[#929093] mt-0.5">
               Playlist Learning Tracker
@@ -286,10 +286,12 @@ export function AuthProvider({
         }
       }
 
+      const redirectTo =
+        typeof window !== 'undefined' ? window.location.origin : 'https://consincode.pages.dev';
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo,
         },
       });
 

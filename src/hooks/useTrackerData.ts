@@ -12,12 +12,14 @@ import {
   type CompletedCheckpointInput,
   type PaceFlowResult,
 } from '../lib/paceFlow';
+import { formatProtectionBanner } from '../lib/streakProtection';
 import {
   createTask as createTaskService,
   deleteTask as deleteTaskService,
   deleteUserPlaylist as deleteUserPlaylistService,
   fetchDashboardData,
   fetchPlaylistWorkspace,
+  fetchStreakProtectionStatus,
   getLocalDateYYYYMMDD,
   importPlaylist as importPlaylistService,
   normalizeStudyPlanPayload,
@@ -36,9 +38,11 @@ import {
   type UserPlaylistWithPlaylist,
 } from '../services/trackerService';
 import type {
+  DailyActivityResult,
   Playlist,
   PlaylistVideo,
   Profile,
+  StreakProtectionStatus,
   Task,
   UserCheckpoint,
 } from '../types/database';
@@ -99,6 +103,9 @@ interface TrackerStoreState {
   playlistVideosByPlaylistId: Record<string, PlaylistVideo[]>;
   checkpoints: UserCheckpoint[];
   tasks: Task[];
+  streakProtection: StreakProtectionStatus | null;
+  lastProtectionNotice: string | null;
+  isStreakPopoverOpen: boolean;
   isLoading: boolean;
   isRefreshing: boolean;
   error: string | null;
@@ -111,6 +118,9 @@ const INITIAL_STORE_STATE: TrackerStoreState = {
   playlistVideosByPlaylistId: {},
   checkpoints: [],
   tasks: [],
+  streakProtection: null,
+  lastProtectionNotice: null,
+  isStreakPopoverOpen: false,
   isLoading: false,
   isRefreshing: false,
   error: null,
@@ -214,6 +224,35 @@ function buildSynthesizedVideos(playlist: Playlist | null): PlaylistVideo[] {
   }));
 }
 
+function mergeActivityIntoProfile(
+  prevProfile: Profile | null,
+  activity: DailyActivityResult | null | undefined,
+): Profile | null {
+  if (!prevProfile || !activity) return prevProfile;
+  return {
+    ...prevProfile,
+    current_streak: activity.current_streak,
+    total_active_days: activity.total_active_days,
+    last_active_date: activity.last_active_date,
+  };
+}
+
+async function refreshStreakProtectionForUser(userId: string): Promise<void> {
+  try {
+    const status = await fetchStreakProtectionStatus(getLocalDateYYYYMMDD());
+    if (activeFetchUserId !== null && activeFetchUserId !== userId) {
+      return;
+    }
+    setStoreState((prev) =>
+      prev.loadedForUserId === userId || activeFetchUserId === userId
+        ? { ...prev, streakProtection: status }
+        : prev,
+    );
+  } catch {
+    // Non-fatal fallback when migration 003 has not been applied yet.
+  }
+}
+
 async function loadDashboardForUser(userId: string, forceRefresh = false): Promise<void> {
   if (!forceRefresh && storeState.loadedForUserId === userId && !storeState.error) {
     return;
@@ -232,20 +271,25 @@ async function loadDashboardForUser(userId: string, forceRefresh = false): Promi
     error: null,
   }));
 
-  const promise = fetchDashboardData(userId)
-    .then((data) => {
+  const promise = Promise.all([
+    fetchDashboardData(userId),
+    fetchStreakProtectionStatus(getLocalDateYYYYMMDD()).catch(() => null),
+  ])
+    .then(([data, protectionStatus]) => {
       if (activeFetchUserId !== userId) return;
-      setStoreState({
+      setStoreState((prev) => ({
+        ...prev,
         loadedForUserId: userId,
         profile: data.profile,
         userPlaylists: data.userPlaylists,
         playlistVideosByPlaylistId: data.playlistVideosByPlaylistId,
         checkpoints: data.checkpoints,
         tasks: data.tasks,
+        streakProtection: protectionStatus ?? prev.streakProtection,
         isLoading: false,
         isRefreshing: false,
         error: null,
-      });
+      }));
     })
     .catch((err) => {
       if (activeFetchUserId !== userId) return;
@@ -488,6 +532,22 @@ export function useTrackerData() {
     setStoreState((prev) => (prev.error ? { ...prev, error: null } : prev));
   }, []);
 
+  const setStreakPopoverOpen = useCallback((open: boolean) => {
+    setStoreState((prev) =>
+      prev.isStreakPopoverOpen === open ? prev : { ...prev, isStreakPopoverOpen: open },
+    );
+  }, []);
+
+  const toggleStreakPopover = useCallback(() => {
+    setStoreState((prev) => ({ ...prev, isStreakPopoverOpen: !prev.isStreakPopoverOpen }));
+  }, []);
+
+  const dismissProtectionNotice = useCallback(() => {
+    setStoreState((prev) =>
+      prev.lastProtectionNotice === null ? prev : { ...prev, lastProtectionNotice: null },
+    );
+  }, []);
+
   const refreshData = useCallback(async () => {
     if (!userId) return;
     await loadDashboardForUser(userId, true);
@@ -596,6 +656,7 @@ export function useTrackerData() {
         }
       }
 
+      void refreshStreakProtectionForUser(userId);
       return result;
     },
     [userId, getAccessToken],
@@ -650,12 +711,26 @@ export function useTrackerData() {
           } else {
             nextList.push(result.checkpoint);
           }
+
+          const nextProfile = result.activityResult
+            ? mergeActivityIntoProfile(prev.profile, result.activityResult)
+            : (result.profile ?? prev.profile);
+          const nextNotice = result.activityResult
+            ? formatProtectionBanner(
+                result.activityResult,
+                result.activityResult.current_streak,
+              )
+            : null;
+
           return {
             ...prev,
             checkpoints: nextList,
-            profile: result.profile ?? prev.profile,
+            profile: nextProfile,
+            lastProtectionNotice: nextNotice ?? prev.lastProtectionNotice,
           };
         });
+
+        void refreshStreakProtectionForUser(userId);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to update checkpoint.';
         setStoreState((prev) => ({
@@ -727,6 +802,7 @@ export function useTrackerData() {
               : up,
           ),
         }));
+        void refreshStreakProtectionForUser(userId);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to save study plan.';
         setStoreState((prev) => ({
@@ -780,6 +856,7 @@ export function useTrackerData() {
           const updatedProfile = await setPrimaryPlaylistService(userId, nextPrimary);
           setStoreState((prev) => ({ ...prev, profile: updatedProfile }));
         }
+        void refreshStreakProtectionForUser(userId);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to delete playlist.';
         setStoreState((prev) => ({
@@ -807,6 +884,7 @@ export function useTrackerData() {
       try {
         const updatedProfile = await setPrimaryPlaylistService(userId, youtubePlaylistId);
         setStoreState((prev) => ({ ...prev, profile: updatedProfile }));
+        void refreshStreakProtectionForUser(userId);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to update primary playlist.';
         setStoreState((prev) => ({
@@ -907,13 +985,26 @@ export function useTrackerData() {
 
       try {
         const result = await toggleTaskService(userId, realTaskId, nextCompleted);
-        setStoreState((prev) => ({
-          ...prev,
-          tasks: prev.tasks.map((t) =>
-            t.id === taskId || t.id === realTaskId ? result.task : t,
-          ),
-          profile: result.profile ?? prev.profile,
-        }));
+        setStoreState((prev) => {
+          const nextProfile = result.activityResult
+            ? mergeActivityIntoProfile(prev.profile, result.activityResult)
+            : (result.profile ?? prev.profile);
+          const nextNotice = result.activityResult
+            ? formatProtectionBanner(
+                result.activityResult,
+                result.activityResult.current_streak,
+              )
+            : null;
+          return {
+            ...prev,
+            tasks: prev.tasks.map((t) =>
+              t.id === taskId || t.id === realTaskId ? result.task : t,
+            ),
+            profile: nextProfile,
+            lastProtectionNotice: nextNotice ?? prev.lastProtectionNotice,
+          };
+        });
+        void refreshStreakProtectionForUser(userId);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to update task.';
         setStoreState((prev) => ({
@@ -1029,6 +1120,12 @@ export function useTrackerData() {
     tasks: snapshot.tasks,
     taskStats,
     streakStats,
+    streakProtection: snapshot.streakProtection,
+    lastProtectionNotice: snapshot.lastProtectionNotice,
+    isStreakPopoverOpen: snapshot.isStreakPopoverOpen,
+    setStreakPopoverOpen,
+    toggleStreakPopover,
+    dismissProtectionNotice,
     overviewKPIs,
     primaryPlaylist,
     primaryDeadline,

@@ -1,2 +1,2 @@
-# ConsiNcode
-it is a study and your youtube course/playlist tracker 
+# consiNcode
+Student YouTube Playlist Learning Tracker — https://consincode.pages.dev

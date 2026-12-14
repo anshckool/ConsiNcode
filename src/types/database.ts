@@ -187,7 +187,71 @@ export type RecordDailyActivityArgs = {
   p_today: string;
 };
 
-export type RecordDailyActivityReturns = ProfileRow;
+export type StreakProtectionType = 'weekly_break' | 'earned_leave';
+
+export type StreakWeekDayState =
+  | 'active'
+  | 'weekly_break'
+  | 'earned_leave'
+  | 'today_active'
+  | 'today_pending'
+  | 'missed'
+  | 'upcoming';
+
+export type StreakWeekDay = {
+  date: string;
+  label: string;
+  state: StreakWeekDayState;
+};
+
+export type StreakProtectionRecord = {
+  protected_date: string;
+  protection_type: StreakProtectionType;
+};
+
+export type StreakProtectionStatus = {
+  weekly_break_available: boolean;
+  weekly_break_used_date: string | null;
+  earned_leave_days: number;
+  surplus_amount: number;
+  surplus_unit: 'lectures' | 'mins';
+  week_days: StreakWeekDay[];
+  recent_protections: StreakProtectionRecord[];
+};
+
+export type DailyActivityResult = {
+  current_streak: number;
+  total_active_days: number;
+  last_active_date: string | null;
+  protected_days_used: number;
+  weekly_breaks_used: number;
+  earned_leave_used: number;
+  protected_dates: string[];
+  streak_reset: boolean;
+};
+
+export type StreakProtectionRow = {
+  id: string;
+  user_id: string;
+  protected_date: string;
+  protection_type: StreakProtectionType;
+  created_at: string;
+};
+
+export type DailyActivityLogRow = {
+  user_id: string;
+  activity_date: string;
+  created_at: string;
+};
+
+export type RecordDailyActivityReturns = DailyActivityResult[];
+
+export type GetStreakProtectionStatusArgs = {
+  /** Local calendar date in ISO YYYY-MM-DD format. */
+  p_today: string;
+};
+
+export type GetStreakProtectionStatusReturns = StreakProtectionStatus;
 
 export type Database = {
   public: {
@@ -259,6 +323,25 @@ export type Database = {
         Update: TaskUpdate;
         Relationships: [];
       };
+      streak_protections: {
+        Row: StreakProtectionRow;
+        Insert: Partial<StreakProtectionRow> & {
+          user_id: string;
+          protected_date: string;
+          protection_type: StreakProtectionType;
+        };
+        Update: Partial<StreakProtectionRow>;
+        Relationships: [];
+      };
+      daily_activity_log: {
+        Row: DailyActivityLogRow;
+        Insert: Partial<DailyActivityLogRow> & {
+          user_id: string;
+          activity_date: string;
+        };
+        Update: Partial<DailyActivityLogRow>;
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -267,6 +350,10 @@ export type Database = {
       record_daily_activity: {
         Args: RecordDailyActivityArgs;
         Returns: RecordDailyActivityReturns;
+      };
+      get_streak_protection_status: {
+        Args: GetStreakProtectionStatusArgs;
+        Returns: GetStreakProtectionStatusReturns;
       };
     };
     Enums: {
