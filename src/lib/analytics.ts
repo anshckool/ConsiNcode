@@ -430,8 +430,6 @@ export function calculateOverviewKPIs(
 
   let nearestActiveDays: number | null = null;
   let nearestActiveTargetDate: string | null = null;
-  let nearestAnyDays: number | null = null;
-  let nearestAnyTargetDate: string | null = null;
 
   let activeLecturesTargetSum = 0;
   let activeTimeTargetSum = 0;
@@ -476,12 +474,8 @@ export function calculateOverviewKPIs(
         })()
       : null;
 
-    if (analytics.daysRemaining !== null) {
-      if (nearestAnyDays === null || analytics.daysRemaining < nearestAnyDays) {
-        nearestAnyDays = analytics.daysRemaining;
-        nearestAnyTargetDate = targetDateIso;
-      }
-      if (isActive && (nearestActiveDays === null || analytics.daysRemaining < nearestActiveDays)) {
+    if (analytics.daysRemaining !== null && isActive) {
+      if (nearestActiveDays === null || analytics.daysRemaining < nearestActiveDays) {
         nearestActiveDays = analytics.daysRemaining;
         nearestActiveTargetDate = targetDateIso;
       }
@@ -498,8 +492,8 @@ export function calculateOverviewKPIs(
     }
   }
 
-  const daysRemaining = nearestActiveDays ?? nearestAnyDays;
-  const nearestTargetDate = nearestActiveDays !== null ? nearestActiveTargetDate : nearestAnyTargetDate;
+  const daysRemaining = nearestActiveDays;
+  const nearestTargetDate = nearestActiveDays !== null ? nearestActiveTargetDate : null;
   const nearestTargetDateLabel = nearestTargetDate ? formatShortDate(nearestTargetDate) : null;
 
   let dailyTargetLabel = 'No active plan';

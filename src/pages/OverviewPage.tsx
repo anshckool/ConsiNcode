@@ -42,8 +42,19 @@ export function OverviewPage({
   const [isAdding, setIsAdding] = useState(false);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
 
+  const defaultOverviewPlaylist =
+    (primaryPlaylist?.hasStudyPlan && primaryPlaylist.status !== 'completed'
+      ? primaryPlaylist
+      : undefined) ??
+    playlists.find((p) => p.hasStudyPlan && p.status !== 'completed') ??
+    (primaryPlaylist?.hasStudyPlan ? primaryPlaylist : undefined) ??
+    playlists.find((p) => p.hasStudyPlan) ??
+    primaryPlaylist;
+
   const activePlaylist =
-    playlists.find((p) => p.youtubePlaylistId === selectedPlaylistId) ?? primaryPlaylist;
+    (selectedPlaylistId
+      ? playlists.find((p) => p.youtubePlaylistId === selectedPlaylistId)
+      : undefined) ?? defaultOverviewPlaylist;
 
   const todayLabel = formatShortDate(getLocalDateYYYYMMDD()) ?? getLocalDateYYYYMMDD();
   const isAllTasksDone = taskStats.total > 0 && taskStats.completed === taskStats.total;
@@ -331,6 +342,7 @@ export function OverviewPage({
                 {playlists.map((p) => (
                   <option key={p.youtubePlaylistId} value={p.youtubePlaylistId}>
                     {p.playlist?.title ?? p.youtubePlaylistId}
+                    {p.status === 'completed' ? ' · Completed' : ''}
                   </option>
                 ))}
               </select>

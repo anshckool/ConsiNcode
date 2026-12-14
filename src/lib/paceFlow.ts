@@ -1,11 +1,19 @@
 /**
  * Pure client-side Pace & Schedule Flow calculation engine.
- * Models the horizontal Ideal Line baseline and daily cumulative Actual Progress branch.
+ * Models the horizontal Ideal Line baseline, daily cumulative Actual Progress branch,
+ * and Freeze & Seal behavior upon 100% playlist completion.
  */
 
 export type PaceDailyMode = 'lectures' | 'time';
-export type PaceStatus = 'ahead' | 'on_track' | 'behind';
+export type PaceStatus =
+  | 'ahead'
+  | 'on_track'
+  | 'behind'
+  | 'completed_early'
+  | 'completed_on_time'
+  | 'completed_late';
 export type PaceUnit = 'lectures' | 'minutes';
+export type CompletionOutcome = 'early' | 'on_time' | 'late';
 
 export interface PaceStudyPlanInput {
   plan_start_date?: string | null;
@@ -46,6 +54,7 @@ export interface PaceIdealLine {
   totalDays: number;
   elapsedDays: number;
   todayProgressRatio: number;
+  targetProgressRatio: number;
   totalTarget: number;
   dailyTarget: number;
 }
@@ -62,6 +71,13 @@ export interface PaceSeriesPoint {
 export interface PaceFlowResult {
   unit: PaceUnit;
   hasPlan: boolean;
+  totalVideos: number;
+  completedCount: number;
+  isCompleted: boolean;
+  completionDate: string | null;
+  completionOutcome: CompletionOutcome | null;
+  daysDelta: number | null;
+  totalDaysTaken: number | null;
   idealLine: PaceIdealLine;
   idealToday: number;
   actualToday: number;
@@ -74,12 +90,16 @@ export interface PaceFlowResult {
 const MS_PER_DAY = 86_400_000;
 const MAX_SERIES_DAYS = 3650;
 
-function parseUtcDayMs(input: Date | string | null | undefined): number | null {
+/**
+ * Parses a date-only string (`YYYY-MM-DD`) or timestamp (`Date` / ISO string) into a
+ * DST-free local calendar day epoch integer (`Date.UTC(localYear, localMonth, localDay)`).
+ */
+function parseLocalDayMs(input: Date | string | null | undefined): number | null {
   if (input == null) return null;
 
   if (input instanceof Date) {
     if (Number.isNaN(input.getTime())) return null;
-    return Date.UTC(input.getUTCFullYear(), input.getUTCMonth(), input.getUTCDate());
+    return Date.UTC(input.getFullYear(), input.getMonth(), input.getDate());
   }
 
   if (typeof input !== 'string') return null;
@@ -91,8 +111,8 @@ function parseUtcDayMs(input: Date | string | null | undefined): number | null {
     const year = Number(isoDateOnly[1]);
     const month = Number(isoDateOnly[2]);
     const day = Number(isoDateOnly[3]);
-    const utcMs = Date.UTC(year, month - 1, day);
-    const check = new Date(utcMs);
+    const dayMs = Date.UTC(year, month - 1, day);
+    const check = new Date(dayMs);
     if (
       check.getUTCFullYear() !== year ||
       check.getUTCMonth() !== month - 1 ||
@@ -100,24 +120,33 @@ function parseUtcDayMs(input: Date | string | null | undefined): number | null {
     ) {
       return null;
     }
-    return utcMs;
+    return dayMs;
   }
 
+  // Normalize SQL timestamps ("YYYY-MM-DD HH:MM:SS") without offset as UTC before local conversion.
   const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(trimmed)
     ? `${trimmed.replace(' ', 'T')}Z`
     : trimmed;
 
   const parsed = new Date(normalized);
   if (Number.isNaN(parsed.getTime())) return null;
-  return Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate());
+  return Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 
-function formatIsoUtcDate(utcMs: number): string {
-  return new Date(utcMs).toISOString().slice(0, 10);
+function formatCalendarDate(dayMs: number): string {
+  const dt = new Date(dayMs);
+  const year = dt.getUTCFullYear();
+  const month = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(dt.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
-function addUtcDays(utcMs: number, days: number): number {
-  return utcMs + Math.round(days) * MS_PER_DAY;
+function addCalendarDays(dayMs: number, days: number): number {
+  return dayMs + Math.round(days) * MS_PER_DAY;
+}
+
+function diffCalendarDays(laterDayMs: number, earlierDayMs: number): number {
+  return Math.round((laterDayMs - earlierDayMs) / MS_PER_DAY);
 }
 
 function normalizeMode(raw: unknown): PaceDailyMode | null {
@@ -156,6 +185,17 @@ function formatStatusLabel(deviation: number, unit: PaceUnit): string {
   return `${deviation} ${unitWord} behind`;
 }
 
+function formatCompletedStatusLabel(outcome: CompletionOutcome, daysDelta: number): string {
+  if (outcome === 'early') {
+    return `Completed · ${daysDelta} ${daysDelta === 1 ? 'day' : 'days'} early`;
+  }
+  if (outcome === 'on_time') {
+    return 'Completed · On schedule';
+  }
+  const daysAfter = Math.abs(daysDelta);
+  return `Completed · ${daysAfter} ${daysAfter === 1 ? 'day' : 'days'} after target`;
+}
+
 interface NormalizedCheckpoint {
   dayMs: number | null;
   durationSec: number;
@@ -173,7 +213,7 @@ function normalizeCheckpoints(
 
     const rawId = cp.video_id ?? cp.videoId ?? cp.id;
     const rawCompletedAt = cp.completed_at ?? cp.completedAt ?? null;
-    const dayMs = parseUtcDayMs(rawCompletedAt);
+    const dayMs = parseLocalDayMs(rawCompletedAt);
 
     const rawDuration = cp.duration_sec ?? cp.durationSec ?? cp.duration;
     const durationSec =
@@ -201,7 +241,7 @@ function normalizeCheckpoints(
 
 /**
  * Calculates the horizontal Ideal Line, today's expected vs. actual progress,
- * cumulative daily flow series points, and ahead/on_track/behind status.
+ * cumulative daily flow series points, and Freeze & Seal metadata on 100% completion.
  */
 export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult {
   const totalVideos = Math.max(0, Math.floor(input.totalVideos || 0));
@@ -218,7 +258,7 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
       ? input.playbackSpeed
       : 1;
 
-  const todayMs = parseUtcDayMs(input.todayDate) ?? parseUtcDayMs(new Date())!;
+  const todayMs = parseLocalDayMs(input.todayDate) ?? parseLocalDayMs(new Date())!;
   const plan = input.studyPlan;
 
   const mode = normalizeMode(plan?.plan_daily_mode ?? plan?.dailyMode) ?? 'lectures';
@@ -234,9 +274,27 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
 
   const avgVideoDurationSec = totalVideos > 0 ? totalDurationSec / totalVideos : 0;
   const checkpoints = normalizeCheckpoints(input.completedCheckpoints ?? [], avgVideoDurationSec);
+  const completedCount = checkpoints.length;
+  const isCompleted = totalVideos > 0 && completedCount >= totalVideos;
 
-  const rawStartMs = parseUtcDayMs(plan?.plan_start_date ?? plan?.startDate ?? null);
-  const rawTargetMs = parseUtcDayMs(plan?.plan_target_date ?? plan?.targetDate ?? null);
+  let maxCheckpointMs: number | null = null;
+  let earliestCheckpointMs: number | null = null;
+  for (const cp of checkpoints) {
+    if (cp.dayMs !== null) {
+      if (earliestCheckpointMs === null || cp.dayMs < earliestCheckpointMs) {
+        earliestCheckpointMs = cp.dayMs;
+      }
+      if (maxCheckpointMs === null || cp.dayMs > maxCheckpointMs) {
+        maxCheckpointMs = cp.dayMs;
+      }
+    }
+  }
+
+  const completionDayMs = isCompleted ? (maxCheckpointMs ?? todayMs) : null;
+  const completionDate = completionDayMs !== null ? formatCalendarDate(completionDayMs) : null;
+
+  const rawStartMs = parseLocalDayMs(plan?.plan_start_date ?? plan?.startDate ?? null);
+  const rawTargetMs = parseLocalDayMs(plan?.plan_target_date ?? plan?.targetDate ?? null);
 
   const hasPlan =
     plan != null &&
@@ -245,42 +303,44 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
   if (!hasPlan) {
     let actualTotal = 0;
     let actualDurationSec = 0;
+    const cutoffMs = completionDayMs ?? todayMs;
     for (const cp of checkpoints) {
-      if (cp.dayMs === null || cp.dayMs <= todayMs) {
+      if (cp.dayMs === null || cp.dayMs <= cutoffMs) {
         actualTotal += 1;
         actualDurationSec += cp.durationSec;
       }
     }
     const actualToday =
       unit === 'minutes' ? Math.round(actualDurationSec / 60 / speed) : actualTotal;
-    const todayIso = formatIsoUtcDate(todayMs);
+    const todayIso = formatCalendarDate(todayMs);
 
     return {
       unit,
       hasPlan: false,
+      totalVideos,
+      completedCount,
+      isCompleted,
+      completionDate,
+      completionOutcome: null,
+      daysDelta: null,
+      totalDaysTaken: null,
       idealLine: {
         startDate: todayIso,
         targetDate: todayIso,
         totalDays: 0,
         elapsedDays: 0,
         todayProgressRatio: 0,
+        targetProgressRatio: 1,
         totalTarget,
         dailyTarget: 0,
       },
       idealToday: 0,
       actualToday,
       deviation: 0,
-      status: 'on_track',
-      statusLabel: 'On track',
+      status: isCompleted ? 'completed_on_time' : 'on_track',
+      statusLabel: isCompleted ? 'Completed' : 'On track',
       points: [],
     };
-  }
-
-  let earliestCheckpointMs: number | null = null;
-  for (const cp of checkpoints) {
-    if (cp.dayMs !== null && (earliestCheckpointMs === null || cp.dayMs < earliestCheckpointMs)) {
-      earliestCheckpointMs = cp.dayMs;
-    }
   }
 
   const estimatedDays =
@@ -292,37 +352,66 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
   let targetMs = rawTargetMs;
 
   if (startMs === null && targetMs !== null) {
-    startMs = explicitDailyTarget !== null ? addUtcDays(targetMs, -estimatedDays) : Math.min(todayMs, targetMs);
+    startMs =
+      explicitDailyTarget !== null
+        ? addCalendarDays(targetMs, -estimatedDays)
+        : Math.min(todayMs, targetMs);
   } else if (startMs !== null && targetMs === null) {
-    targetMs = addUtcDays(startMs, estimatedDays);
+    targetMs = addCalendarDays(startMs, estimatedDays);
   } else if (startMs === null && targetMs === null) {
     startMs = earliestCheckpointMs !== null ? Math.min(earliestCheckpointMs, todayMs) : todayMs;
-    targetMs = addUtcDays(startMs, estimatedDays);
+    targetMs = addCalendarDays(startMs, estimatedDays);
   }
 
   const resolvedStartMs = startMs!;
   const resolvedTargetMs = Math.max(resolvedStartMs, targetMs!);
-  const totalDays = Math.max(0, Math.round((resolvedTargetMs - resolvedStartMs) / MS_PER_DAY));
-  const elapsedDays = Math.max(0, Math.round((todayMs - resolvedStartMs) / MS_PER_DAY));
+  const totalDays = Math.max(0, diffCalendarDays(resolvedTargetMs, resolvedStartMs));
+
+  const effectiveEndMs = isCompleted && completionDayMs !== null ? completionDayMs : todayMs;
+  const elapsedDays = Math.max(0, diffCalendarDays(effectiveEndMs, resolvedStartMs));
+
+  let completionOutcome: CompletionOutcome | null = null;
+  let daysDelta: number | null = null;
+  let totalDaysTaken: number | null = null;
+
+  if (isCompleted && completionDayMs !== null) {
+    daysDelta = diffCalendarDays(resolvedTargetMs, completionDayMs);
+    completionOutcome = daysDelta > 0 ? 'early' : daysDelta === 0 ? 'on_time' : 'late';
+    totalDaysTaken = Math.max(1, diffCalendarDays(completionDayMs, resolvedStartMs) + 1);
+  }
+
+  // For late completion, scale the X-axis from Start to completionDate so Target sits proportionally inside [0, 1].
+  const axisDays =
+    isCompleted && completionOutcome === 'late' ? Math.max(1, elapsedDays) : totalDays;
+  const targetProgressRatio =
+    isCompleted && completionOutcome === 'late'
+      ? Math.min(1, Math.max(0, totalDays / axisDays))
+      : 1;
   const todayProgressRatio =
-    totalDays > 0 ? Math.min(1, Math.max(0, elapsedDays / totalDays)) : todayMs >= resolvedTargetMs ? 1 : 0;
+    isCompleted && completionOutcome === 'late'
+      ? 1
+      : totalDays > 0
+        ? Math.min(1, Math.max(0, elapsedDays / totalDays))
+        : effectiveEndMs >= resolvedTargetMs
+          ? 1
+          : 0;
 
   const dailyTarget =
     explicitDailyTarget ?? (totalDays > 0 ? totalTarget / totalDays : totalTarget);
 
-  // Group checkpoints up to today by day offset from startDate.
+  // Group checkpoints up to effectiveEndMs by day offset from startDate.
   let baselineCountBeforeOrOnStart = 0;
   let baselineDurationBeforeOrOnStart = 0;
   const dailyAdditions = new Map<number, { count: number; durationSec: number }>();
 
   for (const cp of checkpoints) {
-    if (cp.dayMs !== null && cp.dayMs > todayMs) continue;
+    if (cp.dayMs !== null && cp.dayMs > effectiveEndMs) continue;
 
     if (cp.dayMs === null || cp.dayMs <= resolvedStartMs) {
       baselineCountBeforeOrOnStart += 1;
       baselineDurationBeforeOrOnStart += cp.durationSec;
     } else {
-      const dayIdx = Math.round((cp.dayMs - resolvedStartMs) / MS_PER_DAY);
+      const dayIdx = diffCalendarDays(cp.dayMs, resolvedStartMs);
       const bucket = dailyAdditions.get(dayIdx) ?? { count: 0, durationSec: 0 };
       bucket.count += 1;
       bucket.durationSec += cp.durationSec;
@@ -334,12 +423,12 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
   let cumCount = baselineCountBeforeOrOnStart;
   let cumDurationSec = baselineDurationBeforeOrOnStart;
 
-  if (todayMs < resolvedStartMs) {
+  if (effectiveEndMs < resolvedStartMs) {
     const actual = unit === 'minutes' ? Math.round(cumDurationSec / 60 / speed) : cumCount;
     const ideal = 0;
     const deviation = roundPaceValue(actual - ideal, unit);
     points.push({
-      date: formatIsoUtcDate(resolvedStartMs),
+      date: formatCalendarDate(resolvedStartMs),
       dayIndex: 0,
       progressRatio: 0,
       ideal,
@@ -365,15 +454,15 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
         }
       }
 
-      const dayMs = addUtcDays(resolvedStartMs, d);
-      const progressRatio = totalDays > 0 ? Math.min(1, d / totalDays) : 1;
+      const dayMs = addCalendarDays(resolvedStartMs, d);
+      const progressRatio = axisDays > 0 ? Math.min(1, d / axisDays) : 1;
       const rawIdeal = Math.min(totalTarget, d * dailyTarget);
       const ideal = roundPaceValue(rawIdeal, unit);
       const actual = unit === 'minutes' ? Math.round(cumDurationSec / 60 / speed) : cumCount;
       const deviation = roundPaceValue(actual - ideal, unit);
 
       points.push({
-        date: formatIsoUtcDate(dayMs),
+        date: formatCalendarDate(dayMs),
         dayIndex: d,
         progressRatio,
         ideal,
@@ -387,18 +476,39 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
   const idealToday = roundPaceValue(Math.min(totalTarget, elapsedDays * dailyTarget), unit);
   const actualToday = lastPoint ? lastPoint.actual : 0;
   const deviation = roundPaceValue(actualToday - idealToday, unit);
-  const status: PaceStatus =
-    deviation > 0 ? 'ahead' : deviation < 0 ? 'behind' : 'on_track';
+
+  let status: PaceStatus;
+  let statusLabel: string;
+  if (isCompleted && completionOutcome !== null && daysDelta !== null) {
+    status =
+      completionOutcome === 'early'
+        ? 'completed_early'
+        : completionOutcome === 'on_time'
+          ? 'completed_on_time'
+          : 'completed_late';
+    statusLabel = formatCompletedStatusLabel(completionOutcome, daysDelta);
+  } else {
+    status = deviation > 0 ? 'ahead' : deviation < 0 ? 'behind' : 'on_track';
+    statusLabel = formatStatusLabel(deviation, unit);
+  }
 
   return {
     unit,
     hasPlan: true,
+    totalVideos,
+    completedCount,
+    isCompleted,
+    completionDate,
+    completionOutcome,
+    daysDelta,
+    totalDaysTaken,
     idealLine: {
-      startDate: formatIsoUtcDate(resolvedStartMs),
-      targetDate: formatIsoUtcDate(resolvedTargetMs),
+      startDate: formatCalendarDate(resolvedStartMs),
+      targetDate: formatCalendarDate(resolvedTargetMs),
       totalDays,
       elapsedDays,
       todayProgressRatio,
+      targetProgressRatio,
       totalTarget,
       dailyTarget,
     },
@@ -406,7 +516,7 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
     actualToday,
     deviation,
     status,
-    statusLabel: formatStatusLabel(deviation, unit),
+    statusLabel,
     points,
   };
 }

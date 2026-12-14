@@ -484,22 +484,21 @@ export function useTrackerData() {
   const primaryDeadline = useMemo<PrimaryDeadlineInfo | null>(() => {
     if (playlistsWithAnalytics.length === 0) return null;
 
+    const incompletePlanned = playlistsWithAnalytics.filter(
+      (p) => p.status !== 'completed' && p.userPlaylist.plan_target_date,
+    );
+    if (incompletePlanned.length === 0) return null;
+
     const primaryId = snapshot.profile?.primary_playlist_id;
     const explicit = primaryId
-      ? playlistsWithAnalytics.find(
-          (p) => p.youtubePlaylistId === primaryId && p.userPlaylist.plan_target_date,
-        )
+      ? incompletePlanned.find((p) => p.youtubePlaylistId === primaryId)
       : undefined;
 
-    const fallbackActive = playlistsWithAnalytics
-      .filter((p) => p.userPlaylist.plan_target_date && p.status === 'in-progress')
-      .sort((a, b) => (a.analytics.daysRemaining ?? Infinity) - (b.analytics.daysRemaining ?? Infinity))[0];
+    const nearest = [...incompletePlanned].sort(
+      (a, b) => (a.analytics.daysRemaining ?? Infinity) - (b.analytics.daysRemaining ?? Infinity),
+    )[0];
 
-    const fallbackAny = playlistsWithAnalytics
-      .filter((p) => p.userPlaylist.plan_target_date)
-      .sort((a, b) => (a.analytics.daysRemaining ?? Infinity) - (b.analytics.daysRemaining ?? Infinity))[0];
-
-    const chosen = explicit ?? fallbackActive ?? fallbackAny;
+    const chosen = explicit ?? nearest;
     if (!chosen || !chosen.userPlaylist.plan_target_date) return null;
 
     const targetDate = chosen.userPlaylist.plan_target_date;
@@ -511,6 +510,11 @@ export function useTrackerData() {
       daysLeft: chosen.analytics.daysRemaining ?? 0,
     };
   }, [playlistsWithAnalytics, snapshot.profile?.primary_playlist_id]);
+
+  const allPlansCompleted = useMemo(() => {
+    const planned = playlistsWithAnalytics.filter((p) => p.hasStudyPlan);
+    return planned.length > 0 && planned.every((p) => p.status === 'completed');
+  }, [playlistsWithAnalytics]);
 
   const taskStats = useMemo<TaskStats>(() => {
     const total = snapshot.tasks.length;
@@ -1129,6 +1133,7 @@ export function useTrackerData() {
     overviewKPIs,
     primaryPlaylist,
     primaryDeadline,
+    allPlansCompleted,
     isLoading: snapshot.isLoading,
     isRefreshing: snapshot.isRefreshing,
     workspaceLoadingId,

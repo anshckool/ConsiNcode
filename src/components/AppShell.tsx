@@ -26,6 +26,7 @@ interface AppShellProps {
   onToggleStreakPopover: () => void;
   onCloseStreakPopover: () => void;
   primaryDeadline: PrimaryDeadlineInfo | null;
+  allPlansCompleted: boolean;
   tasks: Task[];
   taskStats: TaskStats;
   onAddTask: (title: string, deadline?: string | Date | null) => Promise<unknown>;
@@ -53,6 +54,7 @@ export function AppShell({
   onToggleStreakPopover,
   onCloseStreakPopover,
   primaryDeadline,
+  allPlansCompleted,
   tasks,
   taskStats,
   onAddTask,
@@ -421,7 +423,11 @@ export function AppShell({
                 )
               }
               role="status"
-              className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-full text-on-surface-muted font-label text-label-md tabular-nums hover:border-border-subtle transition-colors duration-state-change"
+              className={`inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full font-label text-label-md tabular-nums transition-colors duration-state-change ${
+                !primaryDeadline && allPlansCompleted
+                  ? 'bg-[#1A1A1E] border border-[#22C55E] text-[#22C55E]'
+                  : 'bg-surface-elevated border border-border text-on-surface-muted hover:border-border-subtle'
+              }`}
             >
               {primaryDeadline ? (
                 <span>
@@ -429,6 +435,8 @@ export function AppShell({
                   <strong className="text-primary font-semibold">{primaryDeadline.daysLeft}</strong>{' '}
                   {primaryDeadline.daysLeft === 1 ? 'day' : 'days'} left
                 </span>
+              ) : allPlansCompleted ? (
+                <span>• All study plans completed</span>
               ) : (
                 <span>• No active study plan</span>
               )}

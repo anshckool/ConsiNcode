@@ -284,6 +284,7 @@ function TrackerAppContent() {
       onToggleStreakPopover={tracker.toggleStreakPopover}
       onCloseStreakPopover={() => tracker.setStreakPopoverOpen(false)}
       primaryDeadline={tracker.primaryDeadline}
+      allPlansCompleted={tracker.allPlansCompleted}
       tasks={tracker.tasks}
       taskStats={tracker.taskStats}
       onAddTask={tracker.addTask}

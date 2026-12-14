@@ -75,6 +75,21 @@ const STATUS_STYLE: Record<
     textClass: 'tva-crimson-text',
     badgeClass: 'tva-badge-branch',
   },
+  completed_early: {
+    color: '#22C55E',
+    textClass: 'text-[#22C55E]',
+    badgeClass: 'border border-[#22C55E] text-[#22C55E] bg-[#1A1A1E]',
+  },
+  completed_on_time: {
+    color: '#22C55E',
+    textClass: 'text-[#22C55E]',
+    badgeClass: 'border border-[#22C55E] text-[#22C55E] bg-[#1A1A1E]',
+  },
+  completed_late: {
+    color: '#F59E0B',
+    textClass: 'text-[#F59E0B]',
+    badgeClass: 'border border-[#F59E0B] text-[#F59E0B] bg-[#1A1A1E]',
+  },
 };
 
 function parseIsoDateParts(isoDate: string): {
@@ -106,9 +121,21 @@ function formatTvaMonthDay(isoDate: string): string {
   return `${parts.monthUpper} ${parts.dayPadded}`;
 }
 
-function formatTooltipDayLabel(isoDate: string, isToday: boolean): string {
+function formatShortMonthDay(isoDate: string | null | undefined): string {
+  if (!isoDate) return '';
+  const parts = parseIsoDateParts(isoDate);
+  if (!parts) return isoDate;
+  return `${parts.monthTitle} ${parts.dayNum}`;
+}
+
+function formatTooltipDayLabel(
+  isoDate: string,
+  isToday: boolean,
+  isFinishedPoint = false,
+): string {
   const parts = parseIsoDateParts(isoDate);
   const shortDate = parts ? `${parts.monthTitle} ${parts.dayNum}` : isoDate;
+  if (isFinishedPoint) return `Finished · ${shortDate}`;
   return isToday ? `Today · ${shortDate}` : shortDate;
 }
 
@@ -124,6 +151,9 @@ function formatSignedPaceNumber(value: number): string {
 }
 
 function getTvaBadgeLabel(paceFlow: PaceFlowResult): string {
+  if (paceFlow.isCompleted) {
+    return paceFlow.statusLabel;
+  }
   if (!paceFlow.hasPlan) return 'NO STUDY PLAN';
   const unitShort = paceFlow.unit === 'minutes' ? 'm' : '';
   if (paceFlow.status === 'ahead') {
@@ -501,10 +531,42 @@ export function PaceFlowChart({
 
   const startMonthDay = formatTvaMonthDay(paceFlow.idealLine.startDate);
   const targetMonthDay = formatTvaMonthDay(paceFlow.idealLine.targetDate);
+  const startShort = formatShortMonthDay(paceFlow.idealLine.startDate);
+  const finishedShort = formatShortMonthDay(paceFlow.completionDate);
+  const targetShort = formatShortMonthDay(paceFlow.idealLine.targetDate);
   const targetRightLabel =
     paceFlow.unit === 'minutes'
       ? `${targetMonthDay} · ${formatPaceNumber(paceFlow.idealLine.totalTarget)} MINS`
       : `${targetMonthDay} · ${formatPaceNumber(paceFlow.idealLine.totalTarget)} TOTAL`;
+
+  const isSealedCompletion = paceFlow.isCompleted && paceFlow.hasPlan;
+  const sealedPath = useMemo(() => {
+    if (!isSealedCompletion || mappedPoints.length === 0) return '';
+    if (mappedPoints.length === 1) {
+      return `M ${xStart.toFixed(1)} ${baselineY.toFixed(1)} L ${mappedPoints[0].x.toFixed(1)} ${mappedPoints[0].y.toFixed(1)}`;
+    }
+    return buildSmoothBranchPath(
+      mappedPoints.map((mp) => ({
+        x: mp.x,
+        y: mp.y,
+        deviation: mp.point.deviation,
+      })),
+      'ahead',
+    );
+  }, [isSealedCompletion, mappedPoints, xStart, baselineY]);
+
+  const minLateTargetX = Math.min(xStart + 36, (xStart + xEnd) / 2);
+  const maxLateTargetX = Math.max(minLateTargetX, xEnd - 44);
+  const lateTargetX = Math.min(
+    Math.max(xStart + paceFlow.idealLine.targetProgressRatio * xSpan, minLateTargetX),
+    maxLateTargetX,
+  );
+  const sealedLabelAnchor =
+    endX > xEnd - 36 ? 'end' : endX < xStart + 28 ? 'start' : 'middle';
+  const sealedLabelY =
+    endY < baselineY - 6
+      ? baselineY + (isCompact ? 18 : 22)
+      : baselineY - (isCompact ? 14 : 17);
 
   const monitorViewport = (
     <div
@@ -523,14 +585,21 @@ export function PaceFlowChart({
         >
           {(() => {
             const pt = activeHovered.point;
+            const isFinishedPoint =
+              paceFlow.isCompleted &&
+              paceFlow.completionDate !== null &&
+              pt.date === paceFlow.completionDate;
             const isTodayPoint =
-              pt.date === localTodayIso ||
-              (hoveredIndex === mappedPoints.length - 1 &&
-                pt.dayIndex === paceFlow.idealLine.elapsedDays &&
-                paceFlow.idealLine.elapsedDays > 0);
-            const dayText = formatTooltipDayLabel(pt.date, isTodayPoint);
+              !isFinishedPoint &&
+              (pt.date === localTodayIso ||
+                (hoveredIndex === mappedPoints.length - 1 &&
+                  pt.dayIndex === paceFlow.idealLine.elapsedDays &&
+                  paceFlow.idealLine.elapsedDays > 0));
+            const dayText = formatTooltipDayLabel(pt.date, isTodayPoint, isFinishedPoint);
             const unitShort = paceFlow.unit === 'minutes' ? 'm' : '';
-            const varianceInfo = getTooltipVarianceLabel(pt.deviation, paceFlow.unit);
+            const varianceInfo = isFinishedPoint
+              ? { label: 'SEALED', color: '#22C55E' }
+              : getTooltipVarianceLabel(pt.deviation, paceFlow.unit);
             return (
               <>
                 <span className="tva-amber-text">{dayText}</span>
@@ -555,14 +624,14 @@ export function PaceFlowChart({
           role="img"
           aria-label="No active study plan Sacred Timeline baseline"
         >
-          {/* Dimmed Redline Threshold Bands */}
-          <rect x={0} y={0} width={svgWidth} height={bandHeight} fill="#7F1D1D" fillOpacity={0.12} />
+          {/* Dimmed Threshold Bands */}
+          <rect x={0} y={0} width={svgWidth} height={bandHeight} fill="#FACC15" fillOpacity={0.07} />
           <line
             x1={0}
             y1={bandHeight}
             x2={svgWidth}
             y2={bandHeight}
-            stroke="#DC2626"
+            stroke="#FACC15"
             strokeOpacity={0.28}
             strokeWidth={1}
           />
@@ -659,27 +728,27 @@ export function PaceFlowChart({
             </filter>
           </defs>
 
-          {/* Top Redline Threshold Band */}
-          <rect x={0} y={0} width={svgWidth} height={bandHeight} fill="#7F1D1D" fillOpacity={0.18} />
+          {/* Top Yellowline Threshold Band */}
+          <rect x={0} y={0} width={svgWidth} height={bandHeight} fill="#FACC15" fillOpacity={0.1} />
           <line
             x1={0}
             y1={bandHeight}
             x2={svgWidth}
             y2={bandHeight}
-            stroke="#DC2626"
-            strokeOpacity={0.5}
+            stroke="#FACC15"
+            strokeOpacity={0.45}
             strokeWidth={1}
           />
           <text
             x={16}
             y={isCompact ? 12 : 14}
-            fill="#F87171"
-            fillOpacity={0.85}
+            fill="#FACC15"
+            fillOpacity={0.9}
             fontSize={isCompact ? 8 : 9}
             fontFamily="Spline Sans Mono, monospace"
             letterSpacing="1.2"
           >
-            UPPER REDLINE // +THRESHOLD
+            UPPER YELLOWLINE // +THRESHOLD
           </text>
 
           {/* Bottom Redline Threshold Band */}
@@ -752,150 +821,320 @@ export function PaceFlowChart({
             strokeWidth={1}
           />
 
-          {/* Sacred Timeline (Ideal Pace Line across vertical center) */}
-          <path
-            d={sacredWavePath}
-            fill="none"
-            stroke="#FEF3C7"
-            strokeWidth={isCompact ? 1.75 : 2}
-            filter={`url(#${sacredGlowId})`}
-            className="sacred-line-anim"
-          />
-          <path
-            d={sacredWavePath}
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth={1}
-            strokeOpacity={0.85}
-          />
+          {/* Ideal Baseline & Progress Path (Sealed Completion vs Live Sacred Timeline) */}
+          {isSealedCompletion ? (
+            <>
+              {paceFlow.completionOutcome === 'early' ? (
+                <>
+                  <line
+                    x1={xStart}
+                    y1={baselineY}
+                    x2={endX}
+                    y2={baselineY}
+                    stroke="#3F3F46"
+                    strokeWidth={2}
+                  />
+                  <line
+                    x1={endX}
+                    y1={baselineY}
+                    x2={xEnd}
+                    y2={baselineY}
+                    stroke="#3F3F46"
+                    strokeWidth={2}
+                    strokeDasharray="4 4"
+                  />
+                  {!isCompact && paceFlow.daysDelta && xEnd - endX >= 48 ? (
+                    <text
+                      x={(endX + xEnd) / 2}
+                      y={baselineY - 10}
+                      fill="#929093"
+                      fontSize={10}
+                      fontFamily="Spline Sans Mono, monospace"
+                      textAnchor="middle"
+                    >
+                      {paceFlow.daysDelta}d saved
+                    </text>
+                  ) : null}
+                </>
+              ) : paceFlow.completionOutcome === 'late' ? (
+                <>
+                  <line
+                    x1={xStart}
+                    y1={baselineY}
+                    x2={lateTargetX}
+                    y2={baselineY}
+                    stroke="#3F3F46"
+                    strokeWidth={2}
+                  />
+                  <line
+                    x1={lateTargetX}
+                    y1={baselineY}
+                    x2={xEnd}
+                    y2={baselineY}
+                    stroke="#3F3F46"
+                    strokeWidth={1.5}
+                    strokeDasharray="2 4"
+                  />
+                  <line
+                    x1={lateTargetX}
+                    y1={baselineY - (isCompact ? 9 : 11)}
+                    x2={lateTargetX}
+                    y2={baselineY + (isCompact ? 9 : 11)}
+                    stroke="#F59E0B"
+                    strokeWidth={1.5}
+                  />
+                  <text
+                    x={lateTargetX}
+                    y={baselineY - (isCompact ? 13 : 16)}
+                    fill="#F59E0B"
+                    fontSize={isCompact ? 8 : 9}
+                    fontFamily="Spline Sans Mono, monospace"
+                    textAnchor="middle"
+                    letterSpacing="0.8"
+                  >
+                    TARGET
+                  </text>
+                </>
+              ) : (
+                <line
+                  x1={xStart}
+                  y1={baselineY}
+                  x2={xEnd}
+                  y2={baselineY}
+                  stroke="#3F3F46"
+                  strokeWidth={2}
+                />
+              )}
 
-          {/* Today Vertical Reticle along Sacred Timeline */}
-          <g>
-            <line
-              x1={todayX}
-              y1={baselineY - (isCompact ? 11 : 14)}
-              x2={todayX}
-              y2={baselineY + (isCompact ? 11 : 14)}
-              stroke="#FEF3C7"
-              strokeWidth={1.25}
-              strokeOpacity={0.8}
-            />
-            <line
-              x1={todayX - 5}
-              y1={baselineY}
-              x2={todayX + 5}
-              y2={baselineY}
-              stroke="#FEF3C7"
-              strokeWidth={1.25}
-              strokeOpacity={0.8}
-            />
-            <circle cx={todayX} cy={baselineY} r={2.5} fill="#FFFFFF" />
-            <text
-              x={todayLabelX}
-              y={todayLabelY}
-              fill="#F59E0B"
-              fontSize={isCompact ? 8 : 9}
-              fontFamily="Spline Sans Mono, monospace"
-              textAnchor={todayLabelAnchor}
-              letterSpacing="0.8"
-            >
-              TODAY
-            </text>
-          </g>
+              {/* Thin Vertical Dashed Connector from Sealed Node to Baseline */}
+              {Math.abs(endY - baselineY) >= 4 ? (
+                <line
+                  x1={endX}
+                  y1={baselineY}
+                  x2={endX}
+                  y2={endY}
+                  stroke="#22C55E"
+                  strokeWidth={1.25}
+                  strokeDasharray="2 2"
+                />
+              ) : null}
 
-          {/* Diverging Branches (Actual Daily Progress up to Today) */}
-          {branchRuns.map((run, idx) => {
-            const d = buildSmoothBranchPath(run.vertices, run.kind);
-            if (!d) return null;
-            if (run.kind === 'sacred') {
-              return (
+              {/* Sealed Completion Label */}
+              <line
+                x1={endX}
+                y1={baselineY - 6}
+                x2={endX}
+                y2={baselineY + 6}
+                stroke="#22C55E"
+                strokeWidth={1.5}
+              />
+              <text
+                x={endX}
+                y={sealedLabelY}
+                fill="#22C55E"
+                fontSize={isCompact ? 8 : 9}
+                fontFamily="Spline Sans Mono, monospace"
+                textAnchor={sealedLabelAnchor}
+                letterSpacing="0.8"
+              >
+                SEALED
+              </text>
+
+              {/* Sealed Green Progress Branch */}
+              {sealedPath ? (
                 <path
-                  key={`run-${idx}`}
-                  d={d}
+                  d={sealedPath}
                   fill="none"
-                  stroke="#FEF3C7"
-                  strokeWidth={isCompact ? 1.8 : 2}
+                  stroke="#22C55E"
+                  strokeWidth={isCompact ? 2 : 2.2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-              );
-            }
-            const isAhead = run.kind === 'ahead';
-            return (
-              <path
-                key={`run-${idx}`}
-                d={d}
-                fill="none"
-                stroke={isAhead ? '#F59E0B' : '#EF4444'}
-                strokeWidth={isCompact ? 2 : 2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                filter={`url(#${isAhead ? amberGlowId : crimsonGlowId})`}
-              />
-            );
-          })}
+              ) : null}
 
-          {/* Vertical Deviation Connector at Today */}
-          {Math.abs(endY - baselineY) >= 4 ? (
-            <line
-              x1={endX}
-              y1={baselineY + (endY > baselineY ? 3 : -3)}
-              x2={endX}
-              y2={endY + (endY > baselineY ? -5 : 5)}
-              stroke={statusMeta.color}
-              strokeWidth={1}
-              strokeDasharray="2 2"
-              strokeOpacity={0.75}
-            />
-          ) : null}
+              {/* Hovered Day Indicator Reticle */}
+              {activeHovered ? (
+                <g pointerEvents="none">
+                  <line
+                    x1={activeHovered.x}
+                    y1={bandHeight}
+                    x2={activeHovered.x}
+                    y2={svgHeight - bandHeight}
+                    stroke="#22C55E"
+                    strokeOpacity={0.35}
+                    strokeWidth={1}
+                    strokeDasharray="2 3"
+                  />
+                  <circle
+                    cx={activeHovered.x}
+                    cy={activeHovered.y}
+                    r={5}
+                    fill="none"
+                    stroke="#F3F0F2"
+                    strokeWidth={1.25}
+                  />
+                  <circle cx={activeHovered.x} cy={activeHovered.y} r={2.2} fill="#22C55E" />
+                </g>
+              ) : null}
 
-          {/* Hovered Day Indicator Reticle */}
-          {activeHovered ? (
-            <g pointerEvents="none">
-              <line
-                x1={activeHovered.x}
-                y1={bandHeight}
-                x2={activeHovered.x}
-                y2={svgHeight - bandHeight}
-                stroke="#F59E0B"
-                strokeOpacity={0.35}
-                strokeWidth={1}
-                strokeDasharray="2 3"
-              />
+              {/* Solid Sealed Green Node */}
               <circle
-                cx={activeHovered.x}
-                cy={activeHovered.y}
-                r={5}
+                cx={endX}
+                cy={endY}
+                r={isCompact ? 4 : 5}
+                fill="#22C55E"
+                stroke="#121214"
+                strokeWidth={2}
+              />
+            </>
+          ) : (
+            <>
+              {/* Sacred Timeline (Ideal Pace Line across vertical center) */}
+              <path
+                d={sacredWavePath}
                 fill="none"
                 stroke="#FEF3C7"
-                strokeWidth={1.25}
-                strokeOpacity={0.9}
+                strokeWidth={isCompact ? 1.75 : 2}
+                filter={`url(#${sacredGlowId})`}
+                className="sacred-line-anim"
               />
-              <circle
-                cx={activeHovered.x}
-                cy={activeHovered.y}
-                r={2.2}
-                fill={
-                  activeHovered.point.deviation > 0
-                    ? '#F59E0B'
-                    : activeHovered.point.deviation < 0
-                      ? '#EF4444'
-                      : '#FEF3C7'
-                }
+              <path
+                d={sacredWavePath}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth={1}
+                strokeOpacity={0.85}
               />
-            </g>
-          ) : null}
 
-          {/* Active Branch Tip (Today's current point with glow) */}
-          <circle
-            cx={endX}
-            cy={endY}
-            r={isCompact ? 3.5 : 4.5}
-            fill={statusMeta.color}
-            filter={tipGlowUrl}
-            className={isCompact ? 'tip-pulse-compact' : 'tip-pulse'}
-          />
-          <circle cx={endX} cy={endY} r={isCompact ? 1.8 : 2.2} fill="#FEF3C7" />
+              {/* Today Vertical Reticle along Sacred Timeline */}
+              <g>
+                <line
+                  x1={todayX}
+                  y1={baselineY - (isCompact ? 11 : 14)}
+                  x2={todayX}
+                  y2={baselineY + (isCompact ? 11 : 14)}
+                  stroke="#FEF3C7"
+                  strokeWidth={1.25}
+                  strokeOpacity={0.8}
+                />
+                <line
+                  x1={todayX - 5}
+                  y1={baselineY}
+                  x2={todayX + 5}
+                  y2={baselineY}
+                  stroke="#FEF3C7"
+                  strokeWidth={1.25}
+                  strokeOpacity={0.8}
+                />
+                <circle cx={todayX} cy={baselineY} r={2.5} fill="#FFFFFF" />
+                <text
+                  x={todayLabelX}
+                  y={todayLabelY}
+                  fill="#F59E0B"
+                  fontSize={isCompact ? 8 : 9}
+                  fontFamily="Spline Sans Mono, monospace"
+                  textAnchor={todayLabelAnchor}
+                  letterSpacing="0.8"
+                >
+                  TODAY
+                </text>
+              </g>
+
+              {/* Diverging Branches (Actual Daily Progress up to Today) */}
+              {branchRuns.map((run, idx) => {
+                const d = buildSmoothBranchPath(run.vertices, run.kind);
+                if (!d) return null;
+                if (run.kind === 'sacred') {
+                  return (
+                    <path
+                      key={`run-${idx}`}
+                      d={d}
+                      fill="none"
+                      stroke="#FEF3C7"
+                      strokeWidth={isCompact ? 1.8 : 2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  );
+                }
+                const isAhead = run.kind === 'ahead';
+                return (
+                  <path
+                    key={`run-${idx}`}
+                    d={d}
+                    fill="none"
+                    stroke={isAhead ? '#F59E0B' : '#EF4444'}
+                    strokeWidth={isCompact ? 2 : 2.2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    filter={`url(#${isAhead ? amberGlowId : crimsonGlowId})`}
+                  />
+                );
+              })}
+
+              {/* Vertical Deviation Connector at Today */}
+              {Math.abs(endY - baselineY) >= 4 ? (
+                <line
+                  x1={endX}
+                  y1={baselineY + (endY > baselineY ? 3 : -3)}
+                  x2={endX}
+                  y2={endY + (endY > baselineY ? -5 : 5)}
+                  stroke={statusMeta.color}
+                  strokeWidth={1}
+                  strokeDasharray="2 2"
+                  strokeOpacity={0.75}
+                />
+              ) : null}
+
+              {/* Hovered Day Indicator Reticle */}
+              {activeHovered ? (
+                <g pointerEvents="none">
+                  <line
+                    x1={activeHovered.x}
+                    y1={bandHeight}
+                    x2={activeHovered.x}
+                    y2={svgHeight - bandHeight}
+                    stroke="#F59E0B"
+                    strokeOpacity={0.35}
+                    strokeWidth={1}
+                    strokeDasharray="2 3"
+                  />
+                  <circle
+                    cx={activeHovered.x}
+                    cy={activeHovered.y}
+                    r={5}
+                    fill="none"
+                    stroke="#FEF3C7"
+                    strokeWidth={1.25}
+                    strokeOpacity={0.9}
+                  />
+                  <circle
+                    cx={activeHovered.x}
+                    cy={activeHovered.y}
+                    r={2.2}
+                    fill={
+                      activeHovered.point.deviation > 0
+                        ? '#F59E0B'
+                        : activeHovered.point.deviation < 0
+                          ? '#EF4444'
+                          : '#FEF3C7'
+                    }
+                  />
+                </g>
+              ) : null}
+
+              {/* Active Branch Tip (Today's current point with glow) */}
+              <circle
+                cx={endX}
+                cy={endY}
+                r={isCompact ? 3.5 : 4.5}
+                fill={statusMeta.color}
+                filter={tipGlowUrl}
+                className={isCompact ? 'tip-pulse-compact' : 'tip-pulse'}
+              />
+              <circle cx={endX} cy={endY} r={isCompact ? 1.8 : 2.2} fill="#FEF3C7" />
+            </>
+          )}
 
           {/* Keyboard-accessible Hit Targets for Day Points */}
           {mappedPoints.length <= 120
@@ -922,20 +1161,56 @@ export function PaceFlowChart({
 
   const legendAndBadge = (
     <div className="flex flex-wrap items-center gap-gutter-md">
-      <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm tva-sacred-text">
-        <span className="inline-block w-3 h-0.5 tva-sacred-bar" /> SACRED
-      </span>
-      <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm tva-amber-text">
-        <span className="inline-block w-3 h-0.5 tva-amber-bar" /> AHEAD
-      </span>
-      <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm tva-crimson-text">
-        <span className="inline-block w-3 h-0.5 tva-crimson-bar" /> BRANCH
-      </span>
+      {isSealedCompletion ? (
+        <>
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-[#929093]">
+            <span className="inline-block w-3 h-0.5 bg-[#3F3F46]" /> BASELINE
+          </span>
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-[#22C55E]">
+            <span className="inline-block w-3 h-0.5 bg-[#22C55E]" /> SEALED
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm tva-sacred-text">
+            <span className="inline-block w-3 h-0.5 tva-sacred-bar" /> SACRED
+          </span>
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm tva-amber-text">
+            <span className="inline-block w-3 h-0.5 tva-amber-bar" /> AHEAD
+          </span>
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm tva-crimson-text">
+            <span className="inline-block w-3 h-0.5 tva-crimson-bar" /> BRANCH
+          </span>
+        </>
+      )}
       <span
         title={paceFlow.statusLabel}
         className={`font-mono text-mono-sm px-gutter-md py-gutter-xs rounded tabular-nums ${badgeClass}`}
       >
         {badgeLabel}
+      </span>
+    </div>
+  );
+
+  const completionDaysLabel =
+    paceFlow.totalDaysTaken === 1 ? '1 day' : `${paceFlow.totalDaysTaken ?? 1} days`;
+  const completionFooter = (
+    <div
+      className={`flex flex-wrap items-center justify-between gap-gutter-sm tva-crt border border-border rounded-md font-mono tabular-nums ${
+        isCompact ? 'px-gutter-md py-gutter-xs text-[11px]' : 'px-gutter-lg py-gutter-sm text-mono-sm'
+      }`}
+    >
+      <span className="text-[#929093]">Start · {startShort}</span>
+      <span className="text-[#22C55E]">
+        Finished · {finishedShort} ({paceFlow.totalVideos} / {paceFlow.totalVideos} ·{' '}
+        {completionDaysLabel})
+      </span>
+      <span
+        className={
+          paceFlow.completionOutcome === 'late' ? 'text-[#F59E0B]' : 'text-[#929093]'
+        }
+      >
+        Target · {targetShort}
       </span>
     </div>
   );
@@ -948,15 +1223,28 @@ export function PaceFlowChart({
             PACE FLOW · SACRED TIMELINE
           </span>
           <div className="flex flex-wrap items-center gap-gutter-sm text-[11px]">
-            <span className="inline-flex items-center gap-gutter-xs font-mono tva-sacred-text">
-              <span className="inline-block w-2.5 h-0.5 tva-sacred-bar" /> SACRED
-            </span>
-            <span className="inline-flex items-center gap-gutter-xs font-mono tva-amber-text">
-              <span className="inline-block w-2.5 h-0.5 tva-amber-bar" /> AHEAD
-            </span>
-            <span className="inline-flex items-center gap-gutter-xs font-mono tva-crimson-text">
-              <span className="inline-block w-2.5 h-0.5 tva-crimson-bar" /> BRANCH
-            </span>
+            {isSealedCompletion ? (
+              <>
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-[#929093]">
+                  <span className="inline-block w-2.5 h-0.5 bg-[#3F3F46]" /> BASELINE
+                </span>
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-[#22C55E]">
+                  <span className="inline-block w-2.5 h-0.5 bg-[#22C55E]" /> SEALED
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-gutter-xs font-mono tva-sacred-text">
+                  <span className="inline-block w-2.5 h-0.5 tva-sacred-bar" /> SACRED
+                </span>
+                <span className="inline-flex items-center gap-gutter-xs font-mono tva-amber-text">
+                  <span className="inline-block w-2.5 h-0.5 tva-amber-bar" /> AHEAD
+                </span>
+                <span className="inline-flex items-center gap-gutter-xs font-mono tva-crimson-text">
+                  <span className="inline-block w-2.5 h-0.5 tva-crimson-bar" /> BRANCH
+                </span>
+              </>
+            )}
             <span
               title={paceFlow.statusLabel}
               className={`font-mono text-[11px] px-gutter-sm py-0.5 rounded tabular-nums ${badgeClass}`}
@@ -969,34 +1257,38 @@ export function PaceFlowChart({
         {monitorViewport}
 
         {paceFlow.hasPlan ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm tva-crt border border-border rounded-md px-gutter-md py-gutter-xs font-mono tabular-nums">
-            <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider tva-amber-text">START</span>
-              <span className="text-[11px] tva-sacred-text">{startMonthDay} · DAY 01</span>
+          isSealedCompletion ? (
+            completionFooter
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm tva-crt border border-border rounded-md px-gutter-md py-gutter-xs font-mono tabular-nums">
+              <div className="flex flex-col">
+                <span className="text-[10px] uppercase tracking-wider tva-amber-text">START</span>
+                <span className="text-[11px] tva-sacred-text">{startMonthDay} · DAY 01</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] uppercase tracking-wider tva-amber-text">
+                  TODAY (IDEAL vs ACTUAL)
+                </span>
+                <span className="text-[11px] tva-amber-text">
+                  {formatPaceNumber(paceFlow.idealToday)}{' '}
+                  <span className="text-on-surface-muted">vs</span>{' '}
+                  {formatPaceNumber(paceFlow.actualToday)}{' '}
+                  <span className="text-on-surface-muted">{unitPlural}</span>
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] uppercase tracking-wider tva-amber-text">VARIANCE</span>
+                <span className={`text-[11px] ${statusMeta.textClass}`}>
+                  {formatSignedPaceNumber(paceFlow.deviation)} {varianceUnitWord}
+                  {varianceDaysLabel}
+                </span>
+              </div>
+              <div className="flex flex-col sm:items-end">
+                <span className="text-[10px] uppercase tracking-wider tva-amber-text">TARGET</span>
+                <span className="text-[11px] tva-sacred-text">{targetRightLabel}</span>
+              </div>
             </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider tva-amber-text">
-                TODAY (IDEAL vs ACTUAL)
-              </span>
-              <span className="text-[11px] tva-amber-text">
-                {formatPaceNumber(paceFlow.idealToday)}{' '}
-                <span className="text-on-surface-muted">vs</span>{' '}
-                {formatPaceNumber(paceFlow.actualToday)}{' '}
-                <span className="text-on-surface-muted">{unitPlural}</span>
-              </span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider tva-amber-text">VARIANCE</span>
-              <span className={`text-[11px] ${statusMeta.textClass}`}>
-                {formatSignedPaceNumber(paceFlow.deviation)} {varianceUnitWord}
-                {varianceDaysLabel}
-              </span>
-            </div>
-            <div className="flex flex-col sm:items-end">
-              <span className="text-[10px] uppercase tracking-wider tva-amber-text">TARGET</span>
-              <span className="text-[11px] tva-sacred-text">{targetRightLabel}</span>
-            </div>
-          </div>
+          )
         ) : null}
       </div>
     );
@@ -1028,40 +1320,44 @@ export function PaceFlowChart({
 
       {/* Retro-Tech Telemetry Footer */}
       {paceFlow.hasPlan ? (
-        <footer className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md tva-crt border border-border rounded-md px-gutter-lg py-gutter-sm font-mono tabular-nums">
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-wider tva-amber-text">START</span>
-            <span className="text-mono-sm tva-sacred-text">{startMonthDay} · DAY 01</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-wider tva-amber-text">
-              TODAY (IDEAL vs ACTUAL)
-            </span>
-            <span className="text-mono-sm tva-amber-text">
-              {formatPaceNumber(paceFlow.idealToday)}{' '}
-              <span className="text-on-surface-muted">vs</span>{' '}
-              {formatPaceNumber(paceFlow.actualToday)}{' '}
-              <span className="text-on-surface-muted">{unitPlural}</span>
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-wider tva-amber-text">VARIANCE</span>
-            <span className={`text-mono-sm ${statusMeta.textClass}`}>
-              {formatSignedPaceNumber(paceFlow.deviation)} {varianceUnitWord}
-              {varianceDaysLabel}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-wider tva-amber-text">TARGET</span>
-            <span className="text-mono-sm tva-sacred-text">{targetRightLabel}</span>
-          </div>
-          <div className="flex flex-col lg:items-end col-span-2 sm:col-span-1">
-            <span className="text-[10px] uppercase tracking-wider tva-amber-text">STATUS</span>
-            <span className={`text-mono-sm ${statusMeta.textClass}`}>
-              {paceFlow.statusLabel.toUpperCase()}
-            </span>
-          </div>
-        </footer>
+        isSealedCompletion ? (
+          completionFooter
+        ) : (
+          <footer className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md tva-crt border border-border rounded-md px-gutter-lg py-gutter-sm font-mono tabular-nums">
+            <div className="flex flex-col">
+              <span className="text-[10px] uppercase tracking-wider tva-amber-text">START</span>
+              <span className="text-mono-sm tva-sacred-text">{startMonthDay} · DAY 01</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] uppercase tracking-wider tva-amber-text">
+                TODAY (IDEAL vs ACTUAL)
+              </span>
+              <span className="text-mono-sm tva-amber-text">
+                {formatPaceNumber(paceFlow.idealToday)}{' '}
+                <span className="text-on-surface-muted">vs</span>{' '}
+                {formatPaceNumber(paceFlow.actualToday)}{' '}
+                <span className="text-on-surface-muted">{unitPlural}</span>
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] uppercase tracking-wider tva-amber-text">VARIANCE</span>
+              <span className={`text-mono-sm ${statusMeta.textClass}`}>
+                {formatSignedPaceNumber(paceFlow.deviation)} {varianceUnitWord}
+                {varianceDaysLabel}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] uppercase tracking-wider tva-amber-text">TARGET</span>
+              <span className="text-mono-sm tva-sacred-text">{targetRightLabel}</span>
+            </div>
+            <div className="flex flex-col lg:items-end col-span-2 sm:col-span-1">
+              <span className="text-[10px] uppercase tracking-wider tva-amber-text">STATUS</span>
+              <span className={`text-mono-sm ${statusMeta.textClass}`}>
+                {paceFlow.statusLabel.toUpperCase()}
+              </span>
+            </div>
+          </footer>
+        )
       ) : null}
     </section>
   );

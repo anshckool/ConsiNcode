@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { formatDuration, formatVerboseDuration } from '../lib/analytics';
+import { formatMonthDay } from '../lib/streakProtection';
 import type { EnrichedUserPlaylist } from '../hooks/useTrackerData';
 import { PaceFlowChart } from '../components/PaceFlowChart';
 
@@ -74,7 +75,9 @@ export function PlaylistWorkspacePage({
 
   const pct = analytics.completionPercent;
   const dashOffset = RING_CIRCUMFERENCE * (1 - pct / 100);
-  const isCompleted = pct === 100;
+  const isCompleted =
+    analytics.totalVideos > 0 && analytics.completedCount >= analytics.totalVideos;
+  const completedDateLabel = formatMonthDay(paceFlow.completionDate);
 
   const dailyTargetVal = userPlaylist.plan_daily_target;
   const dailyMode = userPlaylist.plan_daily_mode;
@@ -283,9 +286,16 @@ export function PlaylistWorkspacePage({
         {/* Top Card: STUDY PLAN */}
         <article className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
           <header className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
-            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              STUDY PLAN
-            </h2>
+            <div className="flex items-center gap-gutter-sm">
+              <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+                STUDY PLAN
+              </h2>
+              {isCompleted ? (
+                <span className="font-label text-label-sm text-[#22C55E]">
+                  {completedDateLabel ? `Completed on ${completedDateLabel}` : 'Completed'}
+                </span>
+              ) : null}
+            </div>
             <button
               type="button"
               onClick={() => onNavigate(`/study-plans?playlist=${encodeURIComponent(targetId)}`)}
@@ -398,7 +408,7 @@ export function PlaylistWorkspacePage({
             <div className="flex items-center justify-between gap-gutter-md">
               <dt className="font-body text-body-sm text-on-surface-muted">Time Remaining</dt>
               <dd className="font-mono text-mono-md text-on-surface tabular-nums">
-                {formatDuration(analytics.adjustedRemainingSec)}
+                {isCompleted ? '0m' : formatDuration(analytics.adjustedRemainingSec)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
@@ -406,7 +416,7 @@ export function PlaylistWorkspacePage({
                 Remaining Checkpoints
               </dt>
               <dd className="font-mono text-mono-md text-on-surface tabular-nums">
-                {analytics.remainingCount} videos
+                {isCompleted ? '0 videos' : `${analytics.remainingCount} videos`}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
@@ -419,14 +429,22 @@ export function PlaylistWorkspacePage({
               <dt className="font-body text-body-sm text-on-surface-muted">
                 Projected Finish Date
               </dt>
-              <dd className="font-mono text-mono-md text-primary tabular-nums">
-                {analytics.projectedFinishDateLabel ?? 'Set a plan'}
+              <dd
+                className={`font-mono text-mono-md tabular-nums ${
+                  isCompleted ? 'text-[#22C55E]' : 'text-primary'
+                }`}
+              >
+                {isCompleted ? 'Completed' : (analytics.projectedFinishDateLabel ?? 'Set a plan')}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
               <dt className="font-body text-body-sm text-on-surface-muted">Required Daily Pace</dt>
-              <dd className="font-mono text-mono-md text-primary tabular-nums">
-                {requiredPaceLabel}
+              <dd
+                className={`font-mono text-mono-md tabular-nums ${
+                  isCompleted ? 'text-[#22C55E]' : 'text-primary'
+                }`}
+              >
+                {isCompleted ? 'Completed' : requiredPaceLabel}
               </dd>
             </div>
           </dl>
