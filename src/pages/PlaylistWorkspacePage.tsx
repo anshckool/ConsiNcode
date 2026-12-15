@@ -244,7 +244,7 @@ export function PlaylistWorkspacePage({
           </div>
         </div>
 
-        {/* Group Verification Strip */}
+        {/* Group Hybrid Mode Strip */}
         {isGroupLocked && (
           <div className="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md">
             <div className="flex items-center gap-gutter-sm min-w-0">
@@ -255,7 +255,7 @@ export function PlaylistWorkspacePage({
                 verified_user
               </span>
               <span className="font-body text-body-sm text-on-surface-muted">
-                Study Group Verification Active — videos auto-check at 85% watched in-app.
+                Study Group Hybrid Mode — manual checks stay personal; watch 85% in-app to count toward Group Pace Flow &amp; streaks.
               </span>
             </div>
           </div>
@@ -296,58 +296,34 @@ export function PlaylistWorkspacePage({
               return (
                 <li
                   key={video.id}
-                  onClick={() => {
-                    if (!checked && isGroupLocked) {
-                      setActiveVideoId(video.id);
-                    }
-                  }}
-                  className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border rounded-md transition-colors duration-state-change ${rowBorderClass} ${
-                    !checked && isGroupLocked ? 'cursor-pointer' : ''
-                  }`}
+                  className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border rounded-md transition-colors duration-state-change ${rowBorderClass}`}
                 >
                   <div className="flex items-center gap-gutter-md min-w-0">
-                    {!checked && isGroupLocked ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveVideoId(video.id);
-                        }}
-                        aria-label={`Watch ${seqLabel} in-app to auto-check`}
-                        title="Group playlist — watch 85% in-app to auto-check"
-                        className="shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-primary transition-colors"
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void onToggleCheckpoint(targetId, video.id);
+                      }}
+                      aria-label={
+                        checked ? `Mark ${seqLabel} as incomplete` : `Mark ${seqLabel} as complete`
+                      }
+                      className={`shrink-0 inline-flex items-center justify-center ${
+                        checked && isVerified
+                          ? 'text-success'
+                          : checked
+                            ? 'text-primary'
+                            : 'text-on-surface-muted hover:text-on-surface'
+                      }`}
+                    >
+                      <span
+                        className="material-symbols-outlined icon-lg"
+                        style={checked ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                        aria-hidden="true"
                       >
-                        <span className="material-symbols-outlined icon-lg" aria-hidden="true">
-                          play_circle
-                        </span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void onToggleCheckpoint(targetId, video.id);
-                        }}
-                        aria-label={
-                          checked ? `Mark ${seqLabel} as incomplete` : `Mark ${seqLabel} as complete`
-                        }
-                        className={`shrink-0 inline-flex items-center justify-center ${
-                          checked && isVerified
-                            ? 'text-success'
-                            : checked
-                              ? 'text-primary'
-                              : 'text-on-surface-muted hover:text-on-surface'
-                        }`}
-                      >
-                        <span
-                          className="material-symbols-outlined icon-lg"
-                          style={checked ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                          aria-hidden="true"
-                        >
-                          {checked ? 'check_circle' : 'radio_button_unchecked'}
-                        </span>
-                      </button>
-                    )}
+                        {checked ? 'check_circle' : 'radio_button_unchecked'}
+                      </span>
+                    </button>
                     <span
                       className={`font-mono text-mono-sm tabular-nums shrink-0 ${
                         checked && isVerified
@@ -359,20 +335,13 @@ export function PlaylistWorkspacePage({
                     >
                       {seqLabel}
                     </span>
-                    <div className="min-w-0 flex flex-col">
-                      <span
-                        className={`font-body text-body-md truncate ${
-                          checked ? 'text-on-surface' : 'text-on-surface-muted'
-                        }`}
-                      >
-                        {video.title}
-                      </span>
-                      {!checked && isGroupLocked && (
-                        <span className="font-body text-label-sm text-on-surface-muted">
-                          Group playlist — watch 85% in-app to auto-check
-                        </span>
-                      )}
-                    </div>
+                    <span
+                      className={`font-body text-body-md truncate ${
+                        checked ? 'text-on-surface' : 'text-on-surface-muted'
+                      }`}
+                    >
+                      {video.title}
+                    </span>
                   </div>
                   <div className="flex items-center gap-gutter-sm shrink-0">
                     {checked && isVerified ? (

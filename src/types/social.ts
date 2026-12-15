@@ -47,6 +47,9 @@ export interface LeaderboardRow {
   total_videos: number;
   total_duration_sec: number;
   current_streak: number;
+  verified_videos_completed?: number;
+  verified_watched_sec?: number;
+  verified_watch_time_pct?: number;
 }
 
 export interface FriendCard {

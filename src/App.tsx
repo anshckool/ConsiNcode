@@ -216,6 +216,11 @@ function TrackerAppContent() {
           groups={social.groups}
           leaderboardsByGroupId={social.leaderboardsByGroupId}
           paceFlowByGroupId={social.paceFlowByGroupId}
+          playlists={tracker.playlists}
+          playlistVideosByPlaylistId={tracker.playlistVideosByPlaylistId}
+          checkpoints={tracker.checkpoints}
+          onLoadWorkspace={tracker.loadWorkspace}
+          onSendWatchHeartbeat={tracker.sendWatchHeartbeat}
           onJoinGroup={handleJoinGroupAndSync}
           onLoadLeaderboard={social.loadLeaderboard}
           onSaveGroupGoal={social.saveGroupGoal}
