@@ -749,7 +749,10 @@ export function useTrackerData() {
 
         void refreshStreakProtectionForUser(userId);
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to update checkpoint.';
+        const rawMessage = err instanceof Error ? err.message : 'Failed to update checkpoint.';
+        const message = rawMessage.includes('GROUP_PLAYLIST_REQUIRES_VERIFIED_WATCH')
+          ? 'Group playlist — watch 85% in-app to auto-check.'
+          : rawMessage;
         setStoreState((prev) => ({
           ...prev,
           checkpoints: prevCheckpoints,

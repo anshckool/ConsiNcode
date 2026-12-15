@@ -527,11 +527,11 @@ begin
 end;
 $$;
 
-notify pgrst, 'reload schema';
-
 -- 8. Explicit RPC permissions
 revoke execute on function public.record_watch_heartbeat(text, uuid, integer[], integer, numeric, date) from public, anon;
 grant execute on function public.record_watch_heartbeat(text, uuid, integer[], integer, numeric, date) to authenticated, service_role;
 
 revoke execute on function public.toggle_manual_checkpoint(text, uuid, boolean) from public, anon;
 grant execute on function public.toggle_manual_checkpoint(text, uuid, boolean) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
