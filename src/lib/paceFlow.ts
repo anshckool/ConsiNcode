@@ -456,7 +456,7 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
 
       const dayMs = addCalendarDays(resolvedStartMs, d);
       const progressRatio = axisDays > 0 ? Math.min(1, d / axisDays) : 1;
-      const rawIdeal = Math.min(totalTarget, d * dailyTarget);
+      const rawIdeal = Math.min(totalTarget, (d + 1) * dailyTarget);
       const ideal = roundPaceValue(rawIdeal, unit);
       const actual = unit === 'minutes' ? Math.round(cumDurationSec / 60 / speed) : cumCount;
       const deviation = roundPaceValue(actual - ideal, unit);
@@ -473,7 +473,10 @@ export function calculatePaceFlow(input: CalculatePaceFlowInput): PaceFlowResult
   }
 
   const lastPoint = points[points.length - 1];
-  const idealToday = roundPaceValue(Math.min(totalTarget, elapsedDays * dailyTarget), unit);
+  const idealToday =
+    effectiveEndMs < resolvedStartMs
+      ? 0
+      : roundPaceValue(Math.min(totalTarget, (elapsedDays + 1) * dailyTarget), unit);
   const actualToday = lastPoint ? lastPoint.actual : 0;
   const deviation = roundPaceValue(actualToday - idealToday, unit);
 
