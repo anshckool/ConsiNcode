@@ -361,6 +361,7 @@ end;
 $$;
 
 -- 7. Update Group Pace Flow RPC to require verified checkpoints
+--    (Preserves exact 005_group_pace_flow.sql return shape & anonymous masking)
 create or replace function public.get_group_pace_flow(p_group_id uuid)
 returns jsonb
 language plpgsql
@@ -370,15 +371,7 @@ as $$
 declare
   v_user_id uuid := (select auth.uid());
   v_group record;
-  v_playlist record;
-  v_today date := (now() at time zone 'utc')::date;
-  v_has_plan boolean;
-  v_start_date date;
-  v_target_date date;
-  v_total_days integer;
-  v_elapsed_days integer;
-  v_target_pct numeric;
-  v_members jsonb;
+  v_members jsonb := '[]'::jsonb;
 begin
   if v_user_id is null then
     raise exception 'Not authenticated' using errcode = '42501';
@@ -391,74 +384,53 @@ begin
   select
     sg.id,
     sg.youtube_playlist_id,
-    sg.plan_start_date,
-    sg.plan_target_date
+    sg.created_by,
+    sg.created_at,
+    sg.target_start_date,
+    sg.target_end_date,
+    p.total_videos,
+    p.total_duration_sec
   into v_group
   from public.study_groups sg
+  join public.playlists p on p.youtube_playlist_id = sg.youtube_playlist_id
   where sg.id = p_group_id;
 
   if not found then
     raise exception 'Study group not found' using errcode = 'P0002';
   end if;
 
-  select p.total_videos, p.total_duration_sec
-  into v_playlist
-  from public.playlists p
-  where p.youtube_playlist_id = v_group.youtube_playlist_id;
-
-  v_has_plan := (
-    v_group.plan_start_date is not null
-    and v_group.plan_target_date is not null
-    and v_group.plan_target_date >= v_group.plan_start_date
-  );
-
-  if v_has_plan then
-    v_start_date := v_group.plan_start_date;
-    v_target_date := v_group.plan_target_date;
-    v_total_days := greatest((v_target_date - v_start_date) + 1, 1);
-
-    if v_today < v_start_date then
-      v_elapsed_days := 0;
-    elsif v_today > v_target_date then
-      v_elapsed_days := v_total_days;
-    else
-      v_elapsed_days := (v_today - v_start_date) + 1;
-    end if;
-
-    v_target_pct := least(100, greatest(0, round((v_elapsed_days::numeric / v_total_days::numeric) * 100, 1)));
-  else
-    v_start_date := null;
-    v_target_date := null;
-    v_total_days := 0;
-    v_elapsed_days := 0;
-    v_target_pct := 0;
-  end if;
-
-  with member_progress as (
+  with member_base as (
     select
       gm.user_id,
       gm.is_anonymous,
+      gm.joined_at,
       (gm.user_id = v_user_id) as is_current_user,
-      case
-        when gm.is_anonymous and gm.user_id <> v_user_id then 'Anonymous'
-        else coalesce(nullif(btrim(pr.display_name), ''), 'Student')
-      end as display_name,
-      case
-        when gm.is_anonymous and gm.user_id <> v_user_id then null
-        else pr.avatar_url
-      end as avatar_url,
+      coalesce(nullif(btrim(pr.display_name), ''), 'Student') as raw_display_name,
+      coalesce(pr.current_streak, 0)::integer as current_streak,
       coalesce(sum(pv.duration_sec) filter (where uc.is_completed and uc.is_verified), 0)::integer as watched_sec,
       coalesce(count(uc.video_id) filter (where uc.is_completed and uc.is_verified), 0)::integer as videos_completed,
       coalesce(
+        round(
+          (coalesce(sum(pv.duration_sec) filter (where uc.is_completed and uc.is_verified), 0)::numeric
+            / nullif(v_group.total_duration_sec, 0)) * 100,
+          1
+        ),
+        0
+      )::numeric as watch_time_pct,
+      coalesce(
         jsonb_agg(
           jsonb_build_object(
-            'completed_at', uc.completed_at,
-            'duration_sec', pv.duration_sec
+            'completed_at', coalesce(uc.completed_at, gm.joined_at),
+            'duration_sec', coalesce(pv.duration_sec, 0)
           )
-          order by uc.completed_at asc
-        ) filter (where uc.is_completed and uc.is_verified and uc.completed_at is not null),
+          order by coalesce(uc.completed_at, gm.joined_at) asc, pv.position asc
+        ) filter (
+          where uc.is_completed
+            and uc.is_verified
+            and coalesce(uc.completed_at, gm.joined_at) is not null
+        ),
         '[]'::jsonb
-      ) as checkpoints
+      ) as completions
     from public.group_members gm
     join public.profiles pr on pr.id = gm.user_id
     left join public.user_checkpoints uc
@@ -469,53 +441,93 @@ begin
     left join public.playlist_videos pv
       on pv.id = uc.video_id
     where gm.group_id = p_group_id
-    group by gm.user_id, gm.is_anonymous, pr.display_name, pr.avatar_url
+    group by
+      gm.user_id,
+      gm.is_anonymous,
+      gm.joined_at,
+      pr.display_name,
+      pr.current_streak
+  ),
+  ranked as (
+    select
+      mb.*,
+      row_number() over (
+        order by
+          mb.watch_time_pct desc,
+          mb.watched_sec desc,
+          mb.current_streak desc,
+          mb.user_id asc
+      )::integer as rank
+    from member_base mb
+  ),
+  masked as (
+    select
+      r.rank,
+      r.is_current_user,
+      r.is_anonymous,
+      r.videos_completed,
+      r.watched_sec,
+      r.watch_time_pct,
+      r.current_streak,
+      r.completions,
+      case
+        when r.is_anonymous and not r.is_current_user then
+          'anon_' || (
+            row_number() over (
+              partition by (r.is_anonymous and not r.is_current_user)
+              order by r.rank asc
+            )
+          )::text
+        when r.is_current_user then 'self'
+        else r.user_id::text
+      end as member_key,
+      case
+        when r.is_anonymous and not r.is_current_user then
+          'Anonymous #' || (
+            row_number() over (
+              partition by (r.is_anonymous and not r.is_current_user)
+              order by r.rank asc
+            )
+          )::text
+        else r.raw_display_name
+      end as display_name
+    from ranked r
   )
   select coalesce(
     jsonb_agg(
       jsonb_build_object(
-        'user_id', mp.user_id,
-        'display_name', mp.display_name,
-        'avatar_url', mp.avatar_url,
-        'is_anonymous', mp.is_anonymous,
-        'is_current_user', mp.is_current_user,
-        'watched_sec', mp.watched_sec,
-        'progress_pct', case
-          when coalesce(v_playlist.total_duration_sec, 0) > 0 then
-            least(100, round((mp.watched_sec::numeric / v_playlist.total_duration_sec::numeric) * 100, 1))
-          else 0
-        end,
-        'videos_completed', mp.videos_completed,
-        'checkpoints', mp.checkpoints
+        'member_key', m.member_key,
+        'rank', m.rank,
+        'display_name', m.display_name,
+        'is_current_user', m.is_current_user,
+        'is_anonymous', m.is_anonymous,
+        'videos_completed', m.videos_completed,
+        'watched_sec', m.watched_sec,
+        'watch_time_pct', m.watch_time_pct,
+        'current_streak', m.current_streak,
+        'completions', m.completions
       )
-      order by
-        case
-          when coalesce(v_playlist.total_duration_sec, 0) > 0 then
-            (mp.watched_sec::numeric / v_playlist.total_duration_sec::numeric)
-          else 0
-        end desc,
-        mp.watched_sec desc,
-        mp.user_id asc
+      order by m.rank asc
     ),
     '[]'::jsonb
   )
   into v_members
-  from member_progress mp;
+  from masked m;
 
   return jsonb_build_object(
-    'has_plan', v_has_plan,
-    'plan_start_date', v_start_date,
-    'plan_target_date', v_target_date,
-    'today', v_today,
-    'total_days', v_total_days,
-    'elapsed_days', v_elapsed_days,
-    'target_pct', v_target_pct,
-    'total_videos', coalesce(v_playlist.total_videos, 0),
-    'total_duration_sec', coalesce(v_playlist.total_duration_sec, 0),
+    'group_id', v_group.id,
+    'created_at', v_group.created_at,
+    'target_start_date', v_group.target_start_date,
+    'target_end_date', v_group.target_end_date,
+    'total_videos', v_group.total_videos,
+    'total_duration_sec', v_group.total_duration_sec,
+    'is_creator', (v_group.created_by = v_user_id),
     'members', v_members
   );
 end;
 $$;
+
+notify pgrst, 'reload schema';
 
 -- 8. Explicit RPC permissions
 revoke execute on function public.record_watch_heartbeat(text, uuid, integer[], integer, numeric, date) from public, anon;
