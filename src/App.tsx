@@ -108,7 +108,7 @@ function TrackerAppContent() {
       await tracker.refreshData();
       return joined;
     },
-    [social, tracker],
+    [social.joinGroup, tracker.refreshData],
   );
 
   const handleCreateGroupAndSync = useCallback(
@@ -117,12 +117,14 @@ function TrackerAppContent() {
       slug: string;
       youtubePlaylistId?: string;
       playlistUrl?: string;
+      targetStartDate?: string | null;
+      targetEndDate?: string | null;
     }) => {
       const created = await social.createGroup(params);
       await tracker.refreshData();
       return created;
     },
-    [social, tracker],
+    [social.createGroup, tracker.refreshData],
   );
 
   function renderPage() {
@@ -210,8 +212,10 @@ function TrackerAppContent() {
           slugOrCode={groupSlug}
           groups={social.groups}
           leaderboardsByGroupId={social.leaderboardsByGroupId}
+          paceFlowByGroupId={social.paceFlowByGroupId}
           onJoinGroup={handleJoinGroupAndSync}
           onLoadLeaderboard={social.loadLeaderboard}
+          onSaveGroupGoal={social.saveGroupGoal}
           onToggleAnonymous={social.toggleGroupAnonymous}
           onLeaveGroup={social.leaveGroup}
           onOpenInviteFriends={(group) => setInviteModalGroup(group)}

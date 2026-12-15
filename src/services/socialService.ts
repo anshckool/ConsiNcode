@@ -4,7 +4,9 @@ import type {
   FriendCard,
   FriendProfileData,
   FriendRequestItem,
+  GroupGoalInput,
   GroupInviteItem,
+  GroupPaceFlowPayload,
   LeaderboardRow,
   ProfileDetails,
   ProfileVisibility,
@@ -226,6 +228,54 @@ export async function fetchGroupLeaderboard(groupId: string): Promise<Leaderboar
     ...row,
     watch_time_pct: Number(row.watch_time_pct ?? 0),
   }));
+}
+
+export async function fetchGroupPaceFlow(groupId: string): Promise<GroupPaceFlowPayload> {
+  const { data, error } = await db.rpc('get_group_pace_flow', {
+    p_group_id: groupId,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const raw = data as GroupPaceFlowPayload;
+  return {
+    ...raw,
+    total_videos: Number(raw.total_videos ?? 0),
+    total_duration_sec: Number(raw.total_duration_sec ?? 0),
+    is_creator: Boolean(raw.is_creator),
+    members: (raw.members ?? []).map((m) => ({
+      ...m,
+      rank: Number(m.rank),
+      videos_completed: Number(m.videos_completed ?? 0),
+      watched_sec: Number(m.watched_sec ?? 0),
+      watch_time_pct: Number(m.watch_time_pct ?? 0),
+      current_streak: Number(m.current_streak ?? 0),
+      completions: (m.completions ?? []).map((c) => ({
+        completed_at: c.completed_at,
+        duration_sec: Number(c.duration_sec ?? 0),
+      })),
+    })),
+  };
+}
+
+export async function updateGroupGoal(
+  groupId: string,
+  startDate: string | null,
+  endDate: string | null,
+): Promise<{ group_id: string } & GroupGoalInput> {
+  const { data, error } = await db.rpc('update_group_goal', {
+    p_group_id: groupId,
+    p_target_start_date: startDate || null,
+    p_target_end_date: endDate || null,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data as { group_id: string } & GroupGoalInput;
 }
 
 export async function toggleGroupAnonymousMode(

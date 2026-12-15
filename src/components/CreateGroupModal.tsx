@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { EnrichedUserPlaylist } from '../hooks/useTrackerData';
 import { normalizeSlug } from '../services/socialService';
+import { getLocalDateYYYYMMDD } from '../services/trackerService';
 
 interface CreateGroupModalProps {
   isOpen: boolean;
@@ -11,6 +12,8 @@ interface CreateGroupModalProps {
     slug: string;
     youtubePlaylistId?: string;
     playlistUrl?: string;
+    targetStartDate?: string | null;
+    targetEndDate?: string | null;
   }) => Promise<{
     id: string;
     name: string;
@@ -33,6 +36,9 @@ export function CreateGroupModal({
   const [slugTouched, setSlugTouched] = useState(false);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState('');
   const [playlistUrl, setPlaylistUrl] = useState('');
+  const [showGoalFields, setShowGoalFields] = useState(false);
+  const [targetStartDate, setTargetStartDate] = useState('');
+  const [targetEndDate, setTargetEndDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdGroup, setCreatedGroup] = useState<{
@@ -50,6 +56,9 @@ export function CreateGroupModal({
     setSlugTouched(false);
     setSelectedPlaylistId(playlists[0]?.youtubePlaylistId ?? '');
     setPlaylistUrl('');
+    setShowGoalFields(false);
+    setTargetStartDate(getLocalDateYYYYMMDD());
+    setTargetEndDate('');
     setError(null);
     setCreatedGroup(null);
     setCopiedField(null);
@@ -82,6 +91,13 @@ export function CreateGroupModal({
       return;
     }
 
+    const effectiveStart = showGoalFields && targetEndDate ? targetStartDate || getLocalDateYYYYMMDD() : null;
+    const effectiveEnd = showGoalFields && targetEndDate ? targetEndDate : null;
+    if (effectiveStart && effectiveEnd && effectiveEnd < effectiveStart) {
+      setError('Target end date must be on or after target start date.');
+      return;
+    }
+
     setError(null);
     setIsSubmitting(true);
     try {
@@ -90,6 +106,8 @@ export function CreateGroupModal({
         slug: normalizedSlug,
         youtubePlaylistId: playlistUrl.trim() ? undefined : selectedPlaylistId,
         playlistUrl: playlistUrl.trim() || undefined,
+        targetStartDate: effectiveStart,
+        targetEndDate: effectiveEnd,
       });
       setCreatedGroup(created);
     } catch (err) {
@@ -282,6 +300,55 @@ export function CreateGroupModal({
                 aria-label="Paste a YouTube playlist URL"
                 className="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
               />
+            </div>
+
+            <div className="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <button
+                type="button"
+                aria-expanded={showGoalFields}
+                onClick={() => setShowGoalFields((prev) => !prev)}
+                className="flex items-center justify-between gap-gutter-sm text-left font-label text-label-md text-on-surface hover:text-primary transition-colors duration-state-change"
+              >
+                <span>Optional: Set Group Target Date</span>
+                <span className="font-mono text-mono-sm text-on-surface-muted">
+                  {showGoalFields ? 'Hide' : '+ Add'}
+                </span>
+              </button>
+
+              {showGoalFields ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-border">
+                  <div className="flex flex-col gap-gutter-xs">
+                    <label
+                      htmlFor="modal-group-goal-start"
+                      className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted"
+                    >
+                      Start Date
+                    </label>
+                    <input
+                      id="modal-group-goal-start"
+                      type="date"
+                      value={targetStartDate}
+                      onChange={(e) => setTargetStartDate(e.target.value)}
+                      className="w-full px-gutter-md py-gutter-xs bg-surface border border-border rounded-md font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-gutter-xs">
+                    <label
+                      htmlFor="modal-group-goal-end"
+                      className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted"
+                    >
+                      Target Date
+                    </label>
+                    <input
+                      id="modal-group-goal-end"
+                      type="date"
+                      value={targetEndDate}
+                      onChange={(e) => setTargetEndDate(e.target.value)}
+                      className="w-full px-gutter-md py-gutter-xs bg-surface border border-border rounded-md font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <div className="pt-gutter-md border-t border-border flex items-center justify-end gap-gutter-md">

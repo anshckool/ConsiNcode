@@ -5,6 +5,7 @@ import {
   fetchFriendRequests,
   fetchFriendsOverview,
   fetchGroupLeaderboard,
+  fetchGroupPaceFlow,
   fetchMyGroupInvites,
   fetchMyProfileDetails,
   fetchMyStudyGroups,
@@ -15,12 +16,14 @@ import {
   respondToGroupInvite,
   sendFriendRequest,
   toggleGroupAnonymousMode,
+  updateGroupGoal,
   updateMyProfileDetails,
 } from '../services/socialService';
 import type {
   FriendCard,
   FriendRequestItem,
   GroupInviteItem,
+  GroupPaceFlowPayload,
   LeaderboardRow,
   ProfileDetails,
   ProfileVisibility,
@@ -34,6 +37,7 @@ export interface UseSocialDataResult {
   friends: FriendCard[];
   friendRequests: FriendRequestItem[];
   leaderboardsByGroupId: Record<string, LeaderboardRow[]>;
+  paceFlowByGroupId: Record<string, GroupPaceFlowPayload>;
   isLoading: boolean;
   error: string | null;
   clearError: () => void;
@@ -52,6 +56,8 @@ export interface UseSocialDataResult {
     slug: string;
     youtubePlaylistId?: string;
     playlistUrl?: string;
+    targetStartDate?: string | null;
+    targetEndDate?: string | null;
   }) => Promise<{
     id: string;
     name: string;
@@ -67,6 +73,12 @@ export interface UseSocialDataResult {
     youtube_playlist_id: string;
   }>;
   loadLeaderboard: (groupId: string) => Promise<LeaderboardRow[]>;
+  loadGroupPaceFlow: (groupId: string) => Promise<GroupPaceFlowPayload>;
+  saveGroupGoal: (
+    groupId: string,
+    startDate: string | null,
+    endDate: string | null,
+  ) => Promise<void>;
   toggleGroupAnonymous: (groupId: string, nextValue: boolean) => Promise<void>;
   leaveGroup: (groupId: string) => Promise<void>;
   respondGroupInvite: (invite: GroupInviteItem, accept: boolean) => Promise<void>;
@@ -84,6 +96,9 @@ export function useSocialData(): UseSocialDataResult {
   const [friendRequests, setFriendRequests] = useState<FriendRequestItem[]>([]);
   const [leaderboardsByGroupId, setLeaderboardsByGroupId] = useState<
     Record<string, LeaderboardRow[]>
+  >({});
+  const [paceFlowByGroupId, setPaceFlowByGroupId] = useState<
+    Record<string, GroupPaceFlowPayload>
   >({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -181,12 +196,20 @@ export function useSocialData(): UseSocialDataResult {
       slug: string;
       youtubePlaylistId?: string;
       playlistUrl?: string;
+      targetStartDate?: string | null;
+      targetEndDate?: string | null;
     }) => {
       const token = (await getAccessToken()) ?? '';
       const created = await createStudyGroup({
-        ...params,
+        name: params.name,
+        slug: params.slug,
+        youtubePlaylistId: params.youtubePlaylistId,
+        playlistUrl: params.playlistUrl,
         accessToken: token,
       });
+      if (params.targetStartDate && params.targetEndDate) {
+        await updateGroupGoal(created.id, params.targetStartDate, params.targetEndDate);
+      }
       const updatedGroups = await fetchMyStudyGroups();
       setGroups(updatedGroups);
       return created;
@@ -205,14 +228,46 @@ export function useSocialData(): UseSocialDataResult {
     return joined;
   }, []);
 
+  const loadGroupPaceFlow = useCallback(async (groupId: string) => {
+    const payload = await fetchGroupPaceFlow(groupId);
+    setPaceFlowByGroupId((prev) => ({
+      ...prev,
+      [groupId]: payload,
+    }));
+    return payload;
+  }, []);
+
   const loadLeaderboard = useCallback(async (groupId: string) => {
+    const pacePromise = fetchGroupPaceFlow(groupId)
+      .then((pacePayload) => {
+        setPaceFlowByGroupId((prev) => ({
+          ...prev,
+          [groupId]: pacePayload,
+        }));
+      })
+      .catch(() => null);
+
     const rows = await fetchGroupLeaderboard(groupId);
     setLeaderboardsByGroupId((prev) => ({
       ...prev,
       [groupId]: rows,
     }));
+
+    await pacePromise;
     return rows;
   }, []);
+
+  const saveGroupGoal = useCallback(
+    async (groupId: string, startDate: string | null, endDate: string | null) => {
+      await updateGroupGoal(groupId, startDate, endDate);
+      const payload = await fetchGroupPaceFlow(groupId);
+      setPaceFlowByGroupId((prev) => ({
+        ...prev,
+        [groupId]: payload,
+      }));
+    },
+    [],
+  );
 
   const toggleGroupAnonymous = useCallback(
     async (groupId: string, nextValue: boolean) => {
@@ -220,6 +275,7 @@ export function useSocialData(): UseSocialDataResult {
 
       const prevGroups = groups;
       const prevBoard = leaderboardsByGroupId[groupId];
+      const prevPaceFlow = paceFlowByGroupId[groupId];
 
       setGroups((curr) =>
         curr.map((g) => (g.id === groupId ? { ...g, is_anonymous: nextValue } : g)),
@@ -232,6 +288,21 @@ export function useSocialData(): UseSocialDataResult {
           ),
         }));
       }
+      if (prevPaceFlow) {
+        setPaceFlowByGroupId((curr) => {
+          const existing = curr[groupId];
+          if (!existing) return curr;
+          return {
+            ...curr,
+            [groupId]: {
+              ...existing,
+              members: existing.members.map((m) =>
+                m.is_current_user ? { ...m, is_anonymous: nextValue } : m,
+              ),
+            },
+          };
+        });
+      }
 
       try {
         await toggleGroupAnonymousMode(groupId, user.id, nextValue);
@@ -243,10 +314,16 @@ export function useSocialData(): UseSocialDataResult {
             [groupId]: prevBoard,
           }));
         }
+        if (prevPaceFlow) {
+          setPaceFlowByGroupId((curr) => ({
+            ...curr,
+            [groupId]: prevPaceFlow,
+          }));
+        }
         setError(err instanceof Error ? err.message : 'Failed to update Anonymous Mode.');
       }
     },
-    [groups, leaderboardsByGroupId, user?.id],
+    [groups, leaderboardsByGroupId, paceFlowByGroupId, user?.id],
   );
 
   const leaveGroup = useCallback(
@@ -303,6 +380,7 @@ export function useSocialData(): UseSocialDataResult {
     friends,
     friendRequests,
     leaderboardsByGroupId,
+    paceFlowByGroupId,
     isLoading,
     error,
     clearError,
@@ -311,6 +389,8 @@ export function useSocialData(): UseSocialDataResult {
     createGroup,
     joinGroup,
     loadLeaderboard,
+    loadGroupPaceFlow,
+    saveGroupGoal,
     toggleGroupAnonymous,
     leaveGroup,
     respondGroupInvite,

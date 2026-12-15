@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
+import { formatShortMonthDay, GroupPaceFlowChart } from '../components/GroupPaceFlowChart';
 import { formatDurationHM, getInitials } from '../services/socialService';
-import type { LeaderboardRow, StudyGroupSummary } from '../types/social';
+import type {
+  GroupPaceFlowMember,
+  GroupPaceFlowPayload,
+  LeaderboardRow,
+  StudyGroupSummary,
+} from '../types/social';
 
 interface GroupDetailPageProps {
   slugOrCode: string;
   groups: StudyGroupSummary[];
   leaderboardsByGroupId: Record<string, LeaderboardRow[]>;
+  paceFlowByGroupId: Record<string, GroupPaceFlowPayload>;
   onJoinGroup: (identifier: string) => Promise<{
     id: string;
     name: string;
@@ -14,18 +21,45 @@ interface GroupDetailPageProps {
     youtube_playlist_id: string;
   }>;
   onLoadLeaderboard: (groupId: string) => Promise<LeaderboardRow[]>;
+  onSaveGroupGoal: (
+    groupId: string,
+    startDate: string | null,
+    endDate: string | null,
+  ) => Promise<void>;
   onToggleAnonymous: (groupId: string, nextValue: boolean) => Promise<void>;
   onLeaveGroup: (groupId: string) => Promise<void>;
   onOpenInviteFriends: (group: StudyGroupSummary) => void;
   onNavigate: (path: string) => void;
 }
 
+function resolveLeaderboardMemberMatch(
+  row: LeaderboardRow,
+  paceMembers: ReadonlyArray<GroupPaceFlowMember>,
+): { memberKey: string; maskedName: string } {
+  if (row.is_current_user) {
+    return { memberKey: 'self', maskedName: row.display_name };
+  }
+  const byRank = paceMembers.find((m) => m.rank === row.rank && !m.is_current_user);
+  if (byRank) {
+    return {
+      memberKey: byRank.member_key,
+      maskedName: row.is_anonymous ? byRank.display_name : row.display_name,
+    };
+  }
+  return {
+    memberKey: row.is_anonymous ? `anon_rank_${row.rank}` : row.user_id,
+    maskedName: row.is_anonymous ? 'Anonymous' : row.display_name,
+  };
+}
+
 export function GroupDetailPage({
   slugOrCode,
   groups,
   leaderboardsByGroupId,
+  paceFlowByGroupId,
   onJoinGroup,
   onLoadLeaderboard,
+  onSaveGroupGoal,
   onToggleAnonymous,
   onLeaveGroup,
   onOpenInviteFriends,
@@ -34,6 +68,8 @@ export function GroupDetailPage({
   const [isJoiningOrLoading, setIsJoiningOrLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [highlightedMemberKey, setHighlightedMemberKey] = useState<string | null>(null);
+  const [pinnedMemberKey, setPinnedMemberKey] = useState<string | null>(null);
 
   const group = useMemo(() => {
     const normalized = slugOrCode.trim().toLowerCase();
@@ -87,6 +123,13 @@ export function GroupDetailPage({
   }, [group?.id, slugOrCode, onJoinGroup, onLoadLeaderboard]);
 
   const leaderboard = group ? (leaderboardsByGroupId[group.id] ?? []) : [];
+  const groupPaceFlow = group ? (paceFlowByGroupId[group.id] ?? null) : null;
+  const effectiveHighlightedKey = highlightedMemberKey ?? pinnedMemberKey;
+
+  useEffect(() => {
+    setHighlightedMemberKey(null);
+    setPinnedMemberKey(null);
+  }, [group?.id]);
 
   function handleCopyInviteLink() {
     if (!group) return;
@@ -185,19 +228,28 @@ export function GroupDetailPage({
         aria-label="Study group summary"
         className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg"
       >
-        <div className="flex flex-col gap-gutter-xs min-w-0">
-          <div className="flex flex-wrap items-center gap-gutter-md">
-            <h2 className="font-headline text-headline-lg text-on-surface leading-tight">
-              {group.name}
-            </h2>
-            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface-muted">
-              /{group.slug}
-            </span>
+        <div className="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div className="flex flex-col gap-gutter-xs min-w-0">
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <h2 className="font-headline text-headline-lg text-on-surface leading-tight">
+                {group.name}
+              </h2>
+              <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface-muted">
+                /{group.slug}
+              </span>
+            </div>
+            <p className="font-body text-body-md text-on-surface-muted">
+              {group.playlist_title}
+              {group.playlist_channel ? ` • ${group.playlist_channel}` : ''}
+            </p>
           </div>
-          <p className="font-body text-body-md text-on-surface-muted">
-            {group.playlist_title}
-            {group.playlist_channel ? ` • ${group.playlist_channel}` : ''}
-          </p>
+
+          {groupPaceFlow?.target_start_date && groupPaceFlow?.target_end_date ? (
+            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface tabular-nums shrink-0">
+              Group Goal: {formatShortMonthDay(groupPaceFlow.target_start_date)} →{' '}
+              {formatShortMonthDay(groupPaceFlow.target_end_date)}
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-gutter-lg pt-gutter-md border-t border-border">
@@ -274,7 +326,16 @@ export function GroupDetailPage({
         </div>
       </section>
 
-      {/* 3. Main Full-Width Card: PLAYLIST LEADERBOARD */}
+      {/* 3. Multi-Member Group Pace Flow */}
+      <GroupPaceFlowChart
+        payload={groupPaceFlow}
+        isLoading={isJoiningOrLoading}
+        activeMemberKey={effectiveHighlightedKey}
+        onHoverMember={setHighlightedMemberKey}
+        onSaveGroupGoal={(startDate, endDate) => onSaveGroupGoal(group.id, startDate, endDate)}
+      />
+
+      {/* 4. Main Full-Width Card: PLAYLIST LEADERBOARD */}
       <section
         aria-label="Playlist Leaderboard"
         className="bg-surface border border-border rounded-lg overflow-hidden"
@@ -288,7 +349,108 @@ export function GroupDetailPage({
           </span>
         </header>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Leaderboard Cards */}
+        <div className="md:hidden divide-y divide-border tabular-nums">
+          {leaderboard.length === 0 ? (
+            <div className="px-gutter-xl py-gutter-xl font-body text-body-sm text-on-surface-muted text-center">
+              {isJoiningOrLoading ? 'Loading leaderboard...' : 'No members found yet.'}
+            </div>
+          ) : (
+            leaderboard.map((row) => {
+              const pct = Math.round(row.watch_time_pct);
+              const isDone = pct >= 100;
+              const isHiddenOther = row.is_anonymous && !row.is_current_user;
+              const rankHighlight = row.rank === 1 || row.is_current_user;
+              const { memberKey, maskedName } = resolveLeaderboardMemberMatch(
+                row,
+                groupPaceFlow?.members ?? [],
+              );
+              const isSpotlighted = effectiveHighlightedKey === memberKey;
+
+              return (
+                <div
+                  key={`mobile-${row.user_id}`}
+                  role="button"
+                  tabIndex={0}
+                  onMouseEnter={() => setHighlightedMemberKey(memberKey)}
+                  onMouseLeave={() => setHighlightedMemberKey(null)}
+                  onClick={() =>
+                    setPinnedMemberKey((prev) => (prev === memberKey ? null : memberKey))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setPinnedMemberKey((prev) => (prev === memberKey ? null : memberKey));
+                    }
+                  }}
+                  className={`p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isSpotlighted
+                      ? 'bg-surface-elevated border-l-2 border-l-primary'
+                      : row.is_current_user
+                        ? 'bg-primary-tint/40'
+                        : 'hover:bg-surface-elevated/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-gutter-md">
+                    <div className="flex items-center gap-gutter-sm min-w-0">
+                      <span
+                        className={`font-mono text-mono-md shrink-0 ${
+                          rankHighlight ? 'text-primary' : 'text-on-surface-muted'
+                        }`}
+                      >
+                        #{row.rank}
+                      </span>
+                      <span className="font-body text-body-md text-on-surface truncate">
+                        {isHiddenOther
+                          ? maskedName
+                          : row.is_current_user
+                            ? row.is_anonymous
+                              ? `${row.display_name} (Hidden)`
+                              : row.display_name
+                            : row.display_name}
+                      </span>
+                      {row.is_current_user ? (
+                        <span className="font-label text-label-sm px-gutter-xs py-0.5 rounded bg-surface-elevated border border-primary text-primary shrink-0">
+                          You
+                        </span>
+                      ) : null}
+                    </div>
+                    <span
+                      className={`font-mono text-mono-sm shrink-0 ${
+                        isDone
+                          ? 'text-success'
+                          : row.is_current_user
+                            ? 'text-primary'
+                            : 'text-on-surface'
+                      }`}
+                    >
+                      {pct}%
+                    </span>
+                  </div>
+
+                  <div className="h-1.5 bg-surface-elevated rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${isDone ? 'bg-success' : 'bg-primary'}`}
+                      style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between font-mono text-mono-sm text-on-surface-muted">
+                    <span>
+                      {row.videos_completed} / {row.total_videos} videos
+                    </span>
+                    <span>
+                      {formatDurationHM(row.watched_sec)} • {row.current_streak}d
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Leaderboard Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border bg-surface-elevated">
@@ -346,11 +508,27 @@ export function GroupDetailPage({
                   const isDone = pct >= 100;
                   const isHiddenOther = row.is_anonymous && !row.is_current_user;
                   const rankHighlight = row.rank === 1 || row.is_current_user;
+                  const { memberKey, maskedName } = resolveLeaderboardMemberMatch(
+                    row,
+                    groupPaceFlow?.members ?? [],
+                  );
+                  const isSpotlighted = effectiveHighlightedKey === memberKey;
 
                   return (
                     <tr
                       key={row.user_id}
-                      className={row.is_current_user ? 'bg-primary-tint/40' : undefined}
+                      onMouseEnter={() => setHighlightedMemberKey(memberKey)}
+                      onMouseLeave={() => setHighlightedMemberKey(null)}
+                      onClick={() =>
+                        setPinnedMemberKey((prev) => (prev === memberKey ? null : memberKey))
+                      }
+                      className={`cursor-pointer transition-colors duration-state-change ${
+                        isSpotlighted
+                          ? 'bg-surface-elevated'
+                          : row.is_current_user
+                            ? 'bg-primary-tint/40 hover:bg-primary-tint/60'
+                            : 'hover:bg-surface-elevated/60'
+                      }`}
                     >
                       <td
                         className={`px-gutter-xl py-gutter-lg font-mono text-mono-md ${
@@ -391,7 +569,7 @@ export function GroupDetailPage({
 
                           {isHiddenOther ? (
                             <span className="font-body text-body-md text-on-surface-muted">
-                              Anonymous
+                              {maskedName}
                             </span>
                           ) : row.is_current_user ? (
                             <>
@@ -405,9 +583,10 @@ export function GroupDetailPage({
                           ) : (
                             <button
                               type="button"
-                              onClick={() =>
-                                onNavigate(`/friends/${encodeURIComponent(row.user_id)}`)
-                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onNavigate(`/friends/${encodeURIComponent(row.user_id)}`);
+                              }}
                               className="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change text-left"
                             >
                               {row.display_name}

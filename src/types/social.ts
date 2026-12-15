@@ -114,3 +114,40 @@ export interface GroupInviteItem {
   inviter_display_name: string;
   created_at: string;
 }
+
+export interface GroupPaceCompletionEvent {
+  completed_at: string;
+  duration_sec: number;
+}
+
+export interface GroupPaceFlowMember {
+  member_key: string;
+  rank: number;
+  display_name: string;
+  is_current_user: boolean;
+  is_anonymous: boolean;
+  videos_completed: number;
+  watched_sec: number;
+  watch_time_pct: number;
+  current_streak: number;
+  completions: GroupPaceCompletionEvent[];
+}
+
+export interface GroupPaceFlowPayload {
+  group_id: string;
+  created_at: string;
+  target_start_date: string | null;
+  target_end_date: string | null;
+  total_videos: number;
+  total_duration_sec: number;
+  is_creator: boolean;
+  members: GroupPaceFlowMember[];
+}
+
+export interface GroupGoalInput {
+  target_start_date: string | null;
+  target_end_date: string | null;
+}
+
+export type GroupPaceFilterMode = 'top5' | 'all' | 'vs_leader';
+
