@@ -18,7 +18,6 @@ import {
   deleteTask as deleteTaskService,
   deleteUserPlaylist as deleteUserPlaylistService,
   fetchDashboardData,
-  fetchGroupLockedPlaylistIds,
   fetchPlaylistWorkspace,
   fetchStreakProtectionStatus,
   getLocalDateYYYYMMDD,
@@ -26,7 +25,6 @@ import {
   normalizeStudyPlanPayload,
   parseTaskDeadlineInput,
   previewPlaylist as previewPlaylistService,
-  recordWatchHeartbeat as recordWatchHeartbeatService,
   saveStudyPlan as saveStudyPlanService,
   setPrimaryPlaylist as setPrimaryPlaylistService,
   toggleCheckpoint as toggleCheckpointService,
@@ -39,8 +37,6 @@ import {
   type StudyPlanPayload,
   type UserPlaylistWithPlaylist,
 } from '../services/trackerService';
-import { supabase } from '../lib/supabase';
-import type { WatchHeartbeatPayload } from '../lib/watchTracker';
 import type {
   DailyActivityResult,
   Playlist,
@@ -49,7 +45,6 @@ import type {
   StreakProtectionStatus,
   Task,
   UserCheckpoint,
-  WatchHeartbeatResult,
 } from '../types/database';
 
 export interface PlaylistTodayProgress {
@@ -107,7 +102,6 @@ interface TrackerStoreState {
   userPlaylists: UserPlaylistWithPlaylist[];
   playlistVideosByPlaylistId: Record<string, PlaylistVideo[]>;
   checkpoints: UserCheckpoint[];
-  groupLockedPlaylistIds: Set<string>;
   tasks: Task[];
   streakProtection: StreakProtectionStatus | null;
   lastProtectionNotice: string | null;
@@ -123,7 +117,6 @@ const INITIAL_STORE_STATE: TrackerStoreState = {
   userPlaylists: [],
   playlistVideosByPlaylistId: {},
   checkpoints: [],
-  groupLockedPlaylistIds: new Set<string>(),
   tasks: [],
   streakProtection: null,
   lastProtectionNotice: null,
@@ -281,9 +274,8 @@ async function loadDashboardForUser(userId: string, forceRefresh = false): Promi
   const promise = Promise.all([
     fetchDashboardData(userId),
     fetchStreakProtectionStatus(getLocalDateYYYYMMDD()).catch(() => null),
-    fetchGroupLockedPlaylistIds(userId).catch(() => new Set<string>()),
   ])
-    .then(([data, protectionStatus, groupLockedIds]) => {
+    .then(([data, protectionStatus]) => {
       if (activeFetchUserId !== userId) return;
       setStoreState((prev) => ({
         ...prev,
@@ -292,7 +284,6 @@ async function loadDashboardForUser(userId: string, forceRefresh = false): Promi
         userPlaylists: data.userPlaylists,
         playlistVideosByPlaylistId: data.playlistVideosByPlaylistId,
         checkpoints: data.checkpoints,
-        groupLockedPlaylistIds: groupLockedIds,
         tasks: data.tasks,
         streakProtection: protectionStatus ?? prev.streakProtection,
         isLoading: false,
@@ -691,10 +682,6 @@ export function useTrackerData() {
         youtube_playlist_id: youtubePlaylistId,
         is_completed: nextCompleted,
         completed_at: nextCompleted ? new Date().toISOString() : null,
-        is_verified: existing?.is_verified ?? false,
-        verified_watched_sec: existing?.verified_watched_sec ?? 0,
-        last_position_sec: existing?.last_position_sec ?? 0,
-        watched_buckets: existing?.watched_buckets ?? [],
       };
 
       setStoreState((prev) => {
@@ -749,90 +736,13 @@ export function useTrackerData() {
 
         void refreshStreakProtectionForUser(userId);
       } catch (err) {
-        const rawMessage = err instanceof Error ? err.message : 'Failed to update checkpoint.';
-        const message = rawMessage.includes('GROUP_PLAYLIST_REQUIRES_VERIFIED_WATCH')
-          ? 'Group playlist — watch 85% in-app to auto-check.'
-          : rawMessage;
+        const message = err instanceof Error ? err.message : 'Failed to update checkpoint.';
         setStoreState((prev) => ({
           ...prev,
           checkpoints: prevCheckpoints,
           error: message,
         }));
       }
-    },
-    [userId],
-  );
-
-  const sendWatchHeartbeat = useCallback(
-    async (
-      youtubePlaylistId: string,
-      videoId: string,
-      payload: WatchHeartbeatPayload,
-    ): Promise<WatchHeartbeatResult | null> => {
-      if (!userId) return null;
-
-      const result = await recordWatchHeartbeatService(
-        youtubePlaylistId,
-        videoId,
-        payload.newBuckets,
-        payload.currentPositionSec,
-        payload.playbackRate,
-      );
-
-      setStoreState((prev) => {
-        const idx = prev.checkpoints.findIndex(
-          (cp) => cp.user_id === userId && cp.video_id === videoId,
-        );
-        const existing = idx >= 0 ? prev.checkpoints[idx] : undefined;
-        const mergedBuckets = Array.from(
-          new Set([...(existing?.watched_buckets ?? []), ...payload.newBuckets]),
-        ).sort((a, b) => a - b);
-
-        const updatedRow: UserCheckpoint = {
-          user_id: userId,
-          video_id: videoId,
-          youtube_playlist_id: youtubePlaylistId,
-          is_completed: result.is_completed,
-          completed_at: result.is_completed
-            ? (existing?.completed_at ?? new Date().toISOString())
-            : (existing?.completed_at ?? null),
-          is_verified: result.is_verified,
-          verified_watched_sec: result.verified_watched_sec,
-          last_position_sec: result.last_position_sec,
-          watched_buckets: mergedBuckets,
-        };
-
-        const nextList = [...prev.checkpoints];
-        if (idx >= 0) {
-          nextList[idx] = updatedRow;
-        } else {
-          nextList.push(updatedRow);
-        }
-
-        return {
-          ...prev,
-          checkpoints: nextList,
-        };
-      });
-
-      if (result.just_verified) {
-        supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', userId)
-          .maybeSingle()
-          .then(({ data }) => {
-            if (data) {
-              setStoreState((prev) => ({
-                ...prev,
-                profile: data as Profile,
-              }));
-            }
-          });
-        void refreshStreakProtectionForUser(userId);
-      }
-
-      return result;
     },
     [userId],
   );
@@ -1211,7 +1121,6 @@ export function useTrackerData() {
     userPlaylists: snapshot.userPlaylists,
     playlistVideosByPlaylistId: snapshot.playlistVideosByPlaylistId,
     checkpoints: snapshot.checkpoints,
-    groupLockedPlaylistIds: snapshot.groupLockedPlaylistIds,
     tasks: snapshot.tasks,
     taskStats,
     streakStats,
@@ -1235,7 +1144,6 @@ export function useTrackerData() {
     previewPlaylist,
     importPlaylist,
     toggleCheckpoint,
-    sendWatchHeartbeat,
     changePlaybackSpeed,
     saveStudyPlan,
     deleteStudyPlan,

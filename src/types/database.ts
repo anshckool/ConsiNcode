@@ -134,11 +134,6 @@ export type UserCheckpointRow = {
   youtube_playlist_id: string;
   is_completed: boolean;
   completed_at: string | null;
-  is_verified: boolean;
-  verified_watched_sec: number;
-  last_position_sec: number;
-  watched_buckets: number[];
-  last_heartbeat_at?: string | null;
 };
 
 export type UserCheckpointInsert = {
@@ -147,11 +142,6 @@ export type UserCheckpointInsert = {
   youtube_playlist_id: string;
   is_completed?: boolean;
   completed_at?: string | null;
-  is_verified?: boolean;
-  verified_watched_sec?: number;
-  last_position_sec?: number;
-  watched_buckets?: number[];
-  last_heartbeat_at?: string | null;
 };
 
 export type UserCheckpointUpdate = {
@@ -160,37 +150,6 @@ export type UserCheckpointUpdate = {
   youtube_playlist_id?: string;
   is_completed?: boolean;
   completed_at?: string | null;
-  is_verified?: boolean;
-  verified_watched_sec?: number;
-  last_position_sec?: number;
-  watched_buckets?: number[];
-  last_heartbeat_at?: string | null;
-};
-
-export type WatchHeartbeatResult = {
-  video_id: string;
-  verified_watched_sec: number;
-  duration_sec: number;
-  watch_pct: number;
-  is_completed: boolean;
-  is_verified: boolean;
-  just_verified: boolean;
-  last_position_sec: number;
-};
-
-export type RecordWatchHeartbeatArgs = {
-  p_youtube_playlist_id: string;
-  p_video_id: string;
-  p_new_buckets: number[];
-  p_current_position_sec: number;
-  p_playback_rate: number;
-  p_today?: string;
-};
-
-export type ToggleManualCheckpointArgs = {
-  p_youtube_playlist_id: string;
-  p_video_id: string;
-  p_is_completed: boolean;
 };
 
 export type TaskRow = {
@@ -395,14 +354,6 @@ export type Database = {
       get_streak_protection_status: {
         Args: GetStreakProtectionStatusArgs;
         Returns: GetStreakProtectionStatusReturns;
-      };
-      record_watch_heartbeat: {
-        Args: RecordWatchHeartbeatArgs;
-        Returns: WatchHeartbeatResult;
-      };
-      toggle_manual_checkpoint: {
-        Args: ToggleManualCheckpointArgs;
-        Returns: UserCheckpointRow;
       };
     };
     Enums: {

@@ -1,11 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatShortMonthDay, GroupPaceFlowChart } from '../components/GroupPaceFlowChart';
-import { YouTubeWatchPlayer } from '../components/YouTubeWatchPlayer';
-import type { EnrichedUserPlaylist } from '../hooks/useTrackerData';
-import { formatDuration } from '../lib/analytics';
-import type { WatchHeartbeatPayload } from '../lib/watchTracker';
 import { formatDurationHM, getInitials } from '../services/socialService';
-import type { PlaylistVideo, UserCheckpoint, WatchHeartbeatResult } from '../types/database';
 import type {
   GroupPaceFlowMember,
   GroupPaceFlowPayload,
@@ -18,15 +13,6 @@ interface GroupDetailPageProps {
   groups: StudyGroupSummary[];
   leaderboardsByGroupId: Record<string, LeaderboardRow[]>;
   paceFlowByGroupId: Record<string, GroupPaceFlowPayload>;
-  playlists: EnrichedUserPlaylist[];
-  playlistVideosByPlaylistId: Record<string, PlaylistVideo[]>;
-  checkpoints: UserCheckpoint[];
-  onLoadWorkspace: (youtubePlaylistId: string) => Promise<unknown>;
-  onSendWatchHeartbeat: (
-    youtubePlaylistId: string,
-    videoId: string,
-    payload: WatchHeartbeatPayload,
-  ) => Promise<WatchHeartbeatResult | null>;
   onJoinGroup: (identifier: string) => Promise<{
     id: string;
     name: string;
@@ -71,11 +57,6 @@ export function GroupDetailPage({
   groups,
   leaderboardsByGroupId,
   paceFlowByGroupId,
-  playlists,
-  playlistVideosByPlaylistId,
-  checkpoints,
-  onLoadWorkspace,
-  onSendWatchHeartbeat,
   onJoinGroup,
   onLoadLeaderboard,
   onSaveGroupGoal,
@@ -142,70 +123,6 @@ export function GroupDetailPage({
   }, [group?.id, slugOrCode, onJoinGroup, onLoadLeaderboard]);
 
   const leaderboard = group ? (leaderboardsByGroupId[group.id] ?? []) : [];
-  const [isWatchOpen, setIsWatchOpen] = useState(false);
-  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
-  const requestedPlaylistRef = useRef<string | null>(null);
-
-  const groupPlaylistId = group?.youtube_playlist_id ?? '';
-  const groupVideos = useMemo(
-    () => (groupPlaylistId ? (playlistVideosByPlaylistId[groupPlaylistId] ?? []) : []),
-    [groupPlaylistId, playlistVideosByPlaylistId],
-  );
-
-  const groupPlaybackSpeed = useMemo(() => {
-    if (!groupPlaylistId) return 1;
-    const match = playlists.find((p) => p.youtubePlaylistId === groupPlaylistId);
-    return match?.userPlaylist.playback_speed ?? 1;
-  }, [groupPlaylistId, playlists]);
-
-  const checkpointByVideoId = useMemo(() => {
-    const map = new Map<string, UserCheckpoint>();
-    for (const cp of checkpoints) {
-      if (cp.youtube_playlist_id === groupPlaylistId) {
-        map.set(cp.video_id, cp);
-      }
-    }
-    return map;
-  }, [checkpoints, groupPlaylistId]);
-
-  useEffect(() => {
-    setIsWatchOpen(false);
-    setActiveVideoId(null);
-    requestedPlaylistRef.current = null;
-  }, [group?.id]);
-
-  useEffect(() => {
-    if (!groupPlaylistId) return;
-    if (groupVideos.length > 0) return;
-    if (requestedPlaylistRef.current === groupPlaylistId) return;
-    requestedPlaylistRef.current = groupPlaylistId;
-    void onLoadWorkspace(groupPlaylistId);
-  }, [groupPlaylistId, groupVideos.length, onLoadWorkspace]);
-
-  const handleToggleInTabWatch = () => {
-    if (isWatchOpen) {
-      setIsWatchOpen(false);
-      return;
-    }
-    if (!activeVideoId && groupVideos.length > 0) {
-      const nextUnverified =
-        groupVideos.find((v) => !checkpointByVideoId.get(v.id)?.is_verified) ?? groupVideos[0];
-      setActiveVideoId(nextUnverified.id);
-    }
-    setIsWatchOpen(true);
-  };
-
-  const handleGroupHeartbeat = async (
-    youtubePlaylistId: string,
-    videoId: string,
-    payload: WatchHeartbeatPayload,
-  ): Promise<WatchHeartbeatResult | null> => {
-    const result = await onSendWatchHeartbeat(youtubePlaylistId, videoId, payload);
-    if (result?.just_verified && group) {
-      void onLoadLeaderboard(group.id);
-    }
-    return result;
-  };
   const groupPaceFlow = group ? (paceFlowByGroupId[group.id] ?? null) : null;
   const effectiveHighlightedKey = highlightedMemberKey ?? pinnedMemberKey;
 
@@ -351,25 +268,10 @@ export function GroupDetailPage({
           <div className="flex flex-wrap items-center gap-gutter-md shrink-0">
             <button
               type="button"
-              onClick={handleToggleInTabWatch}
-              className={`inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                isWatchOpen
-                  ? 'bg-primary-tint border border-primary text-primary'
-                  : 'bg-primary text-on-primary hover:opacity-90'
-              }`}
-            >
-              <span className="material-symbols-outlined icon-sm" aria-hidden="true">
-                {isWatchOpen ? 'close' : 'play_arrow'}
-              </span>
-              <span>{isWatchOpen ? 'Close Video Player' : 'Watch Video'}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() =>
                 onNavigate(`/playlist/${encodeURIComponent(group.youtube_playlist_id)}`)
               }
-              className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface hover:border-border-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span>Open Playlist Workspace</span>
               <span aria-hidden="true">→</span>
@@ -424,125 +326,6 @@ export function GroupDetailPage({
         </div>
       </section>
 
-      {/* 2.5 In-Tab Watch Video inside Group */}
-      {isWatchOpen && (
-        <section
-          aria-label="In-Tab Group Video Player"
-          className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <span className="font-label text-label-sm uppercase tracking-wider text-primary">
-                IN-TAB VERIFIED WATCH
-              </span>
-              <span className="font-body text-body-sm text-on-surface-muted">
-                Watch 85% in-app to count toward Group Pace Flow &amp; streaks
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsWatchOpen(false)}
-              className="px-gutter-md py-1 rounded border border-border bg-surface-elevated font-label text-label-md text-on-surface-muted hover:text-on-surface"
-            >
-              Hide
-            </button>
-          </div>
-
-          {(() => {
-            const activeVideo = activeVideoId
-              ? groupVideos.find((v) => v.id === activeVideoId) ?? groupVideos[0] ?? null
-              : groupVideos[0] ?? null;
-
-            if (!activeVideo) {
-              return (
-                <p className="font-body text-body-sm text-on-surface-muted py-gutter-md">
-                  Loading playlist videos...
-                </p>
-              );
-            }
-
-            return (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
-                <div className="lg:col-span-2">
-                  <YouTubeWatchPlayer
-                    youtubePlaylistId={group.youtube_playlist_id}
-                    video={activeVideo}
-                    checkpoint={checkpointByVideoId.get(activeVideo.id)}
-                    playbackSpeed={groupPlaybackSpeed}
-                    onSendHeartbeat={handleGroupHeartbeat}
-                    onClose={() => setIsWatchOpen(false)}
-                  />
-                </div>
-                <div className="bg-surface-elevated border border-border rounded-lg overflow-hidden">
-                  <div className="px-gutter-md py-gutter-sm border-b border-border flex items-center justify-between">
-                    <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-                      PLAYLIST VIDEOS ({groupVideos.length})
-                    </span>
-                  </div>
-                  <ul className="max-h-80 overflow-y-auto divide-y divide-border">
-                    {groupVideos.map((video) => {
-                      const cp = checkpointByVideoId.get(video.id);
-                      const isVerified = Boolean(cp?.is_verified);
-                      const isSelected = video.id === activeVideo.id;
-                      const pct =
-                        video.duration_sec > 0
-                          ? Math.min(
-                              100,
-                              Math.round(((cp?.verified_watched_sec ?? 0) / video.duration_sec) * 100),
-                            )
-                          : 0;
-
-                      return (
-                        <li key={video.id}>
-                          <button
-                            type="button"
-                            onClick={() => setActiveVideoId(video.id)}
-                            className={`w-full text-left px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm transition-colors ${
-                              isSelected
-                                ? 'bg-primary-tint text-on-surface'
-                                : 'hover:bg-surface text-on-surface-muted'
-                            }`}
-                          >
-                            <div className="min-w-0 flex items-center gap-gutter-sm">
-                              <span
-                                className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                                  isVerified
-                                    ? 'text-success'
-                                    : isSelected
-                                      ? 'text-primary'
-                                      : 'text-on-surface-muted'
-                                }`}
-                              >
-                                #{String(video.position).padStart(2, '0')}
-                              </span>
-                              <span className="font-body text-body-sm truncate">{video.title}</span>
-                            </div>
-                            <div className="flex items-center gap-gutter-xs shrink-0">
-                              {isVerified ? (
-                                <span className="font-mono text-label-sm text-success">Verified</span>
-                              ) : cp?.is_completed ? (
-                                <span className="font-mono text-label-sm text-on-surface-muted">Manual</span>
-                              ) : pct > 0 ? (
-                                <span className="font-mono text-label-sm text-primary tabular-nums">
-                                  {pct}%
-                                </span>
-                              ) : null}
-                              <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
-                                {formatDuration(video.duration_sec)}
-                              </span>
-                            </div>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </div>
-            );
-          })()}
-        </section>
-      )}
-
       {/* 3. Multi-Member Group Pace Flow */}
       <GroupPaceFlowChart
         payload={groupPaceFlow}
@@ -562,7 +345,7 @@ export function GroupDetailPage({
             PLAYLIST LEADERBOARD
           </h3>
           <span className="font-body text-body-sm text-on-surface-muted">
-            Ranked by verified watch %
+            Ranked by watch-time %
           </span>
         </header>
 
@@ -574,9 +357,7 @@ export function GroupDetailPage({
             </div>
           ) : (
             leaderboard.map((row) => {
-              const pct = Math.round(row.verified_watch_time_pct ?? row.watch_time_pct);
-              const totalPct = Math.round(row.watch_time_pct);
-              const verifiedVideos = row.verified_videos_completed ?? row.videos_completed;
+              const pct = Math.round(row.watch_time_pct);
               const isDone = pct >= 100;
               const isHiddenOther = row.is_anonymous && !row.is_current_user;
               const rankHighlight = row.rank === 1 || row.is_current_user;
@@ -656,12 +437,10 @@ export function GroupDetailPage({
 
                   <div className="flex items-center justify-between font-mono text-mono-sm text-on-surface-muted">
                     <span>
-                      {verifiedVideos} / {row.total_videos} verified
-                      {row.videos_completed > verifiedVideos ? ` (${row.videos_completed} total)` : ''}
+                      {row.videos_completed} / {row.total_videos} videos
                     </span>
                     <span>
-                      {formatDurationHM(row.verified_watched_sec ?? row.watched_sec)} • {row.current_streak}d
-                      {totalPct > pct ? ` • ${totalPct}% total` : ''}
+                      {formatDurationHM(row.watched_sec)} • {row.current_streak}d
                     </span>
                   </div>
                 </div>
@@ -725,9 +504,7 @@ export function GroupDetailPage({
                 </tr>
               ) : (
                 leaderboard.map((row) => {
-                  const pct = Math.round(row.verified_watch_time_pct ?? row.watch_time_pct);
-                  const totalPct = Math.round(row.watch_time_pct);
-                  const verifiedVideos = row.verified_videos_completed ?? row.videos_completed;
+                  const pct = Math.round(row.watch_time_pct);
                   const isDone = pct >= 100;
                   const isHiddenOther = row.is_anonymous && !row.is_current_user;
                   const rankHighlight = row.rank === 1 || row.is_current_user;
@@ -841,17 +618,10 @@ export function GroupDetailPage({
                         </div>
                       </td>
                       <td className="px-gutter-lg py-gutter-lg font-mono text-mono-sm text-on-surface">
-                        <div>
-                          {verifiedVideos} / {row.total_videos}
-                        </div>
-                        {row.videos_completed > verifiedVideos && (
-                          <div className="text-label-sm text-on-surface-muted">
-                            {row.videos_completed} total ({totalPct}%)
-                          </div>
-                        )}
+                        {row.videos_completed} / {row.total_videos}
                       </td>
                       <td className="px-gutter-lg py-gutter-lg font-mono text-mono-sm text-on-surface">
-                        {formatDurationHM(row.verified_watched_sec ?? row.watched_sec)}
+                        {formatDurationHM(row.watched_sec)}
                       </td>
                       <td
                         className={`px-gutter-xl py-gutter-lg font-mono text-mono-sm text-right ${

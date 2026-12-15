@@ -146,12 +146,9 @@ function TrackerAppContent() {
         <PlaylistWorkspacePage
           youtubePlaylistId={workspacePlaylistId}
           playlists={tracker.playlists}
-          checkpoints={tracker.checkpoints}
-          groupLockedPlaylistIds={tracker.groupLockedPlaylistIds}
           workspaceLoadingId={tracker.workspaceLoadingId}
           onLoadWorkspace={tracker.loadWorkspace}
           onToggleCheckpoint={tracker.toggleCheckpoint}
-          onSendWatchHeartbeat={tracker.sendWatchHeartbeat}
           onChangePlaybackSpeed={tracker.changePlaybackSpeed}
           onNavigate={navigate}
         />
@@ -216,11 +213,6 @@ function TrackerAppContent() {
           groups={social.groups}
           leaderboardsByGroupId={social.leaderboardsByGroupId}
           paceFlowByGroupId={social.paceFlowByGroupId}
-          playlists={tracker.playlists}
-          playlistVideosByPlaylistId={tracker.playlistVideosByPlaylistId}
-          checkpoints={tracker.checkpoints}
-          onLoadWorkspace={tracker.loadWorkspace}
-          onSendWatchHeartbeat={tracker.sendWatchHeartbeat}
           onJoinGroup={handleJoinGroupAndSync}
           onLoadLeaderboard={social.loadLeaderboard}
           onSaveGroupGoal={social.saveGroupGoal}

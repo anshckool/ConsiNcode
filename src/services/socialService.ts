@@ -227,9 +227,6 @@ export async function fetchGroupLeaderboard(groupId: string): Promise<Leaderboar
   return ((data ?? []) as LeaderboardRow[]).map((row) => ({
     ...row,
     watch_time_pct: Number(row.watch_time_pct ?? 0),
-    verified_videos_completed: Number(row.verified_videos_completed ?? row.videos_completed ?? 0),
-    verified_watched_sec: Number(row.verified_watched_sec ?? row.watched_sec ?? 0),
-    verified_watch_time_pct: Number(row.verified_watch_time_pct ?? row.watch_time_pct ?? 0),
   }));
 }
 
