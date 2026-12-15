@@ -1,15 +1,25 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDuration, formatVerboseDuration } from '../lib/analytics';
 import { formatMonthDay } from '../lib/streakProtection';
 import type { EnrichedUserPlaylist } from '../hooks/useTrackerData';
+import type { WatchHeartbeatPayload } from '../lib/watchTracker';
+import type { UserCheckpoint, WatchHeartbeatResult } from '../types/database';
 import { PaceFlowChart } from '../components/PaceFlowChart';
+import { YouTubeWatchPlayer } from '../components/YouTubeWatchPlayer';
 
 interface PlaylistWorkspacePageProps {
   youtubePlaylistId: string;
   playlists: EnrichedUserPlaylist[];
+  checkpoints: UserCheckpoint[];
+  groupLockedPlaylistIds: Set<string>;
   workspaceLoadingId: string | null;
   onLoadWorkspace: (youtubePlaylistId: string) => Promise<unknown>;
   onToggleCheckpoint: (youtubePlaylistId: string, videoId: string) => Promise<void>;
+  onSendWatchHeartbeat: (
+    youtubePlaylistId: string,
+    videoId: string,
+    payload: WatchHeartbeatPayload,
+  ) => Promise<WatchHeartbeatResult | null>;
   onChangePlaybackSpeed: (youtubePlaylistId: string, speed: number) => Promise<void>;
   onNavigate: (path: string) => void;
 }
@@ -20,9 +30,12 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 34;
 export function PlaylistWorkspacePage({
   youtubePlaylistId,
   playlists,
+  checkpoints,
+  groupLockedPlaylistIds,
   workspaceLoadingId,
   onLoadWorkspace,
   onToggleCheckpoint,
+  onSendWatchHeartbeat,
   onChangePlaybackSpeed,
   onNavigate,
 }: PlaylistWorkspacePageProps) {
@@ -31,6 +44,23 @@ export function PlaylistWorkspacePage({
     : playlists[0] ?? null;
   const targetId = entry?.youtubePlaylistId ?? youtubePlaylistId;
   const requestedIdRef = useRef<string | null>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveVideoId(null);
+  }, [targetId]);
+
+  const checkpointByVideoId = useMemo(() => {
+    const map = new Map<string, UserCheckpoint>();
+    for (const cp of checkpoints) {
+      if (cp.youtube_playlist_id === targetId) {
+        map.set(cp.video_id, cp);
+      }
+    }
+    return map;
+  }, [checkpoints, targetId]);
+
+  const isGroupLocked = groupLockedPlaylistIds.has(targetId);
 
   useEffect(() => {
     if (!targetId) return;
@@ -117,6 +147,23 @@ export function PlaylistWorkspacePage({
         aria-label="Playlist Checkpoints"
         className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-xl"
       >
+        {(() => {
+          const activeVideo = activeVideoId
+            ? videos.find((v) => v.id === activeVideoId) ?? null
+            : null;
+          if (!activeVideo) return null;
+          return (
+            <YouTubeWatchPlayer
+              youtubePlaylistId={targetId}
+              video={activeVideo}
+              checkpoint={checkpointByVideoId.get(activeVideo.id)}
+              playbackSpeed={userPlaylist.playback_speed}
+              onSendHeartbeat={onSendWatchHeartbeat}
+              onClose={() => setActiveVideoId(null)}
+            />
+          );
+        })()}
+
         {/* Playlist Card Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-xl pb-gutter-xl border-b border-border">
           <div className="flex flex-col gap-gutter-md min-w-0">
@@ -197,6 +244,23 @@ export function PlaylistWorkspacePage({
           </div>
         </div>
 
+        {/* Group Verification Strip */}
+        {isGroupLocked && (
+          <div className="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md">
+            <div className="flex items-center gap-gutter-sm min-w-0">
+              <span
+                className="material-symbols-outlined icon-sm text-primary shrink-0"
+                aria-hidden="true"
+              >
+                verified_user
+              </span>
+              <span className="font-body text-body-sm text-on-surface-muted">
+                Study Group Verification Active — videos auto-check at 85% watched in-app.
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Checkpoint List */}
         {videos.length === 0 ? (
           <p className="font-body text-body-sm text-on-surface-muted py-gutter-lg text-center">
@@ -207,58 +271,142 @@ export function PlaylistWorkspacePage({
         ) : (
           <ul className="flex flex-col gap-gutter-sm w-full">
             {videos.map((video) => {
-              const checked = completedVideoIds.has(video.id);
+              const cp = checkpointByVideoId.get(video.id);
+              const checked = completedVideoIds.has(video.id) || Boolean(cp?.is_completed);
+              const isVerified = Boolean(cp?.is_verified);
+              const verifiedWatchedSec = cp?.verified_watched_sec ?? 0;
+              const watchPct =
+                video.duration_sec > 0
+                  ? Math.min(100, Math.round((verifiedWatchedSec / video.duration_sec) * 100))
+                  : 0;
+              const isPlaying = activeVideoId === video.id;
               const seqLabel = `#${String(video.position).padStart(2, '0')}`;
               const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(
                 video.youtube_video_id,
               )}&list=${encodeURIComponent(targetId)}`;
 
+              const rowBorderClass = isPlaying
+                ? 'bg-surface-elevated border-primary'
+                : checked && isVerified
+                  ? 'bg-surface-elevated border-success/40'
+                  : checked
+                    ? 'bg-primary-tint border-primary'
+                    : 'bg-surface border-border hover:border-border-subtle';
+
               return (
                 <li
                   key={video.id}
-                  className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border rounded-md transition-colors duration-state-change ${
-                    checked
-                      ? 'bg-primary-tint border-primary'
-                      : 'bg-surface border-border hover:border-border-subtle'
+                  onClick={() => {
+                    if (!checked && isGroupLocked) {
+                      setActiveVideoId(video.id);
+                    }
+                  }}
+                  className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border rounded-md transition-colors duration-state-change ${rowBorderClass} ${
+                    !checked && isGroupLocked ? 'cursor-pointer' : ''
                   }`}
                 >
                   <div className="flex items-center gap-gutter-md min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => void onToggleCheckpoint(targetId, video.id)}
-                      aria-label={
-                        checked ? `Mark ${seqLabel} as incomplete` : `Mark ${seqLabel} as complete`
-                      }
-                      className={`shrink-0 inline-flex items-center justify-center ${
-                        checked
-                          ? 'text-primary'
-                          : 'text-on-surface-muted hover:text-on-surface'
-                      }`}
-                    >
-                      <span
-                        className="material-symbols-outlined icon-lg"
-                        style={checked ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                        aria-hidden="true"
+                    {!checked && isGroupLocked ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveVideoId(video.id);
+                        }}
+                        aria-label={`Watch ${seqLabel} in-app to auto-check`}
+                        title="Group playlist — watch 85% in-app to auto-check"
+                        className="shrink-0 inline-flex items-center justify-center text-on-surface-muted hover:text-primary transition-colors"
                       >
-                        {checked ? 'check_circle' : 'radio_button_unchecked'}
-                      </span>
-                    </button>
+                        <span className="material-symbols-outlined icon-lg" aria-hidden="true">
+                          play_circle
+                        </span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void onToggleCheckpoint(targetId, video.id);
+                        }}
+                        aria-label={
+                          checked ? `Mark ${seqLabel} as incomplete` : `Mark ${seqLabel} as complete`
+                        }
+                        className={`shrink-0 inline-flex items-center justify-center ${
+                          checked && isVerified
+                            ? 'text-success'
+                            : checked
+                              ? 'text-primary'
+                              : 'text-on-surface-muted hover:text-on-surface'
+                        }`}
+                      >
+                        <span
+                          className="material-symbols-outlined icon-lg"
+                          style={checked ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                          aria-hidden="true"
+                        >
+                          {checked ? 'check_circle' : 'radio_button_unchecked'}
+                        </span>
+                      </button>
+                    )}
                     <span
                       className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                        checked ? 'text-primary' : 'text-on-surface-muted'
+                        checked && isVerified
+                          ? 'text-success'
+                          : checked
+                            ? 'text-primary'
+                            : 'text-on-surface-muted'
                       }`}
                     >
                       {seqLabel}
                     </span>
-                    <span
-                      className={`font-body text-body-md truncate ${
-                        checked ? 'text-on-surface' : 'text-on-surface-muted'
+                    <div className="min-w-0 flex flex-col">
+                      <span
+                        className={`font-body text-body-md truncate ${
+                          checked ? 'text-on-surface' : 'text-on-surface-muted'
+                        }`}
+                      >
+                        {video.title}
+                      </span>
+                      {!checked && isGroupLocked && (
+                        <span className="font-body text-label-sm text-on-surface-muted">
+                          Group playlist — watch 85% in-app to auto-check
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-gutter-sm shrink-0">
+                    {checked && isVerified ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded border border-success/40 bg-surface text-success font-mono text-label-sm">
+                        Verified
+                      </span>
+                    ) : checked ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded border border-border bg-surface-elevated text-on-surface-muted font-mono text-label-sm">
+                        Manual
+                      </span>
+                    ) : verifiedWatchedSec > 0 ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded border border-border bg-surface-elevated text-on-surface-muted font-mono text-label-sm tabular-nums">
+                        {watchPct}%
+                      </span>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveVideoId(isPlaying ? null : video.id);
+                      }}
+                      aria-label={isPlaying ? `Close player for ${seqLabel}` : `Play ${seqLabel} in-app`}
+                      className={`inline-flex items-center justify-center px-2 py-1 rounded border text-label-md font-body transition-colors ${
+                        isPlaying
+                          ? 'border-primary bg-primary-tint text-primary'
+                          : 'border-border bg-surface-elevated text-on-surface-muted hover:text-on-surface hover:border-border-subtle'
                       }`}
                     >
-                      {video.title}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-gutter-md shrink-0">
+                      <span className="material-symbols-outlined icon-sm" aria-hidden="true">
+                        {isPlaying ? 'pause' : 'play_arrow'}
+                      </span>
+                    </button>
+
                     <span className="font-mono text-mono-sm tabular-nums text-on-surface-muted">
                       {formatDuration(video.duration_sec)}
                     </span>
@@ -266,6 +414,7 @@ export function PlaylistWorkspacePage({
                       href={watchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       aria-label={`Open video ${seqLabel} on YouTube`}
                       className="text-on-surface-muted hover:text-primary transition-colors duration-state-change inline-flex items-center"
                     >

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { fetchMyStudyGroups } from './socialService';
 import type {
   DailyActivityResult,
   PlanDailyMode,
@@ -11,6 +12,7 @@ import type {
   Task,
   UserCheckpoint,
   UserPlaylist,
+  WatchHeartbeatResult,
 } from '../types/database';
 
 export type UserPlaylistWithPlaylist = UserPlaylist & {
@@ -830,51 +832,77 @@ export async function fetchStreakProtectionStatus(
 }
 
 /**
- * Upserts a video checkpoint completion state and records daily streak activity
- * when `isCompleted === true`.
+ * Toggles a personal (non-group) video checkpoint via `toggle_manual_checkpoint` RPC.
+ * Group-linked playlists reject manual completion and require verified in-app watching.
  */
 export async function toggleCheckpoint(
-  userId: string,
+  _userId: string,
   youtubePlaylistId: string,
   videoId: string,
   isCompleted: boolean,
 ): Promise<CheckpointToggleResult> {
-  const completedAt = isCompleted ? new Date().toISOString() : null;
+  const { data: checkpointData, error: rpcError } = await supabase.rpc(
+    'toggle_manual_checkpoint',
+    {
+      p_youtube_playlist_id: youtubePlaylistId,
+      p_video_id: videoId,
+      p_is_completed: isCompleted,
+    },
+  );
 
-  const { data: checkpointData, error: upsertError } = await supabase
-    .from('user_checkpoints')
-    .upsert(
-      {
-        user_id: userId,
-        video_id: videoId,
-        youtube_playlist_id: youtubePlaylistId,
-        is_completed: isCompleted,
-        completed_at: completedAt,
-      },
-      { onConflict: 'user_id,video_id' },
-    )
-    .select()
-    .single();
-
-  if (upsertError) {
-    throw new Error(`Failed to update checkpoint: ${upsertError.message}`);
-  }
-
-  let activityResult: DailyActivityResult | null = null;
-  if (isCompleted) {
-    try {
-      activityResult = await recordDailyActivity(getLocalDateYYYYMMDD());
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      throw new Error(`Checkpoint saved, but streak update failed: ${msg}`);
-    }
+  if (rpcError) {
+    throw new Error(rpcError.message);
   }
 
   return {
     checkpoint: checkpointData as UserCheckpoint,
     profile: null,
-    activityResult,
+    activityResult: null,
   };
+}
+
+/**
+ * Records verified 5-second watch buckets via `record_watch_heartbeat` RPC.
+ */
+export async function recordWatchHeartbeat(
+  youtubePlaylistId: string,
+  videoId: string,
+  newBuckets: number[],
+  currentPositionSec: number,
+  playbackRate: number,
+): Promise<WatchHeartbeatResult> {
+  const { data, error } = await supabase.rpc('record_watch_heartbeat', {
+    p_youtube_playlist_id: youtubePlaylistId,
+    p_video_id: videoId,
+    p_new_buckets: newBuckets,
+    p_current_position_sec: Math.max(0, Math.floor(currentPositionSec)),
+    p_playback_rate: playbackRate,
+    p_today: getLocalDateYYYYMMDD(),
+  });
+
+  if (error) {
+    throw new Error(`Failed to record watch heartbeat: ${error.message}`);
+  }
+
+  return data as WatchHeartbeatResult;
+}
+
+/**
+ * Returns the set of `youtube_playlist_id`s linked to study groups the user belongs to.
+ */
+export async function fetchGroupLockedPlaylistIds(_userId: string): Promise<Set<string>> {
+  try {
+    const groups = await fetchMyStudyGroups();
+    const ids = new Set<string>();
+    for (const group of groups) {
+      if (group.youtube_playlist_id) {
+        ids.add(group.youtube_playlist_id);
+      }
+    }
+    return ids;
+  } catch {
+    return new Set<string>();
+  }
 }
 
 /**

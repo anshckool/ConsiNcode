@@ -146,9 +146,12 @@ function TrackerAppContent() {
         <PlaylistWorkspacePage
           youtubePlaylistId={workspacePlaylistId}
           playlists={tracker.playlists}
+          checkpoints={tracker.checkpoints}
+          groupLockedPlaylistIds={tracker.groupLockedPlaylistIds}
           workspaceLoadingId={tracker.workspaceLoadingId}
           onLoadWorkspace={tracker.loadWorkspace}
           onToggleCheckpoint={tracker.toggleCheckpoint}
+          onSendWatchHeartbeat={tracker.sendWatchHeartbeat}
           onChangePlaybackSpeed={tracker.changePlaybackSpeed}
           onNavigate={navigate}
         />
