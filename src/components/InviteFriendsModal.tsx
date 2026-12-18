@@ -73,18 +73,18 @@ export function InviteFriendsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="invite-friends-modal-title"
-      className="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-gutter-xl"
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-gutter-xl"
     >
-      <div className="w-full max-w-lg bg-surface border border-border rounded-lg flex flex-col">
-        <div className="px-gutter-xl py-gutter-lg border-b border-border flex items-center justify-between gap-gutter-md">
+      <div className="w-full max-w-lg brutal-card rounded-md flex flex-col">
+        <div className="px-gutter-xl py-gutter-lg border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2
               id="invite-friends-modal-title"
-              className="font-headline text-headline-md text-on-surface truncate"
+              className="font-headline text-headline-md font-bold text-brutal-ink truncate"
             >
               Invite Friends
             </h2>
-            <p className="font-body text-body-sm text-on-surface-muted truncate">
+            <p className="font-mono text-mono-sm text-brutal-muted truncate">
               {group.name} • /{group.slug}
             </p>
           </div>
@@ -92,7 +92,7 @@ export function InviteFriendsModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface transition-colors duration-state-change shrink-0"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-md bg-brutal-surface text-brutal-ink brutal-btn shrink-0"
           >
             <span className="material-symbols-outlined icon-md" aria-hidden="true">
               close
@@ -104,22 +104,22 @@ export function InviteFriendsModal({
           {error ? (
             <div
               role="alert"
-              className="bg-surface-elevated border border-error rounded-md px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface"
+              className="bg-brutal-bg border-2 border-brutal-accent rounded-md px-gutter-md py-gutter-sm font-body text-body-sm font-medium text-brutal-accent"
             >
               {error}
             </div>
           ) : null}
 
           {loadingStatus ? (
-            <p className="font-body text-body-sm text-on-surface-muted">
+            <p className="font-body text-body-sm text-brutal-muted">
               Checking group membership...
             </p>
           ) : friends.length === 0 ? (
-            <p className="font-body text-body-sm text-on-surface-muted">
+            <p className="font-body text-body-sm text-brutal-muted">
               You have no accepted friends yet. Add friends first using their Friend Code.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border">
+            <ul className="flex flex-col divide-y-2 divide-brutal-ink">
               {friends.map((friend) => {
                 const isMember = memberIds.has(friend.user_id);
                 const isInvited = invitedIds.has(friend.user_id);
@@ -135,31 +135,31 @@ export function InviteFriendsModal({
                         <img
                           src={friend.avatar_url}
                           alt={friend.display_name}
-                          className="w-9 h-9 rounded-full border border-border object-cover shrink-0"
+                          className="w-9 h-9 rounded-full border-2 border-brutal-ink object-cover shrink-0"
                         />
                       ) : (
-                        <div className="w-9 h-9 rounded-full bg-surface-elevated border border-border flex items-center justify-center shrink-0">
-                          <span className="font-label text-label-md text-on-surface">
+                        <div className="w-9 h-9 rounded-full bg-brutal-bg border-2 border-brutal-ink flex items-center justify-center shrink-0">
+                          <span className="font-mono text-label-md font-bold text-brutal-ink">
                             {getInitials(friend.display_name)}
                           </span>
                         </div>
                       )}
                       <div className="flex flex-col min-w-0">
-                        <span className="font-title text-title-md text-on-surface truncate">
+                        <span className="font-title text-title-md font-semibold text-brutal-ink truncate">
                           {friend.display_name}
                         </span>
-                        <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                        <span className="font-mono text-mono-sm text-brutal-muted tabular-nums">
                           {friend.current_streak}d streak
                         </span>
                       </div>
                     </div>
 
                     {isMember ? (
-                      <span className="px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded font-label text-label-md text-on-surface-muted shrink-0">
+                      <span className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-mono text-mono-sm text-brutal-muted shrink-0">
                         Already in Group
                       </span>
                     ) : isInvited ? (
-                      <span className="px-gutter-md py-gutter-xs bg-primary-tint border border-primary rounded font-label text-label-md text-primary shrink-0">
+                      <span className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-green rounded font-mono text-mono-sm font-semibold text-brutal-green shrink-0">
                         Invited
                       </span>
                     ) : (
@@ -167,7 +167,7 @@ export function InviteFriendsModal({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleInvite(friend.user_id)}
-                        className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded font-label text-label-md hover:opacity-90 disabled:opacity-50 shrink-0"
+                        className="px-gutter-md py-gutter-xs bg-brutal-accent text-white rounded brutal-btn font-mono text-mono-sm font-semibold disabled:opacity-50 shrink-0"
                       >
                         {isBusy ? 'Inviting...' : 'Invite'}
                       </button>
@@ -179,11 +179,11 @@ export function InviteFriendsModal({
           )}
         </div>
 
-        <div className="px-gutter-xl py-gutter-lg border-t border-border flex justify-end">
+        <div className="px-gutter-xl py-gutter-lg border-t-2 border-brutal-ink flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface hover:border-border-subtle"
+            className="px-gutter-lg py-gutter-sm bg-brutal-surface text-brutal-ink brutal-btn rounded-md font-mono text-mono-sm font-semibold"
           >
             Done
           </button>

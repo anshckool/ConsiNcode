@@ -135,18 +135,18 @@ export function CreateGroupModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-group-modal-title"
-      className="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-gutter-xl"
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-gutter-xl"
     >
-      <div className="w-full max-w-lg bg-surface border border-border rounded-lg flex flex-col">
-        <div className="px-gutter-xl py-gutter-lg border-b border-border flex items-center justify-between gap-gutter-md">
-          <h2 id="create-group-modal-title" className="font-headline text-headline-md text-on-surface">
+      <div className="w-full max-w-lg brutal-card rounded-md flex flex-col">
+        <div className="px-gutter-xl py-gutter-lg border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
+          <h2 id="create-group-modal-title" className="font-headline text-headline-md font-bold text-brutal-ink">
             {createdGroup ? 'Study Group Created' : 'Create Study Group'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-elevated border border-border text-on-surface-muted hover:text-on-surface transition-colors duration-state-change"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-md bg-brutal-surface text-brutal-ink brutal-btn"
           >
             <span className="material-symbols-outlined icon-md" aria-hidden="true">
               close
@@ -156,19 +156,19 @@ export function CreateGroupModal({
 
         {createdGroup ? (
           <div className="p-gutter-xl flex flex-col gap-gutter-lg">
-            <div className="bg-surface-elevated border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
-              <span className="font-title text-title-md text-on-surface">{createdGroup.name}</span>
-              <span className="font-body text-body-sm text-on-surface-muted">
+            <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <span className="font-title text-title-md font-bold text-brutal-ink">{createdGroup.name}</span>
+              <span className="font-body text-body-sm text-brutal-muted">
                 Share the invite link or 6-character join code with your classmates.
               </span>
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+              <span className="font-mono text-label-sm font-semibold uppercase tracking-wider text-brutal-muted">
                 Invite Link
               </span>
               <div className="flex items-center gap-gutter-sm">
-                <span className="flex-1 min-w-0 truncate px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-sm text-on-surface">
+                <span className="flex-1 min-w-0 truncate px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-mono text-mono-sm text-brutal-ink">
                   {`${originUrl}/groups/${createdGroup.slug}`}
                 </span>
                 <button
@@ -179,7 +179,7 @@ export function CreateGroupModal({
                       'link',
                     )
                   }
-                  className="px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface hover:border-border-subtle shrink-0"
+                  className="px-gutter-md py-gutter-sm bg-brutal-surface text-brutal-ink brutal-btn rounded-md font-mono text-mono-sm font-semibold shrink-0"
                 >
                   {copiedField === 'link' ? 'Copied' : 'Copy Link'}
                 </button>
@@ -187,35 +187,35 @@ export function CreateGroupModal({
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+              <span className="font-mono text-label-sm font-semibold uppercase tracking-wider text-brutal-muted">
                 Join Code
               </span>
               <div className="flex items-center gap-gutter-sm">
-                <span className="px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-mono text-mono-md text-primary tabular-nums">
+                <span className="px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-mono text-mono-md font-bold text-brutal-accent tabular-nums">
                   {createdGroup.join_code}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy(createdGroup.join_code, 'code')}
-                  className="px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface hover:border-border-subtle"
+                  className="px-gutter-md py-gutter-sm bg-brutal-surface text-brutal-ink brutal-btn rounded-md font-mono text-mono-sm font-semibold"
                 >
                   {copiedField === 'code' ? 'Copied' : 'Copy Code'}
                 </button>
               </div>
             </div>
 
-            <div className="pt-gutter-md border-t border-border flex items-center justify-end gap-gutter-md">
+            <div className="pt-gutter-md border-t-2 border-brutal-ink flex items-center justify-end gap-gutter-md">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface-muted hover:text-on-surface"
+                className="px-gutter-lg py-gutter-sm bg-brutal-surface text-brutal-ink brutal-btn rounded-md font-mono text-mono-sm font-semibold"
               >
                 Done
               </button>
               <button
                 type="button"
                 onClick={() => onOpenGroup(createdGroup.slug)}
-                className="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md font-label text-label-lg hover:opacity-90"
+                className="px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-mono text-mono-sm font-semibold"
               >
                 Open Group →
               </button>
@@ -226,14 +226,14 @@ export function CreateGroupModal({
             {error ? (
               <div
                 role="alert"
-                className="bg-surface-elevated border border-error rounded-md px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface"
+                className="bg-brutal-bg border-2 border-brutal-accent rounded-md px-gutter-md py-gutter-sm font-body text-body-sm font-medium text-brutal-accent"
               >
                 {error}
               </div>
             ) : null}
 
             <div className="flex flex-col gap-gutter-xs">
-              <label htmlFor="modal-group-name" className="font-label text-label-md text-on-surface">
+              <label htmlFor="modal-group-name" className="font-label text-label-md font-semibold text-brutal-ink">
                 Group Name
               </label>
               <input
@@ -242,16 +242,16 @@ export function CreateGroupModal({
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="e.g., ECE 50 Study Squad"
-                className="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-body text-body-md placeholder:text-brutal-muted focus:outline-none focus:ring-2 focus:ring-brutal-accent"
               />
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
-              <label htmlFor="modal-short-link" className="font-label text-label-md text-on-surface">
+              <label htmlFor="modal-short-link" className="font-label text-label-md font-semibold text-brutal-ink">
                 Short Link
               </label>
-              <div className="flex items-center bg-surface-elevated border border-border rounded-md overflow-hidden focus-within:border-primary">
-                <span className="px-gutter-md py-gutter-sm bg-background border-r border-border font-mono text-mono-sm text-on-surface-muted shrink-0">
+              <div className="flex items-center brutal-input rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-brutal-accent">
+                <span className="px-gutter-md py-gutter-sm bg-brutal-bg border-r-2 border-brutal-ink font-mono text-mono-sm text-brutal-muted shrink-0">
                   {originHost}/groups/
                 </span>
                 <input
@@ -263,7 +263,7 @@ export function CreateGroupModal({
                     setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'));
                   }}
                   placeholder="ece-50"
-                  className="flex-1 min-w-0 px-gutter-md py-gutter-sm bg-transparent border-0 font-mono text-mono-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:ring-0"
+                  className="flex-1 min-w-0 px-gutter-md py-gutter-sm bg-transparent border-0 font-mono text-mono-sm text-brutal-ink placeholder:text-brutal-muted focus:outline-none focus:ring-0"
                 />
               </div>
             </div>
@@ -271,7 +271,7 @@ export function CreateGroupModal({
             <div className="flex flex-col gap-gutter-sm">
               <label
                 htmlFor="modal-playlist-select"
-                className="font-label text-label-md text-on-surface"
+                className="font-label text-label-md font-semibold text-brutal-ink"
               >
                 Attach YouTube Playlist
               </label>
@@ -281,7 +281,7 @@ export function CreateGroupModal({
                   value={selectedPlaylistId}
                   onChange={(e) => setSelectedPlaylistId(e.target.value)}
                   disabled={Boolean(playlistUrl.trim())}
-                  className="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-md text-on-surface disabled:opacity-50 focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+                  className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-body text-body-md disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brutal-accent"
                 >
                   {playlists.map((item) => (
                     <option key={item.youtubePlaylistId} value={item.youtubePlaylistId}>
@@ -298,29 +298,29 @@ export function CreateGroupModal({
                 onChange={(e) => setPlaylistUrl(e.target.value)}
                 placeholder="Or paste a YouTube URL (https://www.youtube.com/playlist?list=...)"
                 aria-label="Paste a YouTube playlist URL"
-                className="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-body text-body-sm placeholder:text-brutal-muted focus:outline-none focus:ring-2 focus:ring-brutal-accent"
               />
             </div>
 
-            <div className="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-sm">
               <button
                 type="button"
                 aria-expanded={showGoalFields}
                 onClick={() => setShowGoalFields((prev) => !prev)}
-                className="flex items-center justify-between gap-gutter-sm text-left font-label text-label-md text-on-surface hover:text-primary transition-colors duration-state-change"
+                className="flex items-center justify-between gap-gutter-sm text-left font-label text-label-md font-semibold text-brutal-ink hover:text-brutal-accent transition-colors duration-state-change"
               >
                 <span>Optional: Set Group Target Date</span>
-                <span className="font-mono text-mono-sm text-on-surface-muted">
+                <span className="font-mono text-mono-sm text-brutal-blue">
                   {showGoalFields ? 'Hide' : '+ Add'}
                 </span>
               </button>
 
               {showGoalFields ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-border">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs border-t-2 border-brutal-ink">
                   <div className="flex flex-col gap-gutter-xs">
                     <label
                       htmlFor="modal-group-goal-start"
-                      className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted"
+                      className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold"
                     >
                       Start Date
                     </label>
@@ -329,13 +329,13 @@ export function CreateGroupModal({
                       type="date"
                       value={targetStartDate}
                       onChange={(e) => setTargetStartDate(e.target.value)}
-                      className="w-full px-gutter-md py-gutter-xs bg-surface border border-border rounded-md font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary"
+                      className="w-full px-gutter-md py-gutter-xs brutal-input rounded-md font-mono text-mono-sm focus:outline-none"
                     />
                   </div>
                   <div className="flex flex-col gap-gutter-xs">
                     <label
                       htmlFor="modal-group-goal-end"
-                      className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted"
+                      className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold"
                     >
                       Target Date
                     </label>
@@ -344,25 +344,25 @@ export function CreateGroupModal({
                       type="date"
                       value={targetEndDate}
                       onChange={(e) => setTargetEndDate(e.target.value)}
-                      className="w-full px-gutter-md py-gutter-xs bg-surface border border-border rounded-md font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary"
+                      className="w-full px-gutter-md py-gutter-xs brutal-input rounded-md font-mono text-mono-sm focus:outline-none"
                     />
                   </div>
                 </div>
               ) : null}
             </div>
 
-            <div className="pt-gutter-md border-t border-border flex items-center justify-end gap-gutter-md">
+            <div className="pt-gutter-md border-t-2 border-brutal-ink flex items-center justify-end gap-gutter-md">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change"
+                className="px-gutter-lg py-gutter-sm bg-brutal-surface text-brutal-ink brutal-btn rounded-md font-mono text-mono-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md font-label text-label-lg hover:opacity-90 disabled:opacity-50 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-mono text-mono-sm font-semibold disabled:opacity-50"
               >
                 {isSubmitting ? 'Creating...' : 'Create Group'}
               </button>

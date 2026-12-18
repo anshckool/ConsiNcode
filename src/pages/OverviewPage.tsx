@@ -58,6 +58,10 @@ export function OverviewPage({
 
   const todayLabel = formatShortDate(getLocalDateYYYYMMDD()) ?? getLocalDateYYYYMMDD();
   const isAllTasksDone = taskStats.total > 0 && taskStats.completed === taskStats.total;
+  const checkpointPct =
+    overviewKPIs.totalCheckpoints > 0
+      ? Math.min(100, Math.round((overviewKPIs.checkpointsDone / overviewKPIs.totalCheckpoints) * 100))
+      : 0;
 
   async function handleCardGoalSubmit(e: FormEvent) {
     e.preventDefault();
@@ -76,27 +80,67 @@ export function OverviewPage({
 
   return (
     <main className="p-page-margin flex flex-col gap-gutter-xl">
+      {/* Page Subheader */}
+      <section className="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div className="flex flex-col gap-gutter-xs">
+          <h1 className="font-headline text-headline-lg font-bold uppercase tracking-tight text-brutal-ink">
+            OVERVIEW // ACTIVE WORKSPACE
+          </h1>
+          <p className="font-mono text-label-md uppercase text-brutal-muted tabular-nums">
+            {activePlaylist
+              ? `${activePlaylist.playlist?.title ?? activePlaylist.youtubePlaylistId}${
+                  overviewKPIs.nearestTargetDateLabel
+                    ? ` • TARGET ${overviewKPIs.nearestTargetDateLabel}`
+                    : ''
+                }${
+                  overviewKPIs.daysRemaining !== null
+                    ? ` • ${overviewKPIs.daysRemaining} DAYS LEFT`
+                    : ''
+                }`
+              : 'NO ACTIVE PLAYLIST • ADD A YOUTUBE PLAYLIST TO BEGIN'}
+          </p>
+        </div>
+        <div className="flex items-center gap-gutter-sm">
+          <button
+            type="button"
+            onClick={onOpenAddPlaylist}
+            className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-brutal-accent text-white brutal-btn font-mono text-mono-sm font-semibold uppercase"
+          >
+            <span>+ ADD PLAYLIST</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('/study-plans')}
+            className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-brutal-surface text-brutal-ink brutal-btn font-mono text-mono-sm font-semibold uppercase"
+          >
+            <span>STUDY PLANS</span>
+          </button>
+        </div>
+      </section>
+
       {protectionNotice ? (
         <section
           id="streak-protection-banner"
           aria-label="Streak protection status"
-          className="bg-[#121214] border border-[#FACC15] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="brutal-card rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md bg-brutal-surface"
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-gutter-md min-w-0">
             <span
-              className="material-symbols-outlined icon-lg text-[#FACC15] shrink-0"
+              className="material-symbols-outlined icon-lg text-brutal-accent shrink-0"
               aria-hidden="true"
             >
               shield
             </span>
-            <p className="text-[13px] text-[#F3F0F2] tabular-nums">{protectionNotice}</p>
+            <p className="font-body text-body-sm font-medium text-brutal-ink tabular-nums">
+              {protectionNotice}
+            </p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-gutter-md shrink-0">
             <button
               id="banner-view-details-btn"
               type="button"
               onClick={onViewProtectionDetails}
-              className="text-[12px] font-medium text-[#FACC15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]"
+              className="font-mono text-mono-sm font-semibold text-brutal-blue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
             >
               View details
             </button>
@@ -105,7 +149,7 @@ export function OverviewPage({
               type="button"
               aria-label="Dismiss banner"
               onClick={onDismissProtectionNotice}
-              className="w-7 h-7 inline-flex items-center justify-center rounded text-[#929093] hover:text-[#F3F0F2] hover:bg-[#1A1A1E]"
+              className="w-7 h-7 inline-flex items-center justify-center rounded border-2 border-brutal-ink bg-brutal-surface text-brutal-ink hover:bg-brutal-bg"
             >
               ×
             </button>
@@ -118,124 +162,150 @@ export function OverviewPage({
         aria-label="Key Metrics and Daily Goals"
         className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.57fr)_minmax(0,1fr)] gap-gutter-xl items-start"
       >
-        {/* Left (~72%): 6 Equal-Width KPI Stat Cards in One Horizontal Row */}
+        {/* Left: 6 KPI Stat Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
           {/* KPI 1 */}
-          <article className="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              CHECKPOINTS DONE
+          <article className="brutal-card rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+              CHECKPOINTS
             </span>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-headline text-headline-md text-primary tabular-nums">
+              <span className="font-headline text-headline-lg font-bold text-brutal-ink tabular-nums">
                 {overviewKPIs.checkpointsDone}
               </span>
-              <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+              <span className="font-body text-body-sm text-brutal-muted tabular-nums">
                 of {overviewKPIs.totalCheckpoints} videos
               </span>
+            </div>
+            <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden border border-brutal-ink">
+              <div className="h-full bg-brutal-blue" style={{ width: `${checkpointPct}%` }} />
             </div>
           </article>
 
           {/* KPI 2 */}
-          <article className="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              OVERALL PROGRESS
+          <article className="brutal-card rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+              PROGRESS
             </span>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-headline text-headline-md text-primary tabular-nums">
+              <span className="font-headline text-headline-lg font-bold text-brutal-ink tabular-nums">
                 {overviewKPIs.overallProgress}%
               </span>
-              <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+              <span className="font-body text-body-sm text-brutal-muted tabular-nums">
                 {overviewKPIs.activePlaylistsCount}{' '}
                 {overviewKPIs.activePlaylistsCount === 1 ? 'playlist' : 'playlists'} active
               </span>
             </div>
+            <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden border border-brutal-ink">
+              <div
+                className="h-full bg-brutal-blue"
+                style={{ width: `${overviewKPIs.overallProgress}%` }}
+              />
+            </div>
           </article>
 
           {/* KPI 3 */}
-          <article className="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              TIME COMPLETED
+          <article className="brutal-card rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+              WATCH TIME
             </span>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-headline text-headline-md text-primary tabular-nums">
+              <span className="font-headline text-headline-lg font-bold text-brutal-ink tabular-nums">
                 {formatDuration(overviewKPIs.timeCompletedSec)}
               </span>
-              <span className="font-body text-body-sm text-on-surface-muted">watched so far</span>
+              <span className="font-body text-body-sm text-brutal-muted">watched so far</span>
+            </div>
+            <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden border border-brutal-ink">
+              <div
+                className="h-full bg-brutal-green"
+                style={{ width: `${overviewKPIs.overallProgress}%` }}
+              />
             </div>
           </article>
 
           {/* KPI 4 */}
-          <article className="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              TIME REMAINING
+          <article className="brutal-card rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+              REMAINING
             </span>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-headline text-headline-md text-primary tabular-nums">
+              <span className="font-headline text-headline-lg font-bold text-brutal-ink tabular-nums">
                 {formatDuration(overviewKPIs.timeRemainingSec)}
               </span>
-              <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+              <span className="font-body text-body-sm text-brutal-muted tabular-nums">
                 {activePlaylist
                   ? `at ${activePlaylist.analytics.playbackSpeed}x speed`
                   : 'speed adjusted'}
               </span>
             </div>
+            <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden border border-brutal-ink">
+              <div className="h-full bg-brutal-accent" style={{ width: '50%' }} />
+            </div>
           </article>
 
           {/* KPI 5 */}
-          <article className="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              DAYS REMAINING
+          <article className="brutal-card rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+              DAYS LEFT
             </span>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-headline text-headline-md text-primary tabular-nums">
+              <span className="font-headline text-headline-lg font-bold text-brutal-ink tabular-nums">
                 {overviewKPIs.daysRemaining !== null ? overviewKPIs.daysRemaining : '—'}
               </span>
-              <span className="font-body text-body-sm text-on-surface-muted truncate">
+              <span className="font-body text-body-sm text-brutal-muted truncate">
                 {overviewKPIs.nearestTargetDateLabel
                   ? `Target: ${overviewKPIs.nearestTargetDateLabel}`
                   : 'No target set'}
               </span>
             </div>
+            <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden border border-brutal-ink">
+              <div className="h-full bg-brutal-amber" style={{ width: '65%' }} />
+            </div>
           </article>
 
           {/* KPI 6 */}
-          <article className="bg-surface border border-border rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+          <article className="brutal-card rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
               DAILY TARGET
             </span>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="font-headline text-headline-md text-primary tabular-nums truncate">
+              <span className="font-headline text-headline-lg font-bold text-brutal-accent tabular-nums truncate">
                 {overviewKPIs.dailyTargetLabel}
               </span>
-              <span className="font-body text-body-sm text-on-surface-muted">
+              <span className="font-body text-body-sm text-brutal-muted">
                 {activePlaylist?.userPlaylist.plan_daily_mode === 'time'
                   ? 'daily study goal'
                   : 'study commitment'}
               </span>
             </div>
+            <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden border border-brutal-ink">
+              <div className="h-full bg-brutal-ink" style={{ width: '100%' }} />
+            </div>
           </article>
         </div>
 
-        {/* Right (~28%): Daily Goals Card with 1px Yellow Border */}
-        <article className="bg-surface border border-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        {/* Right (~28%): Daily Goals Card */}
+        <article className="brutal-card rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <header className="flex items-center justify-between gap-gutter-sm">
-            <h2 className="font-title text-title-md text-on-surface">Daily Goals</h2>
-            <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+            <h2 className="font-headline text-title-md font-bold uppercase text-brutal-ink">
+              Daily Goals
+            </h2>
+            <span className="font-mono text-mono-sm text-brutal-muted tabular-nums">
               {todayLabel}
             </span>
           </header>
 
-          {/* Slim Progress Bar + done */}
+          {/* Progress Bar + done */}
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex items-center justify-between gap-gutter-sm">
-              <span className="font-label text-label-md text-on-surface-muted">Progress</span>
-              <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
+              <span className="font-label text-label-md text-brutal-muted">Progress</span>
+              <span className="font-mono text-mono-sm font-semibold text-brutal-ink tabular-nums">
                 {taskStats.completed} / {taskStats.total} done
               </span>
             </div>
-            <div className="w-full h-1.5 bg-surface-elevated border border-border rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-brutal-bg border border-brutal-ink rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full ${isAllTasksDone ? 'bg-success' : 'bg-primary'}`}
+                className={`h-full rounded-full ${isAllTasksDone ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
                 style={{ width: `${taskStats.completionPercent}%` }}
               />
             </div>
@@ -249,12 +319,12 @@ export function OverviewPage({
               onChange={(e) => setGoalInput(e.target.value)}
               placeholder="Add a goal..."
               aria-label="Add a daily goal"
-              className="w-full px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md text-body-sm text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md text-body-sm placeholder:text-brutal-muted focus:outline-none focus:ring-2 focus:ring-brutal-accent"
             />
             <button
               type="submit"
               disabled={isAdding}
-              className="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg transition-opacity duration-state-change hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-brutal-accent text-white rounded-md brutal-btn font-mono text-mono-sm font-semibold uppercase disabled:opacity-50"
             >
               <span>+ Add Goal</span>
             </button>
@@ -262,8 +332,8 @@ export function OverviewPage({
 
           {/* Empty State / Goals List */}
           {tasks.length === 0 ? (
-            <div className="bg-surface-elevated border border-border rounded-md p-gutter-md text-center">
-              <span className="font-body text-body-sm text-on-surface-muted">No goals yet!</span>
+            <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md text-center">
+              <span className="font-body text-body-sm text-brutal-muted">No goals yet!</span>
             </div>
           ) : (
             <ul className="flex flex-col gap-gutter-xs max-h-56 overflow-y-auto">
@@ -272,7 +342,7 @@ export function OverviewPage({
                 return (
                   <li
                     key={task.id}
-                    className="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs bg-surface-elevated border border-border rounded"
+                    className="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded"
                   >
                     <div className="flex items-center gap-gutter-sm min-w-0">
                       <button
@@ -284,7 +354,9 @@ export function OverviewPage({
                             : `Mark "${task.title}" complete`
                         }
                         className={`inline-flex items-center justify-center shrink-0 ${
-                          task.is_completed ? 'text-primary' : 'text-on-surface-muted hover:text-on-surface'
+                          task.is_completed
+                            ? 'text-brutal-green'
+                            : 'text-brutal-muted hover:text-brutal-ink'
                         }`}
                       >
                         <span
@@ -298,8 +370,8 @@ export function OverviewPage({
                       <span
                         className={`font-body text-body-sm truncate ${
                           task.is_completed
-                            ? 'line-through text-on-surface-muted'
-                            : 'text-on-surface'
+                            ? 'line-through text-brutal-muted'
+                            : 'text-brutal-ink font-medium'
                         }`}
                       >
                         {task.title}
@@ -307,12 +379,12 @@ export function OverviewPage({
                     </div>
                     {task.deadline ? (
                       <span
-                        className={`font-mono text-mono-sm shrink-0 ${
+                        className={`font-mono text-mono-sm font-semibold shrink-0 ${
                           dl.status === 'overdue'
-                            ? 'text-error'
+                            ? 'text-brutal-accent'
                             : dl.status === 'today'
-                              ? 'text-primary'
-                              : 'text-on-surface-muted'
+                              ? 'text-brutal-blue'
+                              : 'text-brutal-muted'
                         }`}
                       >
                         {dl.label}
@@ -337,7 +409,7 @@ export function OverviewPage({
                 aria-label="Select playlist for pace flow"
                 value={activePlaylist.youtubePlaylistId}
                 onChange={(e) => setSelectedPlaylistId(e.target.value)}
-                className="px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface focus:outline-none focus:border-primary max-w-full sm:max-w-xs truncate"
+                className="px-gutter-md py-gutter-xs brutal-input rounded-md font-mono text-mono-sm font-semibold text-brutal-ink focus:outline-none focus:ring-2 focus:ring-brutal-accent max-w-full sm:max-w-xs truncate"
               >
                 {playlists.map((p) => (
                   <option key={p.youtubePlaylistId} value={p.youtubePlaylistId}>
@@ -352,18 +424,18 @@ export function OverviewPage({
       ) : (
         <section
           aria-label="Pace and Schedule Flow"
-          className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-md"
+          className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-md"
         >
-          <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
-            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
-              PACE FLOW · SACRED TIMELINE
+          <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b-2 border-brutal-ink">
+            <h2 className="font-headline text-title-md font-bold uppercase text-brutal-ink">
+              PACE FLOW —
             </h2>
-            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded bg-surface-elevated border border-border text-on-surface-muted tabular-nums">
+            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded bg-brutal-bg border-2 border-brutal-ink text-brutal-muted tabular-nums">
               NO PLAYLISTS
             </span>
           </header>
           <div className="py-gutter-lg text-center">
-            <span className="font-body text-body-sm text-on-surface-muted">
+            <span className="font-body text-body-sm text-brutal-muted">
               Import a playlist and set a study plan to visualize Pace Flow.
             </span>
           </div>
@@ -373,17 +445,17 @@ export function OverviewPage({
       {/* Middle Full-Width Card: PROGRESS SUMMARY */}
       <section
         aria-label="Progress Summary"
-        className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg"
+        className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
       >
-        <header className="pb-gutter-md border-b border-border flex items-center justify-between gap-gutter-md">
-          <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <header className="pb-gutter-md border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
+          <h2 className="font-headline text-title-md font-bold uppercase text-brutal-ink">
             PROGRESS SUMMARY
           </h2>
           {playlists.length === 0 ? (
             <button
               type="button"
               onClick={onOpenAddPlaylist}
-              className="font-label text-label-md text-primary hover:underline"
+              className="font-mono text-mono-sm font-semibold text-brutal-accent hover:underline"
             >
               + Add Playlist
             </button>
@@ -391,7 +463,7 @@ export function OverviewPage({
         </header>
 
         {playlists.length === 0 ? (
-          <p className="font-body text-body-sm text-on-surface-muted">
+          <p className="font-body text-body-sm text-brutal-muted">
             No playlists imported yet. Click &ldquo;+ Add Playlist&rdquo; to start tracking.
           </p>
         ) : (
@@ -409,20 +481,20 @@ export function OverviewPage({
                   className="flex flex-col gap-gutter-sm text-left group"
                 >
                   <div className="flex items-center justify-between gap-gutter-md">
-                    <span className="font-body text-body-md text-on-surface group-hover:text-primary transition-colors duration-state-change truncate">
+                    <span className="font-body text-body-md font-semibold text-brutal-ink group-hover:text-brutal-accent transition-colors duration-state-change truncate">
                       {entry.playlist?.title ?? entry.youtubePlaylistId}
                     </span>
                     <span
-                      className={`font-mono text-mono-md tabular-nums shrink-0 ${
-                        isDone ? 'text-success' : 'text-primary'
+                      className={`font-mono text-mono-md font-bold tabular-nums shrink-0 ${
+                        isDone ? 'text-brutal-green' : 'text-brutal-blue'
                       }`}
                     >
                       {pct}%
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div className="w-full h-2.5 bg-brutal-bg border-2 border-brutal-ink rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${isDone ? 'bg-success' : 'bg-primary'}`}
+                      className={`h-full rounded-full ${isDone ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -436,21 +508,21 @@ export function OverviewPage({
       {/* Bottom Full-Width Card: PLAYLIST BREAKDOWN */}
       <section
         aria-label="Playlist Breakdown"
-        className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg"
+        className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
       >
-        <header className="pb-gutter-md border-b border-border flex items-center justify-between gap-gutter-md">
-          <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <header className="pb-gutter-md border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
+          <h2 className="font-headline text-title-md font-bold uppercase text-brutal-ink">
             PLAYLIST BREAKDOWN
           </h2>
           {activePlaylist ? (
-            <span className="font-body text-body-sm text-on-surface-muted truncate">
+            <span className="font-mono text-mono-sm text-brutal-muted truncate">
               {activePlaylist.playlist?.title ?? activePlaylist.youtubePlaylistId}
             </span>
           ) : null}
         </header>
 
         {!activePlaylist || activePlaylist.breakdownSegments.length === 0 ? (
-          <p className="font-body text-body-sm text-on-surface-muted">
+          <p className="font-body text-body-sm text-brutal-muted">
             Select or import a playlist to view checkpoint segment progress.
           </p>
         ) : (
@@ -460,20 +532,20 @@ export function OverviewPage({
               return (
                 <div key={seg.id} className="flex flex-col gap-gutter-sm">
                   <div className="flex items-center justify-between gap-gutter-md">
-                    <span className="font-body text-body-md text-on-surface truncate">
+                    <span className="font-body text-body-md font-medium text-brutal-ink truncate">
                       {seg.label}
                     </span>
                     <span
-                      className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                        isDone ? 'text-success' : 'text-primary'
+                      className={`font-mono text-mono-sm font-bold tabular-nums shrink-0 ${
+                        isDone ? 'text-brutal-green' : 'text-brutal-blue'
                       }`}
                     >
                       {seg.completionPercent}%
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+                  <div className="w-full h-2.5 bg-brutal-bg border-2 border-brutal-ink rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${isDone ? 'bg-success' : 'bg-primary'}`}
+                      className={`h-full rounded-full ${isDone ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
                       style={{ width: `${seg.completionPercent}%` }}
                     />
                   </div>

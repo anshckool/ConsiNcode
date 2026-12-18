@@ -131,9 +131,9 @@ function TrackerAppContent() {
     if (tracker.isLoading && tracker.userPlaylists.length === 0 && tracker.tasks.length === 0) {
       return (
         <main className="p-page-margin">
-          <div className="bg-surface border border-border rounded-lg p-gutter-xl flex items-center gap-gutter-md">
-            <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-            <span className="font-body text-body-sm text-on-surface-muted">
+          <div className="brutal-card rounded-md p-gutter-xl flex items-center gap-gutter-md">
+            <span className="w-2.5 h-2.5 rounded-full bg-brutal-accent shrink-0" aria-hidden="true" />
+            <span className="font-body text-body-sm text-brutal-muted">
               Loading your study workspace...
             </span>
           </div>

@@ -127,7 +127,7 @@ export function ProfilePage({
       {localError ? (
         <div
           role="alert"
-          className="bg-surface-elevated border border-error rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-on-surface"
+          className="bg-brutal-bg border border-brutal-accent rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-brutal-ink"
         >
           {localError}
         </div>
@@ -136,7 +136,7 @@ export function ProfilePage({
       {/* 1. Full-Width Top Profile Header Card */}
       <section
         aria-label="Profile overview"
-        className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg"
+        className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-xl">
           <div className="flex items-start gap-gutter-xl min-w-0">
@@ -144,14 +144,14 @@ export function ProfilePage({
               <img
                 src={avatarUrl}
                 alt={displayName}
-                className="w-14 h-14 rounded-full border border-border object-cover shrink-0"
+                className="w-14 h-14 rounded-full border border-brutal-ink object-cover shrink-0"
               />
             ) : (
               <div
-                className="w-14 h-14 rounded-full bg-surface-elevated border border-border flex items-center justify-center shrink-0"
+                className="w-14 h-14 rounded-full bg-brutal-bg border-2 border-brutal-ink flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
-                <span className="font-title text-title-md text-on-surface">
+                <span className="font-title text-title-md text-brutal-ink">
                   {getInitials(displayName)}
                 </span>
               </div>
@@ -159,22 +159,22 @@ export function ProfilePage({
 
             <div className="flex flex-col gap-gutter-sm min-w-0">
               <div>
-                <h2 className="font-headline text-headline-lg text-on-surface leading-tight">
+                <h2 className="font-headline text-headline-lg text-brutal-ink leading-tight">
                   {displayName}
                 </h2>
-                <p className="font-body text-body-sm text-on-surface-muted">{email}</p>
+                <p className="font-body text-body-sm text-brutal-muted">{email}</p>
               </div>
-              <p className="font-body text-body-md text-on-surface">
+              <p className="font-body text-body-md text-brutal-ink">
                 {bio || 'Add a short bio to share what you are studying.'}
               </p>
               <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface tabular-nums">
+                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded-md text-brutal-ink tabular-nums">
                   {profileDetails?.current_streak ?? 0}-day streak
                 </span>
-                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface-muted tabular-nums">
+                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded-md text-brutal-muted tabular-nums">
                   {profileDetails?.total_active_days ?? 0} days active
                 </span>
-                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface-muted tabular-nums">
+                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded-md text-brutal-muted tabular-nums">
                   {joinedLabel}
                 </span>
               </div>
@@ -185,7 +185,7 @@ export function ProfilePage({
             <button
               type="button"
               onClick={() => (isEditing ? setIsEditing(false) : startEditing())}
-              className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-surface-elevated border border-border rounded-md font-label text-label-md text-on-surface hover:border-border-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-label text-label-md text-brutal-ink hover:border-brutal-ink transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
             >
               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                 {isEditing ? 'close' : 'edit'}
@@ -198,10 +198,10 @@ export function ProfilePage({
         {isEditing ? (
           <form
             onSubmit={(e) => void handleSaveEdit(e)}
-            className="pt-gutter-lg border-t border-border grid grid-cols-1 md:grid-cols-2 gap-gutter-md"
+            className="pt-gutter-lg border-t-2 border-brutal-ink grid grid-cols-1 md:grid-cols-2 gap-gutter-md"
           >
             <div className="flex flex-col gap-gutter-xs">
-              <label htmlFor="profile-edit-name" className="font-label text-label-md text-on-surface">
+              <label htmlFor="profile-edit-name" className="font-label text-label-md text-brutal-ink">
                 Display Name
               </label>
               <input
@@ -209,12 +209,12 @@ export function ProfilePage({
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-md text-on-surface focus:outline-none focus:border-primary"
+                className="px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-body text-body-md text-brutal-ink focus:outline-none focus:border-brutal-accent"
               />
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
-              <label htmlFor="profile-edit-focus" className="font-label text-label-md text-on-surface">
+              <label htmlFor="profile-edit-focus" className="font-label text-label-md text-brutal-ink">
                 Current Focus
               </label>
               <input
@@ -223,12 +223,12 @@ export function ProfilePage({
                 value={editFocus}
                 onChange={(e) => setEditFocus(e.target.value)}
                 placeholder="e.g., Finishing Sigma Web Dev before finals"
-                className="px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary"
+                className="px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-body text-body-md text-brutal-ink placeholder:text-brutal-muted focus:outline-none focus:border-brutal-accent"
               />
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-gutter-xs">
-              <label htmlFor="profile-edit-bio" className="font-label text-label-md text-on-surface">
+              <label htmlFor="profile-edit-bio" className="font-label text-label-md text-brutal-ink">
                 Bio
               </label>
               <input
@@ -237,7 +237,7 @@ export function ProfilePage({
                 value={editBio}
                 onChange={(e) => setEditBio(e.target.value)}
                 placeholder="e.g., ECE student learning Full-Stack Web Dev & DSA"
-                className="px-gutter-md py-gutter-sm bg-surface-elevated border border-border rounded-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary"
+                className="px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-body text-body-md text-brutal-ink placeholder:text-brutal-muted focus:outline-none focus:border-brutal-accent"
               />
             </div>
 
@@ -245,7 +245,7 @@ export function ProfilePage({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md font-label text-label-lg hover:opacity-90 disabled:opacity-50"
+                className="px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-label text-label-lg hover:opacity-90 disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -259,82 +259,82 @@ export function ProfilePage({
         aria-label="Learning statistics"
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg"
       >
-        <article className="bg-surface border border-border rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="brutal-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <span className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
             CHECKPOINTS DONE
           </span>
-          <span className="font-headline text-headline-lg font-bold text-primary tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-brutal-accent tabular-nums leading-none">
             {totalCheckpointsDone}
           </span>
-          <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+          <span className="font-body text-body-sm text-brutal-muted tabular-nums">
             across {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'}
           </span>
         </article>
 
-        <article className="bg-surface border border-border rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="brutal-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <span className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
             TIME WATCHED
           </span>
-          <span className="font-headline text-headline-lg font-bold text-primary tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-brutal-accent tabular-nums leading-none">
             {formatDurationHM(totalTimeWatchedSec)}
           </span>
-          <span className="font-body text-body-sm text-on-surface-muted">total study time</span>
+          <span className="font-body text-body-sm text-brutal-muted">total study time</span>
         </article>
 
-        <article className="bg-surface border border-border rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="brutal-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <span className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
             PLAYLISTS COMPLETED
           </span>
-          <span className="font-headline text-headline-lg font-bold text-primary tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-brutal-accent tabular-nums leading-none">
             {completedPlaylistsCount} / {playlists.length}
           </span>
-          <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+          <span className="font-body text-body-sm text-brutal-muted tabular-nums">
             {activePlaylistsCount} currently active
           </span>
         </article>
 
-        <article className="bg-surface border border-border rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="brutal-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <span className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
             STUDY GROUPS
           </span>
-          <span className="font-headline text-headline-lg font-bold text-primary tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-brutal-accent tabular-nums leading-none">
             {groupsCount}
           </span>
-          <span className="font-body text-body-sm text-on-surface-muted">active groups</span>
+          <span className="font-body text-body-sm text-brutal-muted">active groups</span>
         </article>
       </section>
 
       {/* 3. Bottom 2-Column Split (~60% Left / ~40% Right) */}
       <section className="grid grid-cols-1 lg:grid-cols-5 gap-gutter-lg items-start">
         {/* Left Card (~60%): ABOUT & LEARNING PROGRESS */}
-        <article className="lg:col-span-3 bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-xl">
-          <header className="pb-gutter-md border-b border-border flex items-center justify-between gap-gutter-md">
-            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="lg:col-span-3 brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-xl">
+          <header className="pb-gutter-md border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
+            <h2 className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
               ABOUT &amp; LEARNING PROGRESS
             </h2>
-            <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
+            <span className="font-mono text-mono-sm text-brutal-muted tabular-nums">
               {playlists.length} {playlists.length === 1 ? 'PLAYLIST' : 'PLAYLISTS'}
             </span>
           </header>
 
-          <div className="bg-surface-elevated border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
               CURRENT FOCUS
             </span>
-            <p className="font-body text-body-md text-on-surface">
+            <p className="font-body text-body-md text-brutal-ink">
               {currentFocus || 'No current focus set — click Edit Profile to add one.'}
             </p>
           </div>
 
           {playlists.length === 0 ? (
             <div className="flex items-center justify-between gap-gutter-md">
-              <p className="font-body text-body-sm text-on-surface-muted">
+              <p className="font-body text-body-sm text-brutal-muted">
                 No playlists tracked yet.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('/playlists')}
-                className="font-label text-label-md text-primary hover:underline"
+                className="font-label text-label-md text-brutal-accent hover:underline"
               >
                 Go to My Playlists →
               </button>
@@ -351,7 +351,7 @@ export function ProfilePage({
                   <div
                     key={item.youtubePlaylistId}
                     className={`flex flex-col gap-gutter-sm ${
-                      idx > 0 ? 'pt-gutter-md border-t border-border' : ''
+                      idx > 0 ? 'pt-gutter-md border-t-2 border-brutal-ink' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-gutter-md">
@@ -361,26 +361,26 @@ export function ProfilePage({
                           onClick={() =>
                             onNavigate(`/playlist/${encodeURIComponent(item.youtubePlaylistId)}`)
                           }
-                          className="text-left font-title text-title-md text-on-surface hover:text-primary truncate transition-colors duration-state-change"
+                          className="text-left font-title text-title-md text-brutal-ink hover:text-brutal-accent truncate transition-colors duration-state-change"
                         >
                           {item.playlist?.title ?? item.youtubePlaylistId}
                         </button>
-                        <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                        <span className="font-body text-body-sm text-brutal-muted tabular-nums">
                           {item.analytics.completedCount} / {item.analytics.totalVideos} checkpoints ·{' '}
                           {formatDurationHM(item.analytics.rawCompletedSec)} watched
                         </span>
                       </div>
                       <span
                         className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                          isDone ? 'text-success' : 'text-primary'
+                          isDone ? 'text-brutal-green' : 'text-brutal-accent'
                         }`}
                       >
                         {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${isDone ? 'bg-success' : 'bg-primary'}`}
+                        className={`h-full rounded-full ${isDone ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
                         style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                       />
                     </div>
@@ -392,31 +392,31 @@ export function ProfilePage({
         </article>
 
         {/* Right Card (~40%): PRIVACY & FRIEND CODE */}
-        <article className="lg:col-span-2 bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
-          <header className="pb-gutter-md border-b border-border flex items-center justify-between gap-gutter-md">
-            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="lg:col-span-2 brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header className="pb-gutter-md border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
+            <h2 className="font-label text-label-sm uppercase tracking-wider text-brutal-muted">
               PRIVACY &amp; FRIEND CODE
             </h2>
           </header>
 
-          <div className="flex flex-col divide-y divide-border">
+          <div className="flex flex-col divide-y-2 divide-brutal-ink">
             {/* Row 1: Your Friend Code */}
             <div className="py-gutter-md first:pt-0 flex items-center justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
-                <span className="font-title text-title-md text-on-surface">Your Friend Code</span>
-                <span className="font-body text-body-sm text-on-surface-muted">
+                <span className="font-title text-title-md text-brutal-ink">Your Friend Code</span>
+                <span className="font-body text-body-sm text-brutal-muted">
                   Share with classmates to connect
                 </span>
               </div>
               <div className="flex items-center gap-gutter-sm shrink-0">
-                <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded-md text-on-surface tabular-nums">
+                <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded-md text-brutal-ink tabular-nums">
                   {friendCode ?? '—'}
                 </span>
                 <button
                   type="button"
                   disabled={!friendCode}
                   onClick={handleCopyFriendCode}
-                  className="px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded font-label text-label-md text-on-surface hover:border-border-subtle disabled:opacity-50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-ink hover:border-brutal-ink disabled:opacity-50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
                 >
                   {copiedCode ? 'Copied' : 'Copy'}
                 </button>
@@ -426,24 +426,24 @@ export function ProfilePage({
             {/* Row 2: Profile Visibility */}
             <div className="py-gutter-lg flex flex-col gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
-                <span className="font-title text-title-md text-on-surface">Profile Visibility</span>
-                <span className="font-body text-body-sm text-on-surface-muted">
+                <span className="font-title text-title-md text-brutal-ink">Profile Visibility</span>
+                <span className="font-body text-body-sm text-brutal-muted">
                   Who can view your playlist progress
                 </span>
               </div>
               <div
                 role="group"
                 aria-label="Profile Visibility"
-                className="grid grid-cols-2 gap-gutter-xs p-gutter-xs bg-background border border-border rounded-md"
+                className="grid grid-cols-2 gap-gutter-xs p-gutter-xs bg-brutal-bg border border-brutal-ink rounded-md"
               >
                 <button
                   type="button"
                   aria-pressed={visibility === 'friends'}
                   onClick={() => void handleVisibilityChange('friends')}
-                  className={`px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent ${
                     visibility === 'friends'
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-transparent text-on-surface-muted hover:text-on-surface'
+                      ? 'bg-brutal-accent text-white brutal-btn'
+                      : 'bg-transparent text-brutal-muted hover:text-brutal-ink'
                   }`}
                 >
                   Friends Only
@@ -452,10 +452,10 @@ export function ProfilePage({
                   type="button"
                   aria-pressed={visibility === 'groups'}
                   onClick={() => void handleVisibilityChange('groups')}
-                  className={`px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent ${
                     visibility === 'groups'
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-transparent text-on-surface-muted hover:text-on-surface'
+                      ? 'bg-brutal-accent text-white brutal-btn'
+                      : 'bg-transparent text-brutal-muted hover:text-brutal-ink'
                   }`}
                 >
                   Group Members
@@ -466,15 +466,15 @@ export function ProfilePage({
             {/* Row 3: Default Anonymous Mode */}
             <div className="pt-gutter-lg pb-0 flex items-center justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
-                <span className="font-title text-title-md text-on-surface">
+                <span className="font-title text-title-md text-brutal-ink">
                   Default Anonymous Mode
                 </span>
-                <span className="font-body text-body-sm text-on-surface-muted">
+                <span className="font-body text-body-sm text-brutal-muted">
                   Hide name on group leaderboards
                 </span>
               </div>
               <div className="flex items-center gap-gutter-sm shrink-0">
-                <span className="font-label text-label-md text-on-surface-muted">
+                <span className="font-label text-label-md text-brutal-muted">
                   {defaultAnon ? 'On' : 'Off'}
                 </span>
                 <button
@@ -483,10 +483,10 @@ export function ProfilePage({
                   aria-checked={defaultAnon}
                   aria-label="Default Anonymous Mode"
                   onClick={() => void handleToggleDefaultAnon()}
-                  className={`w-10 h-6 rounded-full border p-0.5 flex items-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`w-10 h-6 rounded-full border p-0.5 flex items-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent ${
                     defaultAnon
-                      ? 'bg-primary border-primary'
-                      : 'bg-surface-elevated border-border'
+                      ? 'bg-brutal-blue border-brutal-accent'
+                      : 'bg-brutal-bg border-brutal-ink'
                   }`}
                 >
                   <span

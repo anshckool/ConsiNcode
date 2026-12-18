@@ -44,8 +44,8 @@ export function PlaylistWorkspacePage({
   if (!entry) {
     return (
       <main className="p-page-margin">
-        <section className="bg-surface border border-border rounded-lg p-section text-center flex flex-col items-center gap-gutter-md">
-          <p className="font-body text-body-md text-on-surface-muted">
+        <section className="brutal-card rounded-md p-section text-center flex flex-col items-center gap-gutter-md">
+          <p className="font-body text-body-md text-brutal-muted">
             {workspaceLoadingId === youtubePlaylistId
               ? 'Loading playlist workspace...'
               : 'Playlist not found in your workspace.'}
@@ -53,7 +53,7 @@ export function PlaylistWorkspacePage({
           <button
             type="button"
             onClick={() => onNavigate('/playlists')}
-            className="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-md border border-primary font-label text-label-lg"
+            className="px-gutter-lg py-gutter-sm bg-brutal-accent text-white rounded-md brutal-btn font-mono text-mono-sm font-semibold"
           >
             Back to My Playlists
           </button>
@@ -115,29 +115,29 @@ export function PlaylistWorkspacePage({
       {/* Left Column (~65% width): Single Main Playlist Card */}
       <section
         aria-label="Playlist Checkpoints"
-        className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-xl"
+        className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-xl"
       >
         {/* Playlist Card Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-xl pb-gutter-xl border-b border-border">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-xl pb-gutter-xl border-b-2 border-brutal-ink">
           <div className="flex flex-col gap-gutter-md min-w-0">
             <div className="flex flex-col gap-gutter-xs">
-              <h2 className="font-headline text-headline-lg text-on-surface text-balance">
+              <h2 className="font-headline text-headline-lg font-bold text-brutal-ink text-balance">
                 {playlist?.title ?? targetId}
               </h2>
-              <p className="font-body text-body-md text-on-surface-muted">
+              <p className="font-body text-body-md text-brutal-muted">
                 {playlist?.channel_name || 'YouTube'}
               </p>
             </div>
 
-            {/* 3 Subtle Dark Pill Badges */}
+            {/* 3 Brutalist Pill Badges */}
             <div className="flex flex-wrap items-center gap-gutter-sm">
-              <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted font-mono text-mono-sm tabular-nums">
+              <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded text-brutal-ink font-mono text-mono-sm font-semibold tabular-nums">
                 {analytics.totalVideos} Videos
               </span>
-              <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted font-mono text-mono-sm tabular-nums">
+              <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded text-brutal-ink font-mono text-mono-sm font-semibold tabular-nums">
                 {formatDuration(analytics.adjustedTotalSec)}
               </span>
-              <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-elevated border border-border rounded text-on-surface-muted font-mono text-mono-sm tabular-nums">
+              <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded text-brutal-muted font-mono text-mono-sm font-semibold tabular-nums">
                 Avg {formatVerboseDuration(analytics.averageVideoSec)}
               </span>
             </div>
@@ -148,7 +148,7 @@ export function PlaylistWorkspacePage({
               role="group"
               aria-label="Playback speed"
             >
-              <span className="font-label text-label-md text-on-surface-muted mr-gutter-xs">
+              <span className="font-mono text-label-md font-semibold text-brutal-muted mr-gutter-xs">
                 Speed:
               </span>
               {SPEED_OPTIONS.map((speed) => {
@@ -159,10 +159,10 @@ export function PlaylistWorkspacePage({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => void onChangePlaybackSpeed(targetId, speed)}
-                    className={`inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded font-mono text-mono-sm tabular-nums border transition-colors duration-state-change ${
+                    className={`inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded font-mono text-mono-sm font-semibold tabular-nums border-2 transition-colors duration-state-change ${
                       isActive
-                        ? 'bg-primary-tint text-primary border-primary'
-                        : 'bg-surface-elevated text-on-surface-muted border-border hover:text-on-surface hover:border-border-subtle'
+                        ? 'bg-brutal-accent text-white border-brutal-ink brutal-btn'
+                        : 'bg-brutal-surface text-brutal-ink border-brutal-ink hover:bg-brutal-bg'
                     }`}
                   >
                     <span>{speed}x</span>
@@ -178,20 +178,20 @@ export function PlaylistWorkspacePage({
             aria-label={`Playlist completion ${pct}%`}
           >
             <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
-              <circle cx="40" cy="40" r="34" fill="none" stroke="#242428" strokeWidth="6" />
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#E4E4E7" strokeWidth="6" />
               <circle
                 cx="40"
                 cy="40"
                 r="34"
                 fill="none"
-                stroke={isCompleted ? '#22C55E' : '#FACC15'}
+                stroke={isCompleted ? '#15803D' : '#1D4ED8'}
                 strokeWidth="6"
                 strokeLinecap="butt"
                 strokeDasharray={RING_CIRCUMFERENCE.toFixed(3)}
                 strokeDashoffset={dashOffset.toFixed(3)}
               />
             </svg>
-            <span className="absolute font-headline text-headline-md text-on-surface tabular-nums">
+            <span className="absolute font-headline text-headline-md font-bold text-brutal-ink tabular-nums">
               {pct}%
             </span>
           </div>
@@ -199,7 +199,7 @@ export function PlaylistWorkspacePage({
 
         {/* Checkpoint List */}
         {videos.length === 0 ? (
-          <p className="font-body text-body-sm text-on-surface-muted py-gutter-lg text-center">
+          <p className="font-body text-body-sm text-brutal-muted py-gutter-lg text-center">
             {workspaceLoadingId === targetId
               ? 'Loading checkpoints...'
               : 'No videos found in this playlist.'}
@@ -216,10 +216,10 @@ export function PlaylistWorkspacePage({
               return (
                 <li
                   key={video.id}
-                  className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border rounded-md transition-colors duration-state-change ${
+                  className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border-2 rounded-md transition-colors duration-state-change ${
                     checked
-                      ? 'bg-primary-tint border-primary'
-                      : 'bg-surface border-border hover:border-border-subtle'
+                      ? 'bg-brutal-bg border-brutal-green'
+                      : 'bg-brutal-surface border-brutal-ink hover:bg-brutal-bg'
                   }`}
                 >
                   <div className="flex items-center gap-gutter-md min-w-0">
@@ -231,8 +231,8 @@ export function PlaylistWorkspacePage({
                       }
                       className={`shrink-0 inline-flex items-center justify-center ${
                         checked
-                          ? 'text-primary'
-                          : 'text-on-surface-muted hover:text-on-surface'
+                          ? 'text-brutal-green'
+                          : 'text-brutal-muted hover:text-brutal-ink'
                       }`}
                     >
                       <span
@@ -244,22 +244,22 @@ export function PlaylistWorkspacePage({
                       </span>
                     </button>
                     <span
-                      className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                        checked ? 'text-primary' : 'text-on-surface-muted'
+                      className={`font-mono text-mono-sm font-semibold tabular-nums shrink-0 ${
+                        checked ? 'text-brutal-green' : 'text-brutal-muted'
                       }`}
                     >
                       {seqLabel}
                     </span>
                     <span
                       className={`font-body text-body-md truncate ${
-                        checked ? 'text-on-surface' : 'text-on-surface-muted'
+                        checked ? 'text-brutal-ink font-semibold' : 'text-brutal-ink'
                       }`}
                     >
                       {video.title}
                     </span>
                   </div>
                   <div className="flex items-center gap-gutter-md shrink-0">
-                    <span className="font-mono text-mono-sm tabular-nums text-on-surface-muted">
+                    <span className="font-mono text-mono-sm tabular-nums text-brutal-muted">
                       {formatDuration(video.duration_sec)}
                     </span>
                     <a
@@ -267,7 +267,7 @@ export function PlaylistWorkspacePage({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open video ${seqLabel} on YouTube`}
-                      className="text-on-surface-muted hover:text-primary transition-colors duration-state-change inline-flex items-center"
+                      className="text-brutal-muted hover:text-brutal-accent transition-colors duration-state-change inline-flex items-center"
                     >
                       <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                         open_in_new
@@ -284,14 +284,14 @@ export function PlaylistWorkspacePage({
       {/* Right Column (~35% width): Two Stacked Cards */}
       <div className="flex flex-col gap-gutter-xl">
         {/* Top Card: STUDY PLAN */}
-        <article className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
-          <header className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
+        <article className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b-2 border-brutal-ink">
             <div className="flex items-center gap-gutter-sm">
-              <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+              <h2 className="font-mono text-label-sm font-bold uppercase tracking-wider text-brutal-ink">
                 STUDY PLAN
               </h2>
               {isCompleted ? (
-                <span className="font-label text-label-sm text-[#22C55E]">
+                <span className="font-mono text-label-sm font-semibold text-brutal-green">
                   {completedDateLabel ? `Completed on ${completedDateLabel}` : 'Completed'}
                 </span>
               ) : null}
@@ -299,7 +299,7 @@ export function PlaylistWorkspacePage({
             <button
               type="button"
               onClick={() => onNavigate(`/study-plans?playlist=${encodeURIComponent(targetId)}`)}
-              className="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change"
+              className="font-mono text-mono-sm font-semibold text-brutal-blue hover:underline"
             >
               Upload / Edit Plan
             </button>
@@ -307,11 +307,11 @@ export function PlaylistWorkspacePage({
 
           {/* Summary Grid */}
           <div className="grid grid-cols-2 gap-gutter-md">
-            <div className="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-on-surface-muted">
+            <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-md text-brutal-muted">
                 Target Timeframe
               </span>
-              <span className="font-title text-title-md text-on-surface tabular-nums">
+              <span className="font-title text-title-md font-bold text-brutal-ink tabular-nums">
                 {hasStudyPlan && paceFlow.idealLine.totalDays > 0
                   ? `${paceFlow.idealLine.totalDays} Days`
                   : analytics.daysRemaining !== null
@@ -319,9 +319,9 @@ export function PlaylistWorkspacePage({
                     : 'Not set'}
               </span>
             </div>
-            <div className="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-on-surface-muted">Daily Mode</span>
-              <span className="font-title text-title-md text-on-surface tabular-nums">
+            <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-md text-brutal-muted">Daily Mode</span>
+              <span className="font-title text-title-md font-bold text-brutal-ink tabular-nums">
                 {dailyMode && dailyTargetVal
                   ? dailyMode === 'time'
                     ? `${dailyTargetVal} mins/day`
@@ -336,20 +336,20 @@ export function PlaylistWorkspacePage({
             {/* Checkpoints Completed */}
             <div className="flex flex-col gap-gutter-sm">
               <div className="flex items-center justify-between gap-gutter-sm">
-                <span className="font-body text-body-sm text-on-surface-muted">
+                <span className="font-body text-body-sm text-brutal-muted">
                   Checkpoints Completed
                 </span>
                 <span
-                  className={`font-mono text-mono-sm tabular-nums ${
-                    isCompleted ? 'text-success' : 'text-primary'
+                  className={`font-mono text-mono-sm font-semibold tabular-nums ${
+                    isCompleted ? 'text-brutal-green' : 'text-brutal-blue'
                   }`}
                 >
                   ({analytics.completedCount} / {analytics.totalVideos})
                 </span>
               </div>
-              <div className="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-brutal-bg border-2 border-brutal-ink rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${isCompleted ? 'bg-success' : 'bg-primary'}`}
+                  className={`h-full rounded-full ${isCompleted ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -358,12 +358,12 @@ export function PlaylistWorkspacePage({
             {/* Today's Target */}
             <div className="flex flex-col gap-gutter-sm">
               <div className="flex items-center justify-between gap-gutter-sm">
-                <span className="font-body text-body-sm text-on-surface-muted">
+                <span className="font-body text-body-sm text-brutal-muted">
                   Today&apos;s Target
                 </span>
                 <span
-                  className={`font-mono text-mono-sm tabular-nums ${
-                    isTodayDone ? 'text-success' : 'text-primary'
+                  className={`font-mono text-mono-sm font-semibold tabular-nums ${
+                    isTodayDone ? 'text-brutal-green' : 'text-brutal-accent'
                   }`}
                 >
                   {dailyTargetVal
@@ -371,9 +371,9 @@ export function PlaylistWorkspacePage({
                     : `${todayActual} done`}
                 </span>
               </div>
-              <div className="w-full h-2 bg-surface-elevated border border-border rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-brutal-bg border-2 border-brutal-ink rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${isTodayDone ? 'bg-success' : 'bg-primary'}`}
+                  className={`h-full rounded-full ${isTodayDone ? 'bg-brutal-green' : 'bg-brutal-accent'}`}
                   style={{ width: `${todayPct}%` }}
                 />
               </div>
@@ -382,66 +382,66 @@ export function PlaylistWorkspacePage({
         </article>
 
         {/* Bottom Card: TIME ANALYSIS */}
-        <article className="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
-          <header className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
-            <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
+        <article className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b-2 border-brutal-ink">
+            <h2 className="font-mono text-label-sm font-bold uppercase tracking-wider text-brutal-ink">
               TIME ANALYSIS
             </h2>
-            <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
+            <span className="font-mono text-mono-sm font-semibold text-brutal-blue tabular-nums">
               {analytics.playbackSpeed}x
             </span>
           </header>
 
           <dl className="flex flex-col gap-gutter-md">
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">Total Duration</dt>
-              <dd className="font-mono text-mono-md text-on-surface tabular-nums">
+              <dt className="font-body text-body-sm text-brutal-muted">Total Duration</dt>
+              <dd className="font-mono text-mono-md font-semibold text-brutal-ink tabular-nums">
                 {formatDuration(analytics.adjustedTotalSec)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">Time Completed</dt>
-              <dd className="font-mono text-mono-md text-on-surface tabular-nums">
+              <dt className="font-body text-body-sm text-brutal-muted">Time Completed</dt>
+              <dd className="font-mono text-mono-md font-semibold text-brutal-ink tabular-nums">
                 {formatDuration(analytics.adjustedCompletedSec)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">Time Remaining</dt>
-              <dd className="font-mono text-mono-md text-on-surface tabular-nums">
+              <dt className="font-body text-body-sm text-brutal-muted">Time Remaining</dt>
+              <dd className="font-mono text-mono-md font-semibold text-brutal-ink tabular-nums">
                 {isCompleted ? '0m' : formatDuration(analytics.adjustedRemainingSec)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">
+              <dt className="font-body text-body-sm text-brutal-muted">
                 Remaining Checkpoints
               </dt>
-              <dd className="font-mono text-mono-md text-on-surface tabular-nums">
+              <dd className="font-mono text-mono-md font-semibold text-brutal-ink tabular-nums">
                 {isCompleted ? '0 videos' : `${analytics.remainingCount} videos`}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">Average Video Length</dt>
-              <dd className="font-mono text-mono-md text-on-surface tabular-nums">
+              <dt className="font-body text-body-sm text-brutal-muted">Average Video Length</dt>
+              <dd className="font-mono text-mono-md font-semibold text-brutal-ink tabular-nums">
                 {formatVerboseDuration(analytics.averageVideoSec)}
               </dd>
             </div>
-            <div className="pt-gutter-md border-t border-border flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">
+            <div className="pt-gutter-md border-t-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
+              <dt className="font-body text-body-sm text-brutal-muted">
                 Projected Finish Date
               </dt>
               <dd
-                className={`font-mono text-mono-md tabular-nums ${
-                  isCompleted ? 'text-[#22C55E]' : 'text-primary'
+                className={`font-mono text-mono-md font-bold tabular-nums ${
+                  isCompleted ? 'text-brutal-green' : 'text-brutal-accent'
                 }`}
               >
                 {isCompleted ? 'Completed' : (analytics.projectedFinishDateLabel ?? 'Set a plan')}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-on-surface-muted">Required Daily Pace</dt>
+              <dt className="font-body text-body-sm text-brutal-muted">Required Daily Pace</dt>
               <dd
-                className={`font-mono text-mono-md tabular-nums ${
-                  isCompleted ? 'text-[#22C55E]' : 'text-primary'
+                className={`font-mono text-mono-md font-bold tabular-nums ${
+                  isCompleted ? 'text-brutal-green' : 'text-brutal-accent'
                 }`}
               >
                 {isCompleted ? 'Completed' : requiredPaceLabel}

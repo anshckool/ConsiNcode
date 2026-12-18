@@ -44,42 +44,42 @@ function getDayChipConfig(state: StreakWeekDayState): {
     case 'active':
       return {
         className:
-          'w-7 h-7 rounded bg-[#FACC15] text-[#0B0B0C] inline-flex items-center justify-center font-mono text-[12px] font-semibold',
+          'w-7 h-7 rounded bg-brutal-green text-white border-2 border-brutal-ink inline-flex items-center justify-center font-mono text-[12px] font-bold',
         symbol: 'A',
         title: 'Active',
       };
     case 'today_active':
       return {
         className:
-          'w-7 h-7 rounded bg-[#FACC15] text-[#0B0B0C] inline-flex items-center justify-center font-mono text-[12px] font-semibold',
+          'w-7 h-7 rounded bg-brutal-green text-white border-2 border-brutal-ink inline-flex items-center justify-center font-mono text-[12px] font-bold',
         symbol: 'T',
         title: 'Today · Active',
       };
     case 'today_pending':
       return {
         className:
-          'w-7 h-7 rounded border border-[#FACC15] bg-[#1A1A1E] text-[#FACC15] inline-flex items-center justify-center font-mono text-[12px]',
+          'w-7 h-7 rounded border-2 border-brutal-accent bg-brutal-surface text-brutal-accent inline-flex items-center justify-center font-mono text-[12px] font-bold',
         symbol: 'T',
         title: 'Today · Pending',
       };
     case 'weekly_break':
       return {
         className:
-          'w-7 h-7 rounded border border-dashed border-[#FACC15] bg-[#231B00] text-[#FACC15] inline-flex items-center justify-center font-mono text-[12px]',
+          'w-7 h-7 rounded border-2 border-dashed border-brutal-blue bg-brutal-bg text-brutal-blue inline-flex items-center justify-center font-mono text-[12px] font-bold',
         symbol: 'B',
         title: 'Weekly Break',
       };
     case 'earned_leave':
       return {
         className:
-          'w-7 h-7 rounded border border-[#22C55E] bg-[#1A1A1E] text-[#22C55E] inline-flex items-center justify-center font-mono text-[12px]',
+          'w-7 h-7 rounded border-2 border-brutal-green bg-brutal-bg text-brutal-green inline-flex items-center justify-center font-mono text-[12px] font-bold',
         symbol: 'L',
         title: 'Earned Leave',
       };
     case 'missed':
       return {
         className:
-          'w-7 h-7 rounded border border-[#242428] bg-[#1A1A1E] text-[#929093] inline-flex items-center justify-center font-mono text-[12px]',
+          'w-7 h-7 rounded border-2 border-brutal-ink bg-brutal-bg text-brutal-muted inline-flex items-center justify-center font-mono text-[12px]',
         symbol: '–',
         title: 'Missed',
       };
@@ -87,7 +87,7 @@ function getDayChipConfig(state: StreakWeekDayState): {
     default:
       return {
         className:
-          'w-7 h-7 rounded border border-[#242428] bg-[#1A1A1E] text-[#929093] inline-flex items-center justify-center font-mono text-[12px]',
+          'w-7 h-7 rounded border border-brutal-muted/40 bg-brutal-bg text-brutal-muted inline-flex items-center justify-center font-mono text-[12px]',
         symbol: '–',
         title: 'Upcoming',
       };
@@ -142,11 +142,11 @@ export function StreakProtectionPopover({
         role="dialog"
         aria-modal="true"
         aria-label="Streak Protection Details"
-        className="fixed inset-x-0 bottom-0 rounded-t-xl pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:inset-auto lg:left-[252px] lg:top-[84px] lg:rounded-lg lg:pb-6 z-40 w-full lg:max-w-[380px] bg-[#121214] border border-[#242428] p-6 flex flex-col gap-4"
+        className="fixed inset-x-0 bottom-0 rounded-t-xl pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:inset-auto lg:right-8 lg:top-20 lg:rounded-md lg:pb-6 z-40 w-full lg:max-w-[380px] brutal-card p-6 flex flex-col gap-4"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#242428]">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#929093]">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-brutal-ink">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-brutal-ink">
             STREAK PROTECTION
           </span>
           <button
@@ -154,7 +154,7 @@ export function StreakProtectionPopover({
             type="button"
             onClick={onClose}
             aria-label="Close streak protection popover"
-            className="w-7 h-7 inline-flex items-center justify-center rounded bg-[#1A1A1E] border border-[#242428] text-[#929093] hover:text-[#F3F0F2] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]"
+            className="w-7 h-7 inline-flex items-center justify-center rounded border-2 border-brutal-ink bg-brutal-surface text-brutal-ink hover:bg-brutal-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
           >
             <span className="material-symbols-outlined icon-sm" aria-hidden="true">
               close
@@ -165,18 +165,18 @@ export function StreakProtectionPopover({
         {/* 2-Column Protection Status Grid */}
         <div className="grid grid-cols-2 gap-3">
           {/* Box 1: WEEKLY BREAK */}
-          <div className="bg-[#1A1A1E] border border-[#242428] rounded-md p-3 flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-wider text-[#929093]">
+          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-3 flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-brutal-muted font-semibold">
               WEEKLY BREAK
             </span>
             <span
-              className={`text-[24px] font-bold tabular-nums leading-tight ${
-                weeklyBreakAvailable ? 'text-[#FACC15]' : 'text-[#929093]'
+              className={`font-headline text-[24px] font-bold tabular-nums leading-tight ${
+                weeklyBreakAvailable ? 'text-brutal-blue' : 'text-brutal-muted'
               }`}
             >
               {weeklyBreakAvailable ? '1 / 1' : '0 / 1'}
             </span>
-            <span className="text-[13px] text-[#929093]">
+            <span className="text-[13px] text-brutal-muted">
               {weeklyBreakAvailable
                 ? 'Resets every Monday • Auto-applied'
                 : `Used ${usedDateLabel} • Resets Monday`}
@@ -184,18 +184,18 @@ export function StreakProtectionPopover({
           </div>
 
           {/* Box 2: EARNED LEAVE */}
-          <div className="bg-[#1A1A1E] border border-[#242428] rounded-md p-3 flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-wider text-[#929093]">
+          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-3 flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-brutal-muted font-semibold">
               EARNED LEAVE
             </span>
             <span
-              className={`text-[24px] font-bold tabular-nums leading-tight ${
-                earnedLeaveDays > 0 ? 'text-[#22C55E]' : 'text-[#929093]'
+              className={`font-headline text-[24px] font-bold tabular-nums leading-tight ${
+                earnedLeaveDays > 0 ? 'text-brutal-green' : 'text-brutal-muted'
               }`}
             >
               {earnedLeaveDays} / 3
             </span>
-            <span className="text-[13px] text-[#929093]">{earnedLeaveSubtext}</span>
+            <span className="text-[13px] text-brutal-muted">{earnedLeaveSubtext}</span>
           </div>
         </div>
 
@@ -208,8 +208,8 @@ export function StreakProtectionPopover({
               return (
                 <div key={day.date || day.label} className="flex flex-col items-center gap-1">
                   <span
-                    className={`font-label text-[11px] ${
-                      isToday ? 'text-[#F3F0F2]' : 'text-[#929093]'
+                    className={`font-mono text-[11px] font-semibold ${
+                      isToday ? 'text-brutal-ink' : 'text-brutal-muted'
                     }`}
                   >
                     {day.label}
@@ -221,14 +221,14 @@ export function StreakProtectionPopover({
               );
             })}
           </div>
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#929093] pt-1">
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-brutal-muted pt-1">
             <span>{legend.activeText}</span>
             <span>{legend.protectedText}</span>
           </div>
         </div>
 
         {/* Compact Footer Note */}
-        <p className="pt-2 border-t border-[#242428] text-[13px] text-[#929093]">
+        <p className="pt-2 border-t-2 border-brutal-ink text-[13px] text-brutal-muted">
           Protected days freeze your streak without inflating active days.
         </p>
       </div>
