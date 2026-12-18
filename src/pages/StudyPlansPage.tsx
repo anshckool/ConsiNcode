@@ -159,10 +159,10 @@ export function StudyPlansPage({
         {/* 1. Page Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
-            <h1 className="font-headline text-headline-lg font-bold uppercase text-brutal-ink">
+            <h1 className="font-headline text-headline-lg font-bold uppercase text-bp-ink">
               Study Plans
             </h1>
-            <p className="font-mono text-mono-sm text-brutal-muted tabular-nums">
+            <p className="font-mono text-mono-sm text-bp-muted tabular-nums">
               {plannedPlaylists.length === 0
                 ? '0 active plans'
                 : `${activePlans.length} active • ${completedPlans.length} completed`}
@@ -172,7 +172,7 @@ export function StudyPlansPage({
           <button
             type="button"
             onClick={() => (playlists.length === 0 ? onOpenAddPlaylist() : openModal())}
-            className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-brutal-accent text-white rounded-md brutal-btn font-mono text-mono-sm font-semibold uppercase"
+            className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-bp-blue text-white rounded-md bp-btn font-mono text-mono-sm font-semibold uppercase"
           >
             <span>{playlists.length === 0 ? '+ Add Playlist First' : '+ Create / Upload Plan'}</span>
           </button>
@@ -182,15 +182,15 @@ export function StudyPlansPage({
         {plannedPlaylists.length === 0 ? (
           <section
             aria-label="Empty study plans state"
-            className="brutal-card rounded-md p-section flex flex-col items-center justify-center gap-gutter-lg text-center"
+            className="bp-card rounded-md p-section flex flex-col items-center justify-center gap-gutter-lg text-center"
           >
-            <p className="font-body text-body-md text-brutal-muted">
+            <p className="font-body text-body-md text-bp-muted">
               No study plans created yet
             </p>
             <button
               type="button"
               onClick={() => (playlists.length === 0 ? onOpenAddPlaylist() : openModal())}
-              className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-brutal-accent text-white rounded-md brutal-btn font-mono text-mono-sm font-semibold uppercase"
+              className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-bp-blue text-white rounded-md bp-btn font-mono text-mono-sm font-semibold uppercase"
             >
               <span>{playlists.length === 0 ? '+ Add Playlist' : '+ Create / Upload Plan'}</span>
             </button>
@@ -200,14 +200,14 @@ export function StudyPlansPage({
             {/* Section 1: Active Plans */}
             <section aria-label="Active Study Plans" className="flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-brutal-ink tabular-nums">
+                <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-bp-ink tabular-nums">
                   ACTIVE PLANS ({activePlans.length})
                 </span>
               </div>
 
               {activePlans.length === 0 ? (
-                <div className="brutal-card rounded-md p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
-                  <p className="font-body text-body-sm text-brutal-muted">
+                <div className="bp-card rounded-md p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+                  <p className="font-body text-body-sm text-bp-muted">
                     All planned playlists are complete. Review your sealed completion records below or create a new plan.
                   </p>
                 </div>
@@ -230,10 +230,10 @@ export function StudyPlansPage({
                           : 'On Track';
                     const statusColor =
                       paceFlow.status === 'ahead'
-                        ? 'text-brutal-green'
+                        ? 'text-bp-green'
                         : paceFlow.status === 'behind'
-                          ? 'text-brutal-accent'
-                          : 'text-brutal-blue';
+                          ? 'text-bp-red'
+                          : 'text-bp-blue';
 
                     const targetDateLabel = userPlaylist.plan_target_date
                       ? formatShortDate(userPlaylist.plan_target_date) ?? userPlaylist.plan_target_date
@@ -254,29 +254,29 @@ export function StudyPlansPage({
                     return (
                       <article
                         key={youtubePlaylistId}
-                        className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
+                        className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
                       >
                         {/* Card Header */}
                         <div className="flex flex-wrap items-start justify-between gap-gutter-md">
                           <div className="flex flex-col gap-gutter-xs min-w-0">
-                            <h2 className="font-headline text-headline-md font-bold text-brutal-ink">
+                            <h2 className="font-headline text-headline-md font-bold text-bp-ink">
                               {playlist?.title ?? youtubePlaylistId}
                             </h2>
-                            <p className="font-body text-body-sm text-brutal-muted">
+                            <p className="font-body text-body-sm text-bp-muted">
                               {playlist?.channel_name || 'YouTube'}
                             </p>
                           </div>
 
                           <div className="flex items-center gap-gutter-md shrink-0">
                             <span
-                              className={`font-mono text-mono-sm font-semibold px-gutter-md py-gutter-xs rounded bg-brutal-bg border-2 border-brutal-ink ${statusColor}`}
+                              className={`font-mono text-mono-sm font-semibold px-gutter-md py-gutter-xs rounded bg-bp-surface-alt border border-bp-blue-soft ${statusColor}`}
                             >
                               {statusLabel}
                             </span>
                             <button
                               type="button"
                               onClick={() => openModal(youtubePlaylistId)}
-                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-brutal-ink hover:text-brutal-accent transition-colors duration-state-change"
+                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-bp-ink hover:text-bp-red transition-colors duration-state-change"
                             >
                               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                                 edit
@@ -286,7 +286,7 @@ export function StudyPlansPage({
                             <button
                               type="button"
                               onClick={() => void onDeleteStudyPlan(youtubePlaylistId)}
-                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-brutal-muted hover:text-brutal-accent transition-colors duration-state-change"
+                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-bp-muted hover:text-bp-red transition-colors duration-state-change"
                             >
                               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                                 delete
@@ -298,32 +298,32 @@ export function StudyPlansPage({
 
                         {/* Plan Summary Row (4 Inline Tabular Stats) */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-                          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-                            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+                          <div className="bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                            <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
                               Target Goal
                             </span>
-                            <span className="font-mono text-mono-sm font-semibold text-brutal-ink tabular-nums">
+                            <span className="font-mono text-mono-sm font-semibold text-bp-ink tabular-nums">
                               {totalDays} Days • {targetDateLabel}
                             </span>
                           </div>
-                          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-                            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+                          <div className="bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                            <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
                               Daily Commitment
                             </span>
-                            <span className="font-mono text-mono-sm font-semibold text-brutal-ink tabular-nums">
+                            <span className="font-mono text-mono-sm font-semibold text-bp-ink tabular-nums">
                               {commitLabel}
                             </span>
                           </div>
-                          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-                            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+                          <div className="bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                            <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
                               Today&apos;s Progress
                             </span>
-                            <span className="font-mono text-mono-sm font-semibold text-brutal-ink tabular-nums">
+                            <span className="font-mono text-mono-sm font-semibold text-bp-ink tabular-nums">
                               {todayProgressLabel}
                             </span>
                           </div>
-                          <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-                            <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold">
+                          <div className="bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                            <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
                               Deviation
                             </span>
                             <span className={`font-mono text-mono-sm font-bold tabular-nums ${statusColor}`}>
@@ -338,8 +338,8 @@ export function StudyPlansPage({
                         </div>
 
                         {/* Card Footer */}
-                        <footer className="pt-gutter-md border-t-2 border-brutal-ink flex flex-wrap items-center justify-between gap-gutter-md">
-                          <span className="font-mono text-mono-sm text-brutal-muted tabular-nums">
+                        <footer className="pt-gutter-md border-t border-bp-blue-soft flex flex-wrap items-center justify-between gap-gutter-md">
+                          <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
                             {analytics.remainingCount} checkpoints remaining •{' '}
                             {formatDuration(analytics.adjustedRemainingSec)} left
                           </span>
@@ -349,7 +349,7 @@ export function StudyPlansPage({
                               e.preventDefault();
                               onNavigate(`/playlist/${encodeURIComponent(youtubePlaylistId)}`);
                             }}
-                            className="font-mono text-mono-sm font-bold text-brutal-accent hover:underline"
+                            className="font-mono text-mono-sm font-bold text-bp-red hover:underline"
                           >
                             OPEN WORKSPACE →
                           </a>
@@ -365,13 +365,13 @@ export function StudyPlansPage({
             {completedPlans.length > 0 ? (
               <section
                 aria-label="Completed Study Plans"
-                className="flex flex-col gap-gutter-lg pt-gutter-sm border-t-2 border-brutal-ink"
+                className="flex flex-col gap-gutter-lg pt-gutter-sm border-t border-bp-blue-soft"
               >
                 <div className="flex items-center justify-between gap-gutter-md">
-                  <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-brutal-ink tabular-nums">
+                  <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-bp-ink tabular-nums">
                     COMPLETED PLANS ({completedPlans.length})
                   </span>
-                  <span className="font-mono text-mono-sm text-brutal-green font-semibold">
+                  <span className="font-mono text-mono-sm text-bp-green font-semibold">
                     Sealed Pace Flow records
                   </span>
                 </div>
@@ -381,8 +381,8 @@ export function StudyPlansPage({
                     const { playlist, analytics, paceFlow, youtubePlaylistId } = entry;
                     const isLate = paceFlow.completionOutcome === 'late';
                     const badgeClass = isLate
-                      ? 'border-2 border-brutal-amber bg-brutal-bg text-brutal-amber font-semibold'
-                      : 'border-2 border-brutal-green bg-brutal-bg text-brutal-green font-semibold';
+                      ? 'border border-bp-amber bg-bp-surface-alt text-bp-amber font-semibold'
+                      : 'border border-bp-green bg-bp-surface-alt text-bp-green font-semibold';
                     const completionDateLabel = paceFlow.completionDate
                       ? formatShortDate(paceFlow.completionDate) ?? paceFlow.completionDate
                       : 'Completed';
@@ -392,14 +392,14 @@ export function StudyPlansPage({
                     return (
                       <article
                         key={youtubePlaylistId}
-                        className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
+                        className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-gutter-md">
                           <div className="flex flex-col gap-gutter-xs min-w-0">
-                            <h2 className="font-headline text-headline-md font-bold text-brutal-ink">
+                            <h2 className="font-headline text-headline-md font-bold text-bp-ink">
                               {playlist?.title ?? youtubePlaylistId}
                             </h2>
-                            <p className="font-body text-body-sm text-brutal-muted tabular-nums">
+                            <p className="font-body text-body-sm text-bp-muted tabular-nums">
                               {playlist?.channel_name || 'YouTube'} • {analytics.totalVideos} Videos •{' '}
                               {formatDuration(analytics.adjustedTotalSec)}
                             </p>
@@ -414,7 +414,7 @@ export function StudyPlansPage({
                             <button
                               type="button"
                               onClick={() => openModal(youtubePlaylistId)}
-                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-brutal-ink hover:text-brutal-accent transition-colors duration-state-change"
+                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-bp-ink hover:text-bp-red transition-colors duration-state-change"
                             >
                               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                                 edit
@@ -424,7 +424,7 @@ export function StudyPlansPage({
                             <button
                               type="button"
                               onClick={() => void onDeleteStudyPlan(youtubePlaylistId)}
-                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-brutal-muted hover:text-brutal-accent transition-colors duration-state-change"
+                              className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm font-semibold text-bp-muted hover:text-bp-red transition-colors duration-state-change"
                             >
                               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                                 delete
@@ -438,8 +438,8 @@ export function StudyPlansPage({
                           <PaceFlowChart paceFlow={paceFlow} variant="compact" />
                         </div>
 
-                        <footer className="pt-gutter-md border-t-2 border-brutal-ink flex flex-wrap items-center justify-between gap-gutter-md">
-                          <span className="font-mono text-mono-sm text-brutal-muted tabular-nums">
+                        <footer className="pt-gutter-md border-t border-bp-blue-soft flex flex-wrap items-center justify-between gap-gutter-md">
+                          <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
                             Completed {completionDateLabel} • {daysTaken} {daysWord}
                           </span>
                           <a
@@ -448,7 +448,7 @@ export function StudyPlansPage({
                               e.preventDefault();
                               onNavigate(`/playlist/${encodeURIComponent(youtubePlaylistId)}`);
                             }}
-                            className="font-mono text-mono-sm font-bold text-brutal-accent hover:underline"
+                            className="font-mono text-mono-sm font-bold text-bp-red hover:underline"
                           >
                             OPEN WORKSPACE →
                           </a>
@@ -470,18 +470,18 @@ export function StudyPlansPage({
             role="dialog"
             aria-modal="true"
             aria-labelledby="plan-modal-title"
-            className="w-full max-w-lg brutal-card rounded-md flex flex-col"
+            className="w-full max-w-lg bp-card rounded-md flex flex-col"
           >
             {/* Modal Header */}
-            <header className="px-gutter-xl py-gutter-lg border-b-2 border-brutal-ink flex items-center justify-between gap-gutter-md">
-              <h2 id="plan-modal-title" className="font-headline text-headline-md font-bold text-brutal-ink">
+            <header className="px-gutter-xl py-gutter-lg border-b border-bp-blue-soft flex items-center justify-between gap-gutter-md">
+              <h2 id="plan-modal-title" className="font-headline text-headline-md font-bold text-bp-ink">
                 Create / Upload Study Plan
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close modal"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-brutal-surface text-brutal-ink brutal-btn"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-bp-surface text-bp-ink bp-btn"
               >
                 <span className="material-symbols-outlined icon-md" aria-hidden="true">
                   close
@@ -493,7 +493,7 @@ export function StudyPlansPage({
             <div className="p-gutter-xl flex flex-col gap-gutter-lg">
               {/* Select Playlist */}
               <div className="flex flex-col gap-gutter-xs">
-                <label htmlFor="plan-playlist-select" className="font-label text-label-md font-semibold text-brutal-ink">
+                <label htmlFor="plan-playlist-select" className="font-label text-label-md font-semibold text-bp-ink">
                   Select Playlist
                 </label>
                 <select
@@ -523,7 +523,7 @@ export function StudyPlansPage({
                       }
                     }
                   }}
-                  className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md text-body-sm focus:outline-none focus:ring-2 focus:ring-brutal-accent"
+                  className="w-full px-gutter-md py-gutter-sm bp-input rounded-md text-body-sm focus:outline-none focus:ring-2 focus:ring-bp-blue"
                 >
                   {playlists.map((p) => (
                     <option key={p.youtubePlaylistId} value={p.youtubePlaylistId}>
@@ -540,10 +540,10 @@ export function StudyPlansPage({
                   role="tab"
                   aria-selected={modalTab === 'set'}
                   onClick={() => setModalTab('set')}
-                  className={`px-gutter-md py-gutter-sm rounded-md border-2 font-mono text-mono-sm font-semibold transition-colors duration-state-change ${
+                  className={`px-gutter-md py-gutter-sm rounded-md border font-mono text-mono-sm font-semibold transition-colors duration-state-change ${
                     modalTab === 'set'
-                      ? 'border-brutal-ink bg-brutal-accent text-white brutal-btn'
-                      : 'border-brutal-ink bg-brutal-surface text-brutal-ink hover:bg-brutal-bg'
+                      ? 'border-bp-blue-soft bg-bp-blue text-white bp-btn'
+                      : 'border-bp-blue-soft bg-bp-surface text-bp-ink hover:bg-bp-surface-alt'
                   }`}
                 >
                   Set Plan
@@ -553,10 +553,10 @@ export function StudyPlansPage({
                   role="tab"
                   aria-selected={modalTab === 'upload'}
                   onClick={() => setModalTab('upload')}
-                  className={`px-gutter-md py-gutter-sm rounded-md border-2 font-mono text-mono-sm font-semibold transition-colors duration-state-change ${
+                  className={`px-gutter-md py-gutter-sm rounded-md border font-mono text-mono-sm font-semibold transition-colors duration-state-change ${
                     modalTab === 'upload'
-                      ? 'border-brutal-ink bg-brutal-accent text-white brutal-btn'
-                      : 'border-brutal-ink bg-brutal-surface text-brutal-ink hover:bg-brutal-bg'
+                      ? 'border-bp-blue-soft bg-bp-blue text-white bp-btn'
+                      : 'border-bp-blue-soft bg-bp-surface text-bp-ink hover:bg-bp-surface-alt'
                   }`}
                 >
                   Upload Plan
@@ -566,7 +566,7 @@ export function StudyPlansPage({
               {modalError ? (
                 <div
                   role="alert"
-                  className="bg-brutal-bg border-2 border-brutal-accent rounded-md px-gutter-md py-gutter-sm font-body text-body-sm font-medium text-brutal-accent"
+                  className="bg-bp-surface-alt border border-bp-red rounded-md px-gutter-md py-gutter-sm font-body text-body-sm font-medium text-bp-red"
                 >
                   {modalError}
                 </div>
@@ -577,7 +577,7 @@ export function StudyPlansPage({
                 <div className="flex flex-col gap-gutter-md">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                     <div className="flex flex-col gap-gutter-xs">
-                      <label htmlFor="plan-days-input" className="font-label text-label-md text-brutal-muted">
+                      <label htmlFor="plan-days-input" className="font-label text-label-md text-bp-muted">
                         Completion Goal (days)
                       </label>
                       <input
@@ -589,12 +589,12 @@ export function StudyPlansPage({
                           setTargetDaysInput(e.target.value);
                           setParsedTargetDate(null);
                         }}
-                        className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-mono text-mono-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-brutal-accent"
+                        className="w-full px-gutter-md py-gutter-sm bp-input rounded-md font-mono text-mono-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-bp-blue"
                       />
                     </div>
 
                     <div className="flex flex-col gap-gutter-xs">
-                      <label htmlFor="plan-commit-input" className="font-label text-label-md text-brutal-muted">
+                      <label htmlFor="plan-commit-input" className="font-label text-label-md text-bp-muted">
                         {commitMode === 'time' ? 'Minutes per day' : 'Lectures per day'}
                       </label>
                       <input
@@ -603,14 +603,14 @@ export function StudyPlansPage({
                         min={1}
                         value={commitValueInput}
                         onChange={(e) => setCommitValueInput(e.target.value)}
-                        className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-mono text-mono-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-brutal-accent"
+                        className="w-full px-gutter-md py-gutter-sm bp-input rounded-md font-mono text-mono-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-bp-blue"
                       />
                     </div>
                   </div>
 
                   {/* Daily Commitment Toggle */}
                   <div className="flex items-center justify-between gap-gutter-md">
-                    <span className="font-label text-label-md text-brutal-muted">
+                    <span className="font-label text-label-md text-bp-muted">
                       Daily Commitment
                     </span>
                     <div className="inline-flex items-center gap-gutter-xs">
@@ -620,10 +620,10 @@ export function StudyPlansPage({
                           setCommitMode('lectures');
                           setCommitValueInput('2');
                         }}
-                        className={`px-gutter-md py-gutter-xs rounded border-2 font-mono text-mono-sm font-semibold ${
+                        className={`px-gutter-md py-gutter-xs rounded border font-mono text-mono-sm font-semibold ${
                           commitMode === 'lectures'
-                            ? 'border-brutal-ink bg-brutal-accent text-white'
-                            : 'border-brutal-ink bg-brutal-surface text-brutal-ink hover:bg-brutal-bg'
+                            ? 'border-bp-blue-soft bg-bp-blue text-white'
+                            : 'border-bp-blue-soft bg-bp-surface text-bp-ink hover:bg-bp-surface-alt'
                         }`}
                       >
                         Lectures / day
@@ -634,10 +634,10 @@ export function StudyPlansPage({
                           setCommitMode('time');
                           setCommitValueInput('60');
                         }}
-                        className={`px-gutter-md py-gutter-xs rounded border-2 font-mono text-mono-sm font-semibold ${
+                        className={`px-gutter-md py-gutter-xs rounded border font-mono text-mono-sm font-semibold ${
                           commitMode === 'time'
-                            ? 'border-brutal-ink bg-brutal-accent text-white'
-                            : 'border-brutal-ink bg-brutal-surface text-brutal-ink hover:bg-brutal-bg'
+                            ? 'border-bp-blue-soft bg-bp-blue text-white'
+                            : 'border-bp-blue-soft bg-bp-surface text-bp-ink hover:bg-bp-surface-alt'
                         }`}
                       >
                         Time / day
@@ -646,7 +646,7 @@ export function StudyPlansPage({
                   </div>
 
                   {/* Live Math Check */}
-                  <p className="font-mono text-mono-sm text-brutal-ink bg-brutal-bg border-2 border-brutal-ink rounded-md px-gutter-md py-gutter-sm tabular-nums">
+                  <p className="font-mono text-mono-sm text-bp-ink bg-bp-surface-alt border border-bp-blue-soft rounded-md px-gutter-md py-gutter-sm tabular-nums">
                     {commitMode === 'lectures'
                       ? `${totalLectures} lectures at ${numericCommit}/day = ${computedDaysFromCommit} days`
                       : `${totalLectures} lectures (${totalSpeedMins} mins) at ${numericCommit} mins/day = ${computedDaysFromCommit} days`}
@@ -657,12 +657,12 @@ export function StudyPlansPage({
                 <div className="flex flex-col gap-gutter-md">
                   <label
                     htmlFor="plan-file-input"
-                    className="cursor-pointer bg-brutal-bg border-2 border-dashed border-brutal-ink rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center hover:bg-brutal-surface transition-colors duration-state-change"
+                    className="cursor-pointer bg-bp-surface-alt border border-dashed border-bp-blue-soft rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center hover:bg-bp-surface transition-colors duration-state-change"
                   >
-                    <span className="material-symbols-outlined icon-lg text-brutal-ink" aria-hidden="true">
+                    <span className="material-symbols-outlined icon-lg text-bp-ink" aria-hidden="true">
                       upload_file
                     </span>
-                    <span className="font-body text-body-sm font-medium text-brutal-ink">
+                    <span className="font-body text-body-sm font-medium text-bp-ink">
                       {uploadedFileName
                         ? `Loaded: ${uploadedFileName}`
                         : 'Click to upload plan file (.txt, .md, .csv, .json)'}
@@ -677,33 +677,33 @@ export function StudyPlansPage({
                   </label>
 
                   {/* Clean Preview Box */}
-                  <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-                    <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-brutal-muted">
+                  <div className="bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                    <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-bp-muted">
                       EXTRACTED PLAN PREVIEW
                     </span>
                     <div className="flex items-center justify-between gap-gutter-md pt-gutter-xs">
-                      <span className="font-body text-body-sm text-brutal-muted">
+                      <span className="font-body text-body-sm text-bp-muted">
                         Target Timeframe
                       </span>
-                      <span className="font-mono text-mono-sm font-semibold text-brutal-ink tabular-nums">
+                      <span className="font-mono text-mono-sm font-semibold text-bp-ink tabular-nums">
                         {parsedTargetDate
                           ? formatShortDate(parsedTargetDate) ?? parsedTargetDate
                           : `${targetDaysInput} Days`}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-gutter-md">
-                      <span className="font-body text-body-sm text-brutal-muted">
+                      <span className="font-body text-body-sm text-bp-muted">
                         Daily Commitment
                       </span>
-                      <span className="font-mono text-mono-sm font-bold text-brutal-accent tabular-nums">
+                      <span className="font-mono text-mono-sm font-bold text-bp-red tabular-nums">
                         {commitValueInput}{' '}
                         {commitMode === 'time' ? 'mins / day' : 'lectures / day'}
                       </span>
                     </div>
                     {uploadResult && uploadResult.warnings.length > 0 ? (
-                      <ul className="pt-gutter-xs border-t-2 border-brutal-ink mt-gutter-xs flex flex-col gap-gutter-xs">
+                      <ul className="pt-gutter-xs border-t border-bp-blue-soft mt-gutter-xs flex flex-col gap-gutter-xs">
                         {uploadResult.warnings.map((w) => (
-                          <li key={w} className="font-body text-body-sm text-brutal-muted">
+                          <li key={w} className="font-body text-body-sm text-bp-muted">
                             • {w}
                           </li>
                         ))}
@@ -715,11 +715,11 @@ export function StudyPlansPage({
             </div>
 
             {/* Modal Footer Actions */}
-            <footer className="px-gutter-xl py-gutter-lg border-t-2 border-brutal-ink flex items-center justify-end gap-gutter-md">
+            <footer className="px-gutter-xl py-gutter-lg border-t border-bp-blue-soft flex items-center justify-end gap-gutter-md">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-gutter-lg py-gutter-sm rounded-md bg-brutal-surface text-brutal-ink brutal-btn font-mono text-mono-sm font-semibold"
+                className="px-gutter-lg py-gutter-sm rounded-md bg-bp-surface text-bp-ink bp-btn font-mono text-mono-sm font-semibold"
               >
                 Cancel
               </button>
@@ -727,7 +727,7 @@ export function StudyPlansPage({
                 type="button"
                 disabled={isSaving || !selectedPlaylistId}
                 onClick={() => void handleSavePlan()}
-                className="px-gutter-lg py-gutter-sm rounded-md bg-brutal-accent text-white brutal-btn font-mono text-mono-sm font-semibold disabled:opacity-50"
+                className="px-gutter-lg py-gutter-sm rounded-md bg-bp-blue text-white bp-btn font-mono text-mono-sm font-semibold disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : 'Save Plan'}
               </button>

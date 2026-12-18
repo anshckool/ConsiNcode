@@ -46,14 +46,14 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-const NAV_ITEMS: ReadonlyArray<{ id: AppNavRoute; label: string; path: string }> = [
-  { id: 'overview', label: 'Overview', path: '/overview' },
-  { id: 'playlists', label: 'Playlists', path: '/playlists' },
-  { id: 'study-plans', label: 'Study Plans', path: '/study-plans' },
-  { id: 'checklist', label: 'Checklist', path: '/checklist' },
-  { id: 'groups', label: 'Groups', path: '/groups' },
-  { id: 'friends', label: 'Friends', path: '/friends' },
-  { id: 'profile', label: 'Profile', path: '/profile' },
+const NAV_ITEMS: ReadonlyArray<{ id: AppNavRoute; code: string; label: string; path: string }> = [
+  { id: 'overview', code: '01', label: 'OVERVIEW', path: '/overview' },
+  { id: 'playlists', code: '02', label: 'PLAYLISTS', path: '/playlists' },
+  { id: 'study-plans', code: '03', label: 'STUDY PLANS', path: '/study-plans' },
+  { id: 'checklist', code: '04', label: 'CHECKLIST', path: '/checklist' },
+  { id: 'groups', code: '05', label: 'GROUPS', path: '/groups' },
+  { id: 'friends', code: '06', label: 'FRIENDS', path: '/friends' },
+  { id: 'profile', code: '07', label: 'PROFILE', path: '/profile' },
 ];
 
 export function AppShell({
@@ -95,32 +95,33 @@ export function AppShell({
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-brutal-bg text-brutal-ink font-body antialiased">
-      {/* Top Horizontal Navigation Bar */}
-      <header className="bg-brutal-surface border-b-2 border-brutal-ink px-page-margin py-gutter-md sticky top-0 z-30">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+    <div className="min-h-screen flex flex-col bp-grid-bg text-bp-ink font-body antialiased">
+      {/* Top Blueprint Drafting Header */}
+      <header className="bg-bp-surface/95 border-b-2 border-bp-blue px-page-margin py-gutter-sm sticky top-0 z-30">
+        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
           {/* Brand */}
           <button
             type="button"
             onClick={() => onNavigate('/overview')}
-            className="flex items-center gap-gutter-sm shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent rounded-sm"
+            className="flex items-center gap-gutter-sm shrink-0 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bp-blue"
           >
-            <div className="w-9 h-6 rounded-sm bg-brutal-accent border-2 border-brutal-ink flex items-center justify-center">
-              <span
-                className="material-symbols-outlined icon-sm text-white"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-                aria-hidden="true"
-              >
-                play_arrow
+            <div className="w-8 h-8 border border-bp-blue bg-bp-surface-alt flex items-center justify-center">
+              <span className="material-symbols-outlined icon-md text-bp-blue" aria-hidden="true">
+                architecture
               </span>
             </div>
-            <span className="font-headline text-headline-md font-bold text-brutal-ink tracking-tight">
-              consiNcode
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-headline text-headline-md font-bold text-bp-ink tracking-tight">
+                consiNcode
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-bp-muted mt-0.5">
+                PLAYLIST LEARNING TRACKER • DWG-01
+              </span>
+            </div>
           </button>
 
-          {/* Center Horizontal Navigation */}
-          <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm">
+          {/* Center Numbered Drafting Tabs */}
+          <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-gutter-xs">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 activeNav === item.id || (item.id === 'playlists' && activeNav === 'add-playlist');
@@ -132,11 +133,11 @@ export function AppShell({
                   aria-current={isActive ? 'page' : undefined}
                   className={
                     isActive
-                      ? 'px-gutter-md py-gutter-xs rounded-md bg-brutal-accent text-white brutal-btn font-label text-label-lg'
-                      : 'px-gutter-sm py-gutter-xs rounded-md text-brutal-ink hover:text-brutal-accent font-label text-label-lg transition-colors duration-state-change'
+                      ? 'px-gutter-md py-gutter-xs bg-bp-blue text-white border border-bp-blue font-mono text-mono-sm font-semibold uppercase flex items-center gap-1.5'
+                      : 'px-gutter-sm py-gutter-xs bg-bp-surface border border-bp-blue-soft text-bp-ink hover:border-bp-blue hover:text-bp-blue font-mono text-mono-sm uppercase transition-colors duration-state-change'
                   }
                 >
-                  {item.label}
+                  [{item.code}] {item.label}
                 </button>
               );
             })}
@@ -150,16 +151,16 @@ export function AppShell({
               aria-expanded={isStreakPopoverOpen}
               aria-controls="streak-protection-popover"
               onClick={onToggleStreakPopover}
-              className="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-md bg-brutal-surface brutal-pill hover:bg-brutal-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
+              className="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs bg-bp-surface bp-pill hover:bg-bp-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bp-blue"
             >
-              <span className="w-6 h-6 rounded-full bg-brutal-ink text-white font-mono text-mono-sm inline-flex items-center justify-center">
+              <span className="w-6 h-6 bg-bp-blue text-white font-mono text-mono-sm inline-flex items-center justify-center">
                 {initials}
               </span>
               <div className="flex flex-col leading-none text-left">
-                <span className="font-label text-label-md font-semibold text-brutal-ink">
+                <span className="font-label text-label-md font-semibold text-bp-ink">
                   {displayName}
                 </span>
-                <span className="font-mono text-label-sm text-brutal-accent tabular-nums">
+                <span className="font-mono text-label-sm text-bp-blue tabular-nums">
                   {currentStreak}d STREAK {isProtected ? '· PROTECTED' : ''}
                 </span>
               </div>
@@ -169,7 +170,7 @@ export function AppShell({
               type="button"
               aria-label="Notifications"
               onClick={() => setShowNotifications((prev) => !prev)}
-              className="relative inline-flex items-center justify-center w-9 h-9 bg-brutal-surface text-brutal-ink rounded-md brutal-btn"
+              className="relative inline-flex items-center justify-center w-9 h-9 bg-bp-surface text-bp-ink bp-btn"
             >
               <span className="material-symbols-outlined icon-md" aria-hidden="true">
                 notifications
@@ -177,7 +178,7 @@ export function AppShell({
               {overdueOrDueToday.length > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-brutal-accent border border-brutal-ink"
+                  className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-bp-red border border-bp-surface"
                 />
               ) : null}
             </button>
@@ -187,27 +188,27 @@ export function AppShell({
               aria-label="Sign out"
               title="Sign out"
               onClick={() => void signOut()}
-              className="inline-flex items-center justify-center w-9 h-9 bg-brutal-surface text-brutal-ink rounded-md brutal-btn"
+              className="inline-flex items-center justify-center w-9 h-9 bg-bp-surface text-bp-ink bp-btn"
             >
               <span className="material-symbols-outlined icon-md" aria-hidden="true">
                 logout
               </span>
             </button>
 
-            <span className="hidden md:inline-flex items-center px-gutter-md py-gutter-xs rounded-md brutal-pill-blue font-mono text-mono-sm font-semibold uppercase tracking-wide">
+            <span className="hidden md:inline-flex items-center px-gutter-md py-gutter-xs bp-pill-blue font-mono text-mono-sm font-semibold uppercase tracking-wide">
               VERIFIED STUDY MODE
             </span>
 
             {showNotifications ? (
-              <div className="absolute right-0 top-12 w-72 brutal-card rounded-md p-gutter-md z-40 flex flex-col gap-gutter-sm">
-                <div className="flex items-center justify-between pb-gutter-xs border-b-2 border-brutal-ink">
-                  <span className="font-mono text-label-sm uppercase tracking-wider text-brutal-ink font-bold">
+              <div className="absolute right-0 top-12 w-72 bp-card p-gutter-md z-40 flex flex-col gap-gutter-sm">
+                <div className="flex items-center justify-between pb-gutter-xs border-b border-bp-blue-soft">
+                  <span className="font-mono text-label-sm uppercase tracking-wider text-bp-ink font-bold">
                     Notifications
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowNotifications(false)}
-                    className="text-brutal-muted hover:text-brutal-ink"
+                    className="text-bp-muted hover:text-bp-ink"
                     aria-label="Close notifications"
                   >
                     <span className="material-symbols-outlined icon-sm" aria-hidden="true">
@@ -216,7 +217,7 @@ export function AppShell({
                   </button>
                 </div>
                 {overdueOrDueToday.length === 0 ? (
-                  <p className="font-body text-body-sm text-brutal-muted">
+                  <p className="font-body text-body-sm text-bp-muted">
                     No overdue or due-today tasks.
                   </p>
                 ) : (
@@ -225,12 +226,12 @@ export function AppShell({
                       const dl = formatTaskDeadline(t.deadline);
                       return (
                         <li key={t.id} className="flex items-center justify-between gap-gutter-sm">
-                          <span className="font-body text-body-sm text-brutal-ink truncate">
+                          <span className="font-body text-body-sm text-bp-ink truncate">
                             {t.title}
                           </span>
                           <span
                             className={`font-mono text-mono-sm shrink-0 font-semibold ${
-                              dl.status === 'overdue' ? 'text-brutal-accent' : 'text-brutal-amber'
+                              dl.status === 'overdue' ? 'text-bp-red' : 'text-bp-amber'
                             }`}
                           >
                             {dl.label}
@@ -251,14 +252,14 @@ export function AppShell({
         {error ? (
           <div
             role="alert"
-            className="mx-page-margin mt-gutter-lg brutal-card-sm rounded-md px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md border-brutal-accent"
+            className="mx-page-margin mt-gutter-lg bp-card-sm px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md border-bp-red"
           >
-            <span className="font-body text-body-sm font-medium text-brutal-accent">{error}</span>
+            <span className="font-body text-body-sm font-medium text-bp-red">{error}</span>
             <button
               type="button"
               onClick={onClearError}
               aria-label="Dismiss error"
-              className="text-brutal-muted hover:text-brutal-ink"
+              className="text-bp-muted hover:text-bp-ink"
             >
               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                 close

@@ -84,10 +84,10 @@ export function GroupsDirectoryPage({
         className="flex flex-wrap items-center justify-between gap-gutter-lg"
       >
         <div className="flex flex-col gap-gutter-xs">
-          <h2 className="font-headline text-headline-lg text-brutal-ink leading-tight">
+          <h2 className="font-headline text-headline-lg text-bp-ink leading-tight">
             Study Groups
           </h2>
-          <p className="font-body text-body-sm text-brutal-muted tabular-nums">
+          <p className="font-body text-body-sm text-bp-muted tabular-nums">
             {groups.length} {groups.length === 1 ? 'group' : 'groups'} joined
           </p>
         </div>
@@ -100,12 +100,12 @@ export function GroupsDirectoryPage({
               onChange={(e) => setJoinCodeInput(e.target.value)}
               placeholder="Enter join code..."
               aria-label="Enter join code"
-              className="w-48 px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-body text-body-sm text-brutal-ink placeholder:text-brutal-muted focus:outline-none focus:border-brutal-accent focus-visible:ring-2 focus-visible:ring-brutal-accent"
+              className="w-48 px-gutter-md py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-body text-body-sm text-bp-ink placeholder:text-bp-muted focus:outline-none focus:border-bp-red focus-visible:ring-2 focus-visible:ring-bp-blue"
             />
             <button
               type="submit"
               disabled={isJoining}
-              className="px-gutter-lg py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-label text-label-md text-brutal-ink hover:border-brutal-ink disabled:opacity-50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
+              className="px-gutter-lg py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-label text-label-md text-bp-ink hover:border-bp-blue-soft disabled:opacity-50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
             >
               {isJoining ? 'Joining...' : 'Join'}
             </button>
@@ -114,7 +114,7 @@ export function GroupsDirectoryPage({
           <button
             type="button"
             onClick={onOpenCreateGroup}
-            className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
+            className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-bp-blue text-white bp-btn rounded-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
           >
             <span>+ Create Group</span>
           </button>
@@ -124,7 +124,7 @@ export function GroupsDirectoryPage({
       {joinError ? (
         <div
           role="alert"
-          className="bg-brutal-bg border border-brutal-accent rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-brutal-ink"
+          className="bg-bp-surface-alt border border-bp-red rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-bp-ink"
         >
           {joinError}
         </div>
@@ -134,14 +134,14 @@ export function GroupsDirectoryPage({
       {groupInvites.length > 0 ? (
         <section
           aria-label="Pending group invites"
-          className="bg-brutal-surface border border-brutal-accent rounded-lg p-gutter-lg flex flex-col gap-gutter-md"
+          className="bg-bp-surface border border-bp-red rounded-lg p-gutter-lg flex flex-col gap-gutter-md"
         >
           <div className="flex items-center justify-between gap-gutter-md">
-            <span className="font-label text-label-sm uppercase tracking-wider text-brutal-accent">
+            <span className="font-label text-label-sm uppercase tracking-wider text-bp-red">
               PENDING GROUP INVITES ({groupInvites.length})
             </span>
           </div>
-          <div className="flex flex-col divide-y-2 divide-brutal-ink">
+          <div className="flex flex-col divide-y divide-bp-blue-soft">
             {groupInvites.map((invite) => {
               const isBusy = respondingInviteId === invite.id;
               return (
@@ -150,10 +150,10 @@ export function GroupsDirectoryPage({
                   className="py-gutter-sm first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-gutter-md"
                 >
                   <div className="flex flex-col min-w-0">
-                    <span className="font-title text-title-md text-brutal-ink truncate">
+                    <span className="font-title text-title-md text-bp-ink truncate">
                       {invite.group_name}
                     </span>
-                    <span className="font-body text-body-sm text-brutal-muted truncate">
+                    <span className="font-body text-body-sm text-bp-muted truncate">
                       Invited by {invite.inviter_display_name} • {invite.playlist_title}
                     </span>
                   </div>
@@ -162,7 +162,7 @@ export function GroupsDirectoryPage({
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleInviteResponse(invite, false)}
-                      className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-muted hover:text-brutal-ink disabled:opacity-50"
+                      className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-label text-label-md text-bp-muted hover:text-bp-ink disabled:opacity-50"
                     >
                       Decline
                     </button>
@@ -170,7 +170,7 @@ export function GroupsDirectoryPage({
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleInviteResponse(invite, true)}
-                      className="px-gutter-md py-gutter-xs bg-brutal-accent text-white brutal-btn rounded font-label text-label-md hover:opacity-90 disabled:opacity-50"
+                      className="px-gutter-md py-gutter-xs bg-bp-blue text-white bp-btn rounded font-label text-label-md hover:opacity-90 disabled:opacity-50"
                     >
                       Accept &amp; Join
                     </button>
@@ -184,16 +184,16 @@ export function GroupsDirectoryPage({
 
       {/* 2. My Groups Grid */}
       {groups.length === 0 ? (
-        <section className="brutal-card rounded-md p-gutter-xl flex flex-col items-start gap-gutter-md">
-          <h3 className="font-title text-title-md text-brutal-ink">No study groups yet</h3>
-          <p className="font-body text-body-sm text-brutal-muted">
+        <section className="bp-card rounded-md p-gutter-xl flex flex-col items-start gap-gutter-md">
+          <h3 className="font-title text-title-md text-bp-ink">No study groups yet</h3>
+          <p className="font-body text-body-sm text-bp-muted">
             Create a group for any YouTube playlist or enter a join code above to compete on a
             live watch-time leaderboard.
           </p>
           <button
             type="button"
             onClick={onOpenCreateGroup}
-            className="px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-label text-label-lg hover:opacity-90"
+            className="px-gutter-lg py-gutter-sm bg-bp-blue text-white bp-btn rounded-md font-label text-label-lg hover:opacity-90"
           >
             + Create Group
           </button>
@@ -206,61 +206,61 @@ export function GroupsDirectoryPage({
             return (
               <article
                 key={group.id}
-                className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
+                className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg"
               >
                 <div className="flex flex-col gap-gutter-xs">
                   <div className="flex items-center justify-between gap-gutter-md">
                     <div className="flex flex-wrap items-center gap-gutter-sm min-w-0">
-                      <h3 className="font-title text-title-md text-brutal-ink truncate">
+                      <h3 className="font-title text-title-md text-bp-ink truncate">
                         {group.name}
                       </h3>
-                      <span className="font-mono text-mono-sm px-gutter-sm py-0.5 bg-brutal-bg border-2 border-brutal-ink rounded text-brutal-muted">
+                      <span className="font-mono text-mono-sm px-gutter-sm py-0.5 bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-muted">
                         /{group.slug}
                       </span>
                     </div>
                     <span
                       className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                        isDone ? 'text-brutal-green' : 'text-brutal-accent'
+                        isDone ? 'text-bp-green' : 'text-bp-red'
                       }`}
                     >
                       {pct}%
                     </span>
                   </div>
-                  <p className="font-body text-body-sm text-brutal-muted truncate">
+                  <p className="font-body text-body-sm text-bp-muted truncate">
                     {group.playlist_title}
                     {group.playlist_channel ? ` • ${group.playlist_channel}` : ''}
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-gutter-sm">
-                  <p className="font-body text-body-sm text-brutal-muted tabular-nums">
+                  <p className="font-body text-body-sm text-bp-muted tabular-nums">
                     {group.member_count} {group.member_count === 1 ? 'member' : 'members'} • Your
                     Rank:{' '}
-                    <strong className="font-mono text-brutal-accent font-semibold">
+                    <strong className="font-mono text-bp-red font-semibold">
                       #{group.your_rank}
                     </strong>
                   </p>
-                  <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-bp-surface-alt rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${isDone ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
+                      className={`h-full rounded-full ${isDone ? 'bg-bp-green' : 'bg-bp-blue'}`}
                       style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                     />
                   </div>
                 </div>
 
-                <div className="pt-gutter-md border-t-2 border-brutal-ink flex flex-wrap items-center justify-between gap-gutter-md">
+                <div className="pt-gutter-md border-t border-bp-blue-soft flex flex-wrap items-center justify-between gap-gutter-md">
                   <div className="flex items-center gap-gutter-sm">
                     <button
                       type="button"
                       onClick={() => handleCopyInvite(group)}
-                      className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-ink hover:border-brutal-ink transition-colors duration-state-change"
+                      className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-label text-label-md text-bp-ink hover:border-bp-blue-soft transition-colors duration-state-change"
                     >
                       {copiedGroupId === group.id ? 'Copied' : 'Copy Invite'}
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenInviteFriends(group)}
-                      className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-ink hover:border-brutal-ink transition-colors duration-state-change"
+                      className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-label text-label-md text-bp-ink hover:border-bp-blue-soft transition-colors duration-state-change"
                     >
                       + Invite Friends
                     </button>
@@ -268,7 +268,7 @@ export function GroupsDirectoryPage({
                   <button
                     type="button"
                     onClick={() => onNavigate(`/groups/${encodeURIComponent(group.slug)}`)}
-                    className="font-label text-label-md text-brutal-ink hover:text-brutal-accent transition-colors duration-state-change"
+                    className="font-label text-label-md text-bp-ink hover:text-bp-red transition-colors duration-state-change"
                   >
                     Open Group →
                   </button>

@@ -94,8 +94,8 @@ export function FriendsPage({
         className="flex flex-wrap items-center justify-between gap-gutter-lg"
       >
         <div className="flex flex-col gap-gutter-xs">
-          <h2 className="font-headline text-headline-lg text-brutal-ink leading-tight">Friends</h2>
-          <p className="font-body text-body-sm text-brutal-muted tabular-nums">
+          <h2 className="font-headline text-headline-lg text-bp-ink leading-tight">Friends</h2>
+          <p className="font-body text-body-sm text-bp-muted tabular-nums">
             {friends.length} {friends.length === 1 ? 'friend' : 'friends'} • {incomingCount} pending{' '}
             {incomingCount === 1 ? 'request' : 'requests'}
           </p>
@@ -105,17 +105,17 @@ export function FriendsPage({
           <div
             role="tablist"
             aria-label="Friends filter"
-            className="flex items-center gap-gutter-lg border-b-2 border-brutal-ink"
+            className="flex items-center gap-gutter-lg border-b border-bp-blue-soft"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'all'}
               onClick={() => setActiveTab('all')}
-              className={`pb-gutter-sm border-b-2 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none ${
+              className={`pb-gutter-sm border-b font-label text-label-md transition-colors duration-state-change focus-visible:outline-none ${
                 activeTab === 'all'
-                  ? 'border-brutal-accent text-brutal-accent'
-                  : 'border-transparent text-brutal-muted hover:text-brutal-ink'
+                  ? 'border-bp-red text-bp-red'
+                  : 'border-transparent text-bp-muted hover:text-bp-ink'
               }`}
             >
               All Friends
@@ -125,10 +125,10 @@ export function FriendsPage({
               role="tab"
               aria-selected={activeTab === 'requests'}
               onClick={() => setActiveTab('requests')}
-              className={`pb-gutter-sm border-b-2 font-label text-label-md transition-colors duration-state-change tabular-nums focus-visible:outline-none ${
+              className={`pb-gutter-sm border-b font-label text-label-md transition-colors duration-state-change tabular-nums focus-visible:outline-none ${
                 activeTab === 'requests'
-                  ? 'border-brutal-accent text-brutal-accent'
-                  : 'border-transparent text-brutal-muted hover:text-brutal-ink'
+                  ? 'border-bp-red text-bp-red'
+                  : 'border-transparent text-bp-muted hover:text-bp-ink'
               }`}
             >
               Requests ({friendRequests.length})
@@ -138,10 +138,10 @@ export function FriendsPage({
               role="tab"
               aria-selected={activeTab === 'groups'}
               onClick={() => setActiveTab('groups')}
-              className={`pb-gutter-sm border-b-2 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none ${
+              className={`pb-gutter-sm border-b font-label text-label-md transition-colors duration-state-change focus-visible:outline-none ${
                 activeTab === 'groups'
-                  ? 'border-brutal-accent text-brutal-accent'
-                  : 'border-transparent text-brutal-muted hover:text-brutal-ink'
+                  ? 'border-bp-red text-bp-red'
+                  : 'border-transparent text-bp-muted hover:text-bp-ink'
               }`}
             >
               Shared Groups
@@ -151,7 +151,7 @@ export function FriendsPage({
           <button
             type="button"
             onClick={() => inputRef.current?.focus()}
-            className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
+            className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-bp-blue text-white bp-btn rounded-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
           >
             <span>+ Add Friend</span>
           </button>
@@ -161,7 +161,7 @@ export function FriendsPage({
       {/* 2. Compact Add Friend Strip */}
       <section
         aria-label="Add a friend"
-        className="brutal-card rounded-md p-gutter-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg"
+        className="bp-card rounded-md p-gutter-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg"
       >
         <form
           onSubmit={(e) => void handleSendRequest(e)}
@@ -174,27 +174,27 @@ export function FriendsPage({
             onChange={(e) => setIdentifierInput(e.target.value)}
             placeholder="Enter friend code or email..."
             aria-label="Enter friend code or email"
-            className="flex-1 min-w-0 px-gutter-md py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-body text-body-md text-brutal-ink placeholder:text-brutal-muted focus:outline-none focus:border-brutal-accent focus-visible:ring-2 focus-visible:ring-brutal-accent"
+            className="flex-1 min-w-0 px-gutter-md py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-body text-body-md text-bp-ink placeholder:text-bp-muted focus:outline-none focus:border-bp-red focus-visible:ring-2 focus-visible:ring-bp-blue"
           />
           <button
             type="submit"
             disabled={isSending}
-            className="px-gutter-lg py-gutter-sm bg-brutal-bg border-2 border-brutal-ink rounded-md font-label text-label-md text-brutal-ink hover:border-brutal-ink disabled:opacity-50 transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
+            className="px-gutter-lg py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-label text-label-md text-bp-ink hover:border-bp-blue-soft disabled:opacity-50 transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
           >
             {isSending ? 'Sending...' : sentFeedback ? 'Request Sent' : 'Send Request'}
           </button>
         </form>
 
         <div className="flex items-center gap-gutter-md shrink-0">
-          <span className="font-label text-label-md text-brutal-muted">Your Code:</span>
-          <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded-md text-brutal-ink tabular-nums">
+          <span className="font-label text-label-md text-bp-muted">Your Code:</span>
+          <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink tabular-nums">
             {codeText ?? '—'}
           </span>
           <button
             type="button"
             disabled={!codeText}
             onClick={handleCopyMyCode}
-            className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded-md font-label text-label-md text-brutal-ink hover:border-brutal-ink disabled:opacity-50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent"
+            className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md font-label text-label-md text-bp-ink hover:border-bp-blue-soft disabled:opacity-50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
           >
             {copiedMyCode ? 'Copied' : 'Copy'}
           </button>
@@ -204,7 +204,7 @@ export function FriendsPage({
       {error ? (
         <div
           role="alert"
-          className="bg-brutal-bg border border-brutal-accent rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-brutal-ink"
+          className="bg-bp-surface-alt border border-bp-red rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-bp-ink"
         >
           {error}
         </div>
@@ -213,7 +213,7 @@ export function FriendsPage({
       {inviteStatusMsg ? (
         <div
           role="status"
-          className="bg-brutal-bg border border-success rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-brutal-ink"
+          className="bg-bp-surface-alt border border-success rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-bp-ink"
         >
           {inviteStatusMsg}
         </div>
@@ -222,9 +222,9 @@ export function FriendsPage({
       {/* 3. Tab Content */}
       {activeTab === 'all' ? (
         friends.length === 0 ? (
-          <section className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-sm">
-            <h3 className="font-title text-title-md text-brutal-ink">No friends connected yet</h3>
-            <p className="font-body text-body-sm text-brutal-muted">
+          <section className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-sm">
+            <h3 className="font-title text-title-md text-bp-ink">No friends connected yet</h3>
+            <p className="font-body text-body-sm text-bp-muted">
               Share your Friend Code ({codeText ?? 'unavailable until migration runs'}) or enter a classmate&apos;s code/email above to
               compare study progress and invite them to groups.
             </p>
@@ -239,7 +239,7 @@ export function FriendsPage({
               return (
                 <article
                   key={friend.user_id}
-                  className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg relative"
+                  className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-lg relative"
                 >
                   <div className="flex items-start justify-between gap-gutter-md">
                     <div className="flex items-center gap-gutter-md min-w-0">
@@ -247,57 +247,57 @@ export function FriendsPage({
                         <img
                           src={friend.avatar_url}
                           alt={friend.display_name}
-                          className="w-10 h-10 rounded-full border border-brutal-ink object-cover shrink-0"
+                          className="w-10 h-10 rounded-full border border-bp-blue-soft object-cover shrink-0"
                         />
                       ) : (
                         <div
-                          className="w-10 h-10 rounded-full bg-brutal-bg border-2 border-brutal-ink flex items-center justify-center shrink-0"
+                          className="w-10 h-10 rounded-full bg-bp-surface-alt border border-bp-blue-soft flex items-center justify-center shrink-0"
                           aria-hidden="true"
                         >
-                          <span className="font-label text-label-lg text-brutal-ink">
+                          <span className="font-label text-label-lg text-bp-ink">
                             {getInitials(friend.display_name)}
                           </span>
                         </div>
                       )}
                       <div className="flex flex-col min-w-0">
-                        <h3 className="font-title text-title-md text-brutal-ink leading-tight truncate">
+                        <h3 className="font-title text-title-md text-bp-ink leading-tight truncate">
                           {friend.display_name}
                         </h3>
-                        <span className="font-body text-body-sm text-brutal-muted tabular-nums">
+                        <span className="font-body text-body-sm text-bp-muted tabular-nums">
                           {friend.mutual_groups_count} shared{' '}
                           {friend.mutual_groups_count === 1 ? 'group' : 'groups'}
                         </span>
                       </div>
                     </div>
 
-                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-brutal-bg border border-brutal-accent rounded-md text-brutal-accent tabular-nums shrink-0">
+                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-red rounded-md text-bp-red tabular-nums shrink-0">
                       {friend.current_streak}d streak
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-gutter-sm">
                     <div className="flex items-center justify-between gap-gutter-md">
-                      <span className="font-body text-body-md text-brutal-ink truncate">
+                      <span className="font-body text-body-md text-bp-ink truncate">
                         {friend.top_playlist_title ?? 'No active playlists yet'}
                       </span>
                       <span
                         className={`font-mono text-mono-sm tabular-nums shrink-0 ${
-                          isDone ? 'text-brutal-green' : 'text-brutal-accent'
+                          isDone ? 'text-bp-green' : 'text-bp-red'
                         }`}
                       >
                         {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-brutal-bg rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-bp-surface-alt rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${isDone ? 'bg-brutal-green' : 'bg-brutal-blue'}`}
+                        className={`h-full rounded-full ${isDone ? 'bg-bp-green' : 'bg-bp-blue'}`}
                         style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="pt-gutter-md border-t-2 border-brutal-ink flex flex-wrap items-center justify-between gap-gutter-md">
-                    <span className="font-body text-body-sm text-brutal-muted tabular-nums">
+                  <div className="pt-gutter-md border-t border-bp-blue-soft flex flex-wrap items-center justify-between gap-gutter-md">
+                    <span className="font-body text-body-sm text-bp-muted tabular-nums">
                       {friend.total_checkpoints_done} checkpoints •{' '}
                       {formatDurationHM(friend.total_watched_sec)}
                     </span>
@@ -306,7 +306,7 @@ export function FriendsPage({
                       <button
                         type="button"
                         onClick={() => setInviteTargetFriend(friend)}
-                        className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-ink hover:border-brutal-ink transition-colors duration-state-change"
+                        className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-label text-label-md text-bp-ink hover:border-bp-blue-soft transition-colors duration-state-change"
                       >
                         Invite to Group
                       </button>
@@ -316,7 +316,7 @@ export function FriendsPage({
                         onClick={() =>
                           onNavigate(`/friends/${encodeURIComponent(friend.user_id)}`)
                         }
-                        className="font-label text-label-md text-brutal-ink hover:text-brutal-accent transition-colors duration-state-change"
+                        className="font-label text-label-md text-bp-ink hover:text-bp-red transition-colors duration-state-change"
                       >
                         View About →
                       </button>
@@ -328,21 +328,21 @@ export function FriendsPage({
                           onClick={() =>
                             setOpenMenuFriendId(isMenuOpen ? null : friend.user_id)
                           }
-                          className="w-7 h-7 inline-flex items-center justify-center rounded bg-brutal-bg border-2 border-brutal-ink text-brutal-muted hover:text-brutal-ink transition-colors duration-state-change"
+                          className="w-7 h-7 inline-flex items-center justify-center rounded bg-bp-surface-alt border border-bp-blue-soft text-bp-muted hover:text-bp-ink transition-colors duration-state-change"
                         >
                           <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                             more_horiz
                           </span>
                         </button>
                         {isMenuOpen ? (
-                          <div className="absolute right-0 bottom-9 bg-brutal-bg border-2 border-brutal-ink rounded-md p-gutter-xs z-20 w-36">
+                          <div className="absolute right-0 bottom-9 bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-xs z-20 w-36">
                             <button
                               type="button"
                               onClick={() => {
                                 setOpenMenuFriendId(null);
                                 void onRemoveFriend(friend.friendship_id);
                               }}
-                              className="w-full text-left px-gutter-sm py-gutter-xs rounded font-label text-label-md text-brutal-accent hover:bg-brutal-bg"
+                              className="w-full text-left px-gutter-sm py-gutter-xs rounded font-label text-label-md text-bp-red hover:bg-bp-surface-alt"
                             >
                               Remove Friend
                             </button>
@@ -359,14 +359,14 @@ export function FriendsPage({
       ) : activeTab === 'requests' ? (
         <section
           aria-label="Friend requests"
-          className="brutal-card rounded-md p-gutter-xl flex flex-col gap-gutter-md"
+          className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-md"
         >
           {friendRequests.length === 0 ? (
-            <p className="font-body text-body-sm text-brutal-muted">
+            <p className="font-body text-body-sm text-bp-muted">
               No pending friend requests.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y-2 divide-brutal-ink">
+            <ul className="flex flex-col divide-y divide-bp-blue-soft">
               {friendRequests.map((req) => (
                 <li
                   key={req.id}
@@ -377,20 +377,20 @@ export function FriendsPage({
                       <img
                         src={req.other_avatar_url}
                         alt={req.other_display_name}
-                        className="w-9 h-9 rounded-full border border-brutal-ink object-cover shrink-0"
+                        className="w-9 h-9 rounded-full border border-bp-blue-soft object-cover shrink-0"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-full bg-brutal-bg border-2 border-brutal-ink flex items-center justify-center shrink-0">
-                        <span className="font-label text-label-md text-brutal-ink">
+                      <div className="w-9 h-9 rounded-full bg-bp-surface-alt border border-bp-blue-soft flex items-center justify-center shrink-0">
+                        <span className="font-label text-label-md text-bp-ink">
                           {getInitials(req.other_display_name)}
                         </span>
                       </div>
                     )}
                     <div className="flex flex-col min-w-0">
-                      <span className="font-title text-title-md text-brutal-ink truncate">
+                      <span className="font-title text-title-md text-bp-ink truncate">
                         {req.other_display_name}
                       </span>
-                      <span className="font-body text-body-sm text-brutal-muted tabular-nums">
+                      <span className="font-body text-body-sm text-bp-muted tabular-nums">
                         {req.direction === 'incoming' ? 'Incoming request' : 'Sent request'} •{' '}
                         {req.other_streak}d streak
                       </span>
@@ -402,14 +402,14 @@ export function FriendsPage({
                       <button
                         type="button"
                         onClick={() => void onRespondFriendRequest(req.id, false)}
-                        className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-muted hover:text-brutal-ink"
+                        className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-label text-label-md text-bp-muted hover:text-bp-ink"
                       >
                         Decline
                       </button>
                       <button
                         type="button"
                         onClick={() => void onRespondFriendRequest(req.id, true)}
-                        className="px-gutter-md py-gutter-xs bg-brutal-accent text-white brutal-btn rounded font-label text-label-md hover:opacity-90"
+                        className="px-gutter-md py-gutter-xs bg-bp-blue text-white bp-btn rounded font-label text-label-md hover:opacity-90"
                       >
                         Accept
                       </button>
@@ -418,7 +418,7 @@ export function FriendsPage({
                     <button
                       type="button"
                       onClick={() => void onRemoveFriend(req.id)}
-                      className="px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded font-label text-label-md text-brutal-muted hover:text-brutal-ink"
+                      className="px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-label text-label-md text-bp-muted hover:text-bp-ink"
                     >
                       Cancel
                     </button>
@@ -431,8 +431,8 @@ export function FriendsPage({
       ) : (
         <section aria-label="Shared groups" className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
           {groups.length === 0 ? (
-            <div className="lg:col-span-2 brutal-card rounded-md p-gutter-xl">
-              <p className="font-body text-body-sm text-brutal-muted">
+            <div className="lg:col-span-2 bp-card rounded-md p-gutter-xl">
+              <p className="font-body text-body-sm text-bp-muted">
                 Join or create a study group to collaborate with friends.
               </p>
             </div>
@@ -440,23 +440,23 @@ export function FriendsPage({
             groups.map((g) => (
               <article
                 key={g.id}
-                className="brutal-card rounded-md p-gutter-xl flex items-center justify-between gap-gutter-md"
+                className="bp-card rounded-md p-gutter-xl flex items-center justify-between gap-gutter-md"
               >
                 <div className="flex flex-col gap-gutter-xs min-w-0">
                   <div className="flex items-center gap-gutter-sm">
-                    <h3 className="font-title text-title-md text-brutal-ink truncate">{g.name}</h3>
-                    <span className="font-mono text-mono-sm px-gutter-sm py-0.5 bg-brutal-bg border-2 border-brutal-ink rounded text-brutal-muted">
+                    <h3 className="font-title text-title-md text-bp-ink truncate">{g.name}</h3>
+                    <span className="font-mono text-mono-sm px-gutter-sm py-0.5 bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-muted">
                       /{g.slug}
                     </span>
                   </div>
-                  <span className="font-body text-body-sm text-brutal-muted truncate">
+                  <span className="font-body text-body-sm text-bp-muted truncate">
                     {g.playlist_title} • {g.member_count} members
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate(`/groups/${encodeURIComponent(g.slug)}`)}
-                  className="font-label text-label-md text-brutal-accent hover:underline shrink-0"
+                  className="font-label text-label-md text-bp-red hover:underline shrink-0"
                 >
                   Open Group →
                 </button>
@@ -472,18 +472,18 @@ export function FriendsPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="pick-group-invite-title"
-          className="fixed inset-0 z-50 bg-brutal-bg/80 flex items-center justify-center p-gutter-xl"
+          className="fixed inset-0 z-50 bg-bp-surface-alt/80 flex items-center justify-center p-gutter-xl"
         >
-          <div className="w-full max-w-md brutal-card rounded-md flex flex-col">
-            <div className="px-gutter-xl py-gutter-lg border-b-2 border-brutal-ink flex items-center justify-between">
-              <h3 id="pick-group-invite-title" className="font-headline text-headline-md text-brutal-ink">
+          <div className="w-full max-w-md bp-card rounded-md flex flex-col">
+            <div className="px-gutter-xl py-gutter-lg border-b border-bp-blue-soft flex items-center justify-between">
+              <h3 id="pick-group-invite-title" className="font-headline text-headline-md text-bp-ink">
                 Invite {inviteTargetFriend.display_name}
               </h3>
               <button
                 type="button"
                 onClick={() => setInviteTargetFriend(null)}
                 aria-label="Close"
-                className="w-8 h-8 inline-flex items-center justify-center rounded-md bg-brutal-bg border-2 border-brutal-ink text-brutal-muted hover:text-brutal-ink"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-md bg-bp-surface-alt border border-bp-blue-soft text-bp-muted hover:text-bp-ink"
               >
                 <span className="material-symbols-outlined icon-md" aria-hidden="true">
                   close
@@ -492,7 +492,7 @@ export function FriendsPage({
             </div>
             <div className="p-gutter-xl flex flex-col gap-gutter-sm max-h-80 overflow-y-auto">
               {groups.length === 0 ? (
-                <p className="font-body text-body-sm text-brutal-muted">
+                <p className="font-body text-body-sm text-bp-muted">
                   You haven&apos;t joined any study groups yet. Create one in Study Groups first.
                 </p>
               ) : (
@@ -501,17 +501,17 @@ export function FriendsPage({
                     key={g.id}
                     type="button"
                     onClick={() => void handleInviteFriendToGroup(g)}
-                    className="w-full text-left px-gutter-lg py-gutter-md bg-brutal-bg border-2 border-brutal-ink rounded-md hover:border-brutal-accent flex items-center justify-between gap-gutter-md transition-colors duration-state-change"
+                    className="w-full text-left px-gutter-lg py-gutter-md bg-bp-surface-alt border border-bp-blue-soft rounded-md hover:border-bp-red flex items-center justify-between gap-gutter-md transition-colors duration-state-change"
                   >
                     <div className="flex flex-col min-w-0">
-                      <span className="font-title text-title-md text-brutal-ink truncate">
+                      <span className="font-title text-title-md text-bp-ink truncate">
                         {g.name}
                       </span>
-                      <span className="font-body text-body-sm text-brutal-muted truncate">
+                      <span className="font-body text-body-sm text-bp-muted truncate">
                         {g.playlist_title}
                       </span>
                     </div>
-                    <span className="font-label text-label-md text-brutal-accent shrink-0">Invite</span>
+                    <span className="font-label text-label-md text-bp-red shrink-0">Invite</span>
                   </button>
                 ))
               )}

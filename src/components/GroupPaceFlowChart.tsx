@@ -433,11 +433,11 @@ export function GroupPaceFlowChart({
     return (
       <section
         aria-label="Group Pace Flow"
-        className="brutal-card rounded-md p-gutter-xl flex items-center justify-between gap-gutter-md"
+        className="bp-card rounded-md p-gutter-xl flex items-center justify-between gap-gutter-md"
       >
         <div className="flex items-center gap-gutter-md">
-          <span className="w-2.5 h-2.5 rounded-full bg-brutal-accent shrink-0" aria-hidden="true" />
-          <span className="font-body text-body-sm text-brutal-muted">
+          <span className="w-2.5 h-2.5 rounded-full bg-bp-red shrink-0" aria-hidden="true" />
+          <span className="font-body text-body-sm text-bp-muted">
             {isLoading
               ? 'Loading Group Pace Flow timeline...'
               : 'Group Pace Flow timeline is unavailable until migration 005_group_pace_flow.sql is applied.'}
@@ -465,15 +465,15 @@ export function GroupPaceFlowChart({
   return (
     <section
       aria-label="Group Pace Flow"
-      className="brutal-card rounded-md overflow-hidden"
+      className="bp-card rounded-md overflow-hidden"
     >
       {/* Header */}
-      <header className="px-gutter-xl py-gutter-lg border-b-2 border-brutal-ink flex flex-wrap items-center justify-between gap-gutter-md">
+      <header className="px-gutter-xl py-gutter-lg border-b border-bp-blue-soft flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="flex flex-wrap items-center gap-gutter-md">
-          <h3 className="font-mono text-label-sm font-bold uppercase tracking-wider text-brutal-ink">
+          <h3 className="font-mono text-label-sm font-bold uppercase tracking-wider text-bp-ink">
             GROUP PACE FLOW · SACRED TIMELINE
           </h3>
-          <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-brutal-bg border-2 border-brutal-ink rounded text-brutal-muted tabular-nums">
+          <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-muted tabular-nums">
             {baselineBadgeText}
           </span>
         </div>
@@ -482,7 +482,7 @@ export function GroupPaceFlowChart({
           <div
             role="tablist"
             aria-label="Member filter"
-            className="inline-flex items-center bg-brutal-bg border-2 border-brutal-ink rounded-md p-0.5 gap-0.5"
+            className="inline-flex items-center bg-bp-surface-alt border border-bp-blue-soft rounded-md p-0.5 gap-0.5"
           >
             {filterTabs.map((tab) => {
               const selected = filterMode === tab.id;
@@ -496,10 +496,10 @@ export function GroupPaceFlowChart({
                     setFilterMode(tab.id);
                     setIsolatedMemberKey(null);
                   }}
-                  className={`px-gutter-md py-gutter-xs rounded font-mono text-mono-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent ${
+                  className={`px-gutter-md py-gutter-xs rounded font-mono text-mono-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue ${
                     selected
-                      ? 'bg-brutal-accent border border-brutal-ink text-white font-semibold'
-                      : 'border border-transparent text-brutal-muted hover:text-brutal-ink'
+                      ? 'bg-bp-red border border-bp-blue-soft text-white font-semibold'
+                      : 'border border-transparent text-bp-muted hover:text-bp-ink'
                   }`}
                 >
                   {tab.label}
@@ -512,7 +512,7 @@ export function GroupPaceFlowChart({
             <button
               type="button"
               onClick={openGoalModal}
-              className="px-gutter-md py-gutter-xs bg-brutal-surface text-brutal-ink rounded-md brutal-btn font-mono text-mono-sm font-semibold uppercase"
+              className="px-gutter-md py-gutter-xs bg-bp-surface text-bp-ink rounded-md bp-btn font-mono text-mono-sm font-semibold uppercase"
             >
               {hasGroupTarget ? 'Edit Goal' : 'Set Group Goal'}
             </button>
@@ -524,10 +524,10 @@ export function GroupPaceFlowChart({
       {isGoalModalOpen ? (
         <form
           onSubmit={(e) => void handleSubmitGoal(e)}
-          className="px-gutter-xl py-gutter-lg bg-brutal-bg border-b-2 border-brutal-ink flex flex-col gap-gutter-md"
+          className="px-gutter-xl py-gutter-lg bg-bp-surface-alt border-b border-bp-blue-soft flex flex-col gap-gutter-md"
         >
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span className="font-label text-label-md font-semibold text-brutal-ink">
+            <span className="font-label text-label-md font-semibold text-bp-ink">
               Set Shared Group Target Timeline
             </span>
             <div className="flex items-center gap-gutter-xs">
@@ -568,7 +568,7 @@ export function GroupPaceFlowChart({
             <div className="flex flex-col gap-gutter-xs">
               <label
                 htmlFor="group-goal-start-date"
-                className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold"
+                className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold"
               >
                 Target Start Date
               </label>
@@ -577,14 +577,14 @@ export function GroupPaceFlowChart({
                 type="date"
                 value={goalStartInput}
                 onChange={(e) => setGoalStartInput(e.target.value)}
-                className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-mono text-mono-sm focus:outline-none focus:ring-2 focus:ring-brutal-accent"
+                className="w-full px-gutter-md py-gutter-sm bp-input rounded-md font-mono text-mono-sm focus:outline-none focus:ring-2 focus:ring-bp-blue"
               />
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
               <label
                 htmlFor="group-goal-end-date"
-                className="font-mono text-label-sm uppercase tracking-wider text-brutal-muted font-semibold"
+                className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold"
               >
                 Target End Date
               </label>
@@ -593,7 +593,7 @@ export function GroupPaceFlowChart({
                 type="date"
                 value={goalEndInput}
                 onChange={(e) => setGoalEndInput(e.target.value)}
-                className="w-full px-gutter-md py-gutter-sm brutal-input rounded-md font-mono text-mono-sm focus:outline-none focus:ring-2 focus:ring-brutal-accent"
+                className="w-full px-gutter-md py-gutter-sm bp-input rounded-md font-mono text-mono-sm focus:outline-none focus:ring-2 focus:ring-bp-blue"
               />
             </div>
 
@@ -601,14 +601,14 @@ export function GroupPaceFlowChart({
               <button
                 type="button"
                 onClick={() => setIsGoalModalOpen(false)}
-                className="px-gutter-md py-gutter-sm bg-brutal-surface text-brutal-ink brutal-btn rounded-md font-mono text-mono-sm font-semibold"
+                className="px-gutter-md py-gutter-sm bg-bp-surface text-bp-ink bp-btn rounded-md font-mono text-mono-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSavingGoal}
-                className="px-gutter-lg py-gutter-sm bg-brutal-accent text-white brutal-btn rounded-md font-mono text-mono-sm font-semibold disabled:opacity-50"
+                className="px-gutter-lg py-gutter-sm bg-bp-blue text-white bp-btn rounded-md font-mono text-mono-sm font-semibold disabled:opacity-50"
               >
                 {isSavingGoal ? 'Saving...' : 'Save Goal'}
               </button>
@@ -621,19 +621,19 @@ export function GroupPaceFlowChart({
       <div className="px-gutter-xl pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm">
         <div
           ref={monitorRef}
-          className="relative w-full bg-brutal-surface border-2 border-brutal-ink rounded-md overflow-hidden"
+          className="relative w-full bg-bp-surface border border-bp-blue-soft rounded-md overflow-hidden"
         >
           {/* Interactive Scrubbing Tooltip Overlay (zero layout shift) */}
           {activeDay ? (
             <div className="pointer-events-none absolute top-2 inset-x-2 z-20 flex justify-center">
-              <div className="bg-brutal-bg border-2 border-brutal-ink rounded-md px-gutter-md py-1 font-mono text-[11px] sm:text-mono-sm font-semibold text-brutal-ink tabular-nums flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 max-w-full">
-                <span className="text-brutal-ink">
+              <div className="bg-bp-surface-alt border border-bp-blue-soft rounded-md px-gutter-md py-1 font-mono text-[11px] sm:text-mono-sm font-semibold text-bp-ink tabular-nums flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 max-w-full">
+                <span className="text-bp-ink">
                   {formatShortMonthDay(activeDay.date)} ·{' '}
                   {hasGroupTarget ? 'Ideal' : 'Avg'} {Math.round(activeDay.idealPct)}%
                 </span>
                 {tooltipEntries.map((entry) => (
                   <span key={entry.memberKey} className="inline-flex items-center gap-1.5">
-                    <span className="text-brutal-muted">|</span>
+                    <span className="text-bp-muted">|</span>
                     <span style={{ color: entry.color }}>
                       {entry.label} {Math.round(entry.actualPct)}%{' '}
                       {entry.isCompleted ? '(Done)' : `(${formatSignedDeltaPct(entry.deviationPct)})`}
@@ -656,14 +656,14 @@ export function GroupPaceFlowChart({
             onTouchMove={handleSvgTouchMove}
           >
             {/* Vertical endpoint and milestone ticks */}
-            <line x1={xStart} y1={16} x2={xStart} y2={svgHeight - 16} stroke="#E4E4E7" strokeWidth={1} />
+            <line x1={xStart} y1={16} x2={xStart} y2={svgHeight - 16} stroke="#DBEAFE" strokeWidth={1} />
             {hasGroupTarget && Math.abs(targetX - todayX) > 6 ? (
               <line
                 x1={targetX}
                 y1={16}
                 x2={targetX}
                 y2={svgHeight - 16}
-                stroke="#E4E4E7"
+                stroke="#DBEAFE"
                 strokeWidth={1}
               />
             ) : null}
@@ -810,15 +810,15 @@ export function GroupPaceFlowChart({
         </div>
 
         {/* Compact Axis Telemetry Footer */}
-        <div className="grid grid-cols-3 items-center bg-brutal-bg border-2 border-brutal-ink rounded-md px-gutter-lg py-gutter-sm font-mono text-mono-sm font-semibold tabular-nums gap-gutter-sm">
-          <span className="text-brutal-ink text-left truncate">
+        <div className="grid grid-cols-3 items-center bg-bp-surface-alt border border-bp-blue-soft rounded-md px-gutter-lg py-gutter-sm font-mono text-mono-sm font-semibold tabular-nums gap-gutter-sm">
+          <span className="text-bp-ink text-left truncate">
             START · {formatUpperMonthDay(flow.startDate)}
           </span>
-          <span className="text-brutal-accent text-center truncate">
+          <span className="text-bp-red text-center truncate">
             {formatUpperMonthDay(flow.todayDate)} (TODAY · {hasGroupTarget ? 'IDEAL' : 'AVG'}{' '}
             {Math.round(flow.idealTodayPct)}%)
           </span>
-          <span className="text-brutal-ink text-right truncate">
+          <span className="text-bp-ink text-right truncate">
             {hasGroupTarget
               ? `TARGET · ${formatUpperMonthDay(flow.targetDate)}`
               : `END · ${formatUpperMonthDay(flow.todayDate)}`}
@@ -827,12 +827,12 @@ export function GroupPaceFlowChart({
       </div>
 
       {/* Interactive Member Legend Bar */}
-      <footer className="px-gutter-xl py-gutter-md border-t-2 border-brutal-ink flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <footer className="px-gutter-xl py-gutter-md border-t border-bp-blue-soft flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-sm overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0">
           {flow.legendMembers.map((member) => {
             const isSelected = isolatedMemberKey === member.memberKey;
             const isHighlighted = activeMemberKey === member.memberKey || isSelected;
-            const dotColor = member.isCompleted ? '#15803D' : member.color;
+            const dotColor = member.isCompleted ? '#047857' : member.color;
             const deltaText = member.isCompleted
               ? 'Done'
               : formatSignedDeltaPct(member.latestDeviationPct);
@@ -849,12 +849,12 @@ export function GroupPaceFlowChart({
                     prev === member.memberKey ? null : member.memberKey,
                   );
                 }}
-                className={`shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 font-mono text-mono-sm font-semibold transition-colors duration-state-change tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brutal-accent ${
+                className={`shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border font-mono text-mono-sm font-semibold transition-colors duration-state-change tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue ${
                   isHighlighted
-                    ? 'bg-brutal-accent border-brutal-ink text-white'
+                    ? 'bg-bp-red border-bp-blue-soft text-white'
                     : member.isCurrentUser
-                      ? 'bg-brutal-bg border-brutal-ink text-brutal-accent'
-                      : 'bg-brutal-surface border-brutal-ink text-brutal-ink hover:bg-brutal-bg'
+                      ? 'bg-bp-surface-alt border-bp-blue-soft text-bp-red'
+                      : 'bg-bp-surface border-bp-blue-soft text-bp-ink hover:bg-bp-surface-alt'
                 }`}
               >
                 <span
@@ -870,7 +870,7 @@ export function GroupPaceFlowChart({
           })}
         </div>
 
-        <span className="font-mono text-label-md text-brutal-muted shrink-0">
+        <span className="font-mono text-label-md text-bp-muted shrink-0">
           {isolatedMemberKey ? 'Click member again to show all' : 'Click a member to isolate'}
         </span>
       </footer>
