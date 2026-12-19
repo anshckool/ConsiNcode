@@ -1,8 +1,10 @@
 import { supabase } from '../lib/supabase';
 import type {
+  AllowedChunkMinutes,
   DailyActivityResult,
   PlanDailyMode,
   Playlist,
+  PlaylistSourceType,
   PlaylistVideo,
   Profile,
   StreakProtectionRecord,
@@ -11,6 +13,7 @@ import type {
   Task,
   UserCheckpoint,
   UserPlaylist,
+  VideoBreakdownMode,
 } from '../types/database';
 
 export type UserPlaylistWithPlaylist = UserPlaylist & {
@@ -48,6 +51,7 @@ export interface PreviewPlaylistResult {
   playlist: Playlist;
   videos: PlaylistVideo[];
   cached: boolean;
+  breakdownMode?: VideoBreakdownMode;
 }
 
 export interface ImportPlaylistResult extends PreviewPlaylistResult {
@@ -86,6 +90,9 @@ const ALLOWED_YOUTUBE_HOSTS = new Set([
 ]);
 
 const PLAYLIST_ID_REGEX = /[?&]list=([A-Za-z0-9_-]{2,})(?:&|$)/;
+const VIDEO_ID_REGEX = /^[A-Za-z0-9_-]{6,20}$/;
+const CHUNK_CACHE_KEY_REGEX = /^vid_[A-Za-z0-9_-]+_\d+m$/;
+const DEFAULT_CHUNK_MINUTES: AllowedChunkMinutes = 20;
 
 const SHORT_MONTHS = [
   'Jan',
@@ -178,6 +185,90 @@ export function extractYouTubePlaylistId(rawUrl: string): string | null {
 
   const match = PLAYLIST_ID_REGEX.exec(parsed.search);
   return match ? match[1] : null;
+}
+
+/**
+ * Extracts a YouTube single video ID from `youtube.com/watch?v=...`, `youtu.be/...`,
+ * `youtube.com/live/...`, `/embed/...`, or `/shorts/...` URLs.
+ */
+export function extractYouTubeVideoId(rawUrl: string): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return null;
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (!ALLOWED_YOUTUBE_HOSTS.has(hostname)) {
+    return null;
+  }
+
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  if (hostname === 'youtu.be') {
+    const candidate = segments[0] ?? '';
+    return VIDEO_ID_REGEX.test(candidate) ? candidate : null;
+  }
+
+  const vParam = parsed.searchParams.get('v')?.trim() ?? '';
+  if (vParam && VIDEO_ID_REGEX.test(vParam)) {
+    return vParam;
+  }
+
+  if (
+    segments.length >= 2 &&
+    (segments[0] === 'live' || segments[0] === 'embed' || segments[0] === 'shorts')
+  ) {
+    const candidate = segments[1];
+    return VIDEO_ID_REGEX.test(candidate) ? candidate : null;
+  }
+
+  return null;
+}
+
+function inferVideoBreakdownMode(playlist: Playlist): VideoBreakdownMode | undefined {
+  if (playlist.source_type === 'video' || playlist.youtube_playlist_id.startsWith('vid_')) {
+    return CHUNK_CACHE_KEY_REGEX.test(playlist.youtube_playlist_id) ? 'chunks' : 'chapters';
+  }
+  return undefined;
+}
+
+async function tryLoadCachedPlaylist(
+  cacheKey: string,
+): Promise<{ playlist: Playlist; videos: PlaylistVideo[] } | null> {
+  const { data: cachedPlaylist, error: cacheError } = await supabase
+    .from('playlists')
+    .select('*')
+    .eq('youtube_playlist_id', cacheKey)
+    .maybeSingle();
+
+  if (cacheError || !cachedPlaylist) {
+    return null;
+  }
+
+  const cachedVideos = await fetchPlaylistVideosOrdered(cacheKey);
+  if (cachedPlaylist.total_videos === 0 || cachedVideos.length > 0) {
+    return {
+      playlist: {
+        ...(cachedPlaylist as Playlist),
+        source_type: (cachedPlaylist as Playlist).source_type === 'video' ? 'video' : 'playlist',
+      },
+      videos: cachedVideos.map((v) => ({
+        ...v,
+        start_sec: v.start_sec ?? null,
+        end_sec: v.end_sec ?? null,
+      })),
+    };
+  }
+  return null;
 }
 
 function parseTimeOfDay(rawTime: string): { hours: number; minutes: number } | null {
@@ -548,39 +639,62 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
 
 /**
  * Checks the Supabase `playlists` cache first; on a cache miss, invokes `POST /api/playlist`
- * with the user's Bearer token to fetch and cache playlist metadata + ordered videos.
+ * with the user's Bearer token to fetch and cache playlist metadata or a single video's checkpoints.
  */
 export async function previewPlaylist(
   url: string,
   accessToken: string,
+  chunkMinutes?: AllowedChunkMinutes,
 ): Promise<PreviewPlaylistResult> {
   const trimmedUrl = url.trim();
   if (!trimmedUrl) {
-    throw new Error('Please enter a YouTube playlist URL.');
+    throw new Error('Please enter a YouTube playlist or video URL.');
   }
 
-  const extractedId = extractYouTubePlaylistId(trimmedUrl);
-  if (extractedId) {
-    const { data: cachedPlaylist, error: cacheError } = await supabase
-      .from('playlists')
-      .select('*')
-      .eq('youtube_playlist_id', extractedId)
-      .maybeSingle();
+  const resolvedChunkMinutes: AllowedChunkMinutes = chunkMinutes ?? DEFAULT_CHUNK_MINUTES;
+  const extractedPlaylistId = extractYouTubePlaylistId(trimmedUrl);
+  const extractedVideoId = extractedPlaylistId ? null : extractYouTubeVideoId(trimmedUrl);
 
-    if (!cacheError && cachedPlaylist) {
-      const cachedVideos = await fetchPlaylistVideosOrdered(extractedId);
-      if (cachedPlaylist.total_videos === 0 || cachedVideos.length > 0) {
-        return {
-          playlist: cachedPlaylist as Playlist,
-          videos: cachedVideos,
-          cached: true,
-        };
-      }
+  if (extractedPlaylistId) {
+    const cached = await tryLoadCachedPlaylist(extractedPlaylistId);
+    if (cached) {
+      return {
+        playlist: cached.playlist,
+        videos: cached.videos,
+        cached: true,
+      };
+    }
+  } else if (extractedVideoId) {
+    const cachedChapters = await tryLoadCachedPlaylist(`vid_${extractedVideoId}`);
+    if (cachedChapters) {
+      return {
+        playlist: cachedChapters.playlist,
+        videos: cachedChapters.videos,
+        cached: true,
+        breakdownMode: inferVideoBreakdownMode(cachedChapters.playlist) ?? 'chapters',
+      };
+    }
+
+    const cachedChunks = await tryLoadCachedPlaylist(
+      `vid_${extractedVideoId}_${resolvedChunkMinutes}m`,
+    );
+    if (cachedChunks) {
+      return {
+        playlist: cachedChunks.playlist,
+        videos: cachedChunks.videos,
+        cached: true,
+        breakdownMode: inferVideoBreakdownMode(cachedChunks.playlist) ?? 'chunks',
+      };
     }
   }
 
   if (!accessToken) {
-    throw new Error('Authentication required to fetch playlist.');
+    throw new Error('Authentication required to fetch playlist or video.');
+  }
+
+  const requestBody: { url: string; chunkMinutes?: AllowedChunkMinutes } = { url: trimmedUrl };
+  if (extractedVideoId) {
+    requestBody.chunkMinutes = resolvedChunkMinutes;
   }
 
   const response = await fetch('/api/playlist', {
@@ -589,7 +703,7 @@ export async function previewPlaylist(
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken}`,
     },
-    body: JSON.stringify({ url: trimmedUrl }),
+    body: JSON.stringify(requestBody),
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -598,6 +712,7 @@ export async function previewPlaylist(
           youtube_playlist_id: string;
           title: string;
           channel_name: string | null;
+          source_type?: PlaylistSourceType;
           total_videos: number;
           total_duration_sec: number;
           last_synced_at?: string;
@@ -608,20 +723,24 @@ export async function previewPlaylist(
           title: string;
           position: number;
           duration_sec: number;
+          start_sec?: number | null;
+          end_sec?: number | null;
         }>;
         cached?: boolean;
+        breakdownMode?: VideoBreakdownMode;
         error?: string;
       }
     | null;
 
   if (!response.ok || !payload?.playlist) {
-    throw new Error(payload?.error || `Failed to fetch playlist (HTTP ${response.status}).`);
+    throw new Error(payload?.error || `Failed to fetch playlist or video (HTTP ${response.status}).`);
   }
 
   const playlist: Playlist = {
     youtube_playlist_id: payload.playlist.youtube_playlist_id,
     title: payload.playlist.title,
     channel_name: payload.playlist.channel_name ?? null,
+    source_type: payload.playlist.source_type === 'video' ? 'video' : 'playlist',
     total_videos: payload.playlist.total_videos,
     total_duration_sec: payload.playlist.total_duration_sec,
     last_synced_at: payload.playlist.last_synced_at ?? new Date().toISOString(),
@@ -634,26 +753,34 @@ export async function previewPlaylist(
     title: v.title,
     position: v.position,
     duration_sec: v.duration_sec,
+    start_sec: v.start_sec ?? null,
+    end_sec: v.end_sec ?? null,
   }));
 
   return {
     playlist,
     videos,
     cached: Boolean(payload.cached),
+    breakdownMode: payload.breakdownMode ?? inferVideoBreakdownMode(playlist),
   };
 }
 
 /**
  * Checks the `playlists` cache or calls `POST /api/playlist`, then subscribes the user
- * to the playlist in `user_playlists` with an optional initial study plan.
+ * to the playlist or single video in `user_playlists` with an optional initial study plan.
  */
 export async function importPlaylist(
   url: string,
   accessToken: string,
   initialPlan?: StudyPlanPayload | null,
   userId?: string,
+  chunkMinutes?: AllowedChunkMinutes,
 ): Promise<ImportPlaylistResult> {
-  const { playlist, videos, cached } = await previewPlaylist(url, accessToken);
+  const { playlist, videos, cached, breakdownMode } = await previewPlaylist(
+    url,
+    accessToken,
+    chunkMinutes,
+  );
 
   let resolvedUserId = userId;
   if (!resolvedUserId) {
@@ -662,7 +789,7 @@ export async function importPlaylist(
       error: authError,
     } = await supabase.auth.getUser();
     if (authError || !user?.id) {
-      throw new Error('You must be signed in to import a playlist.');
+      throw new Error('You must be signed in to import a playlist or video.');
     }
     resolvedUserId = user.id;
   }
@@ -685,9 +812,9 @@ export async function importPlaylist(
 
   if (insertError) {
     if (insertError.code === '23505') {
-      throw new Error('This playlist is already in your playlists.');
+      throw new Error('This playlist or video is already in your workspace.');
     }
-    throw new Error(`Failed to add playlist: ${insertError.message}`);
+    throw new Error(`Failed to add playlist or video: ${insertError.message}`);
   }
 
   const row = inserted as UserPlaylist;
@@ -700,6 +827,7 @@ export async function importPlaylist(
       plan_daily_target: row.plan_daily_target !== null ? Number(row.plan_daily_target) : null,
     },
     cached,
+    breakdownMode,
   };
 }
 

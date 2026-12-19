@@ -13,15 +13,34 @@ const ALLOWED_YOUTUBE_HOSTS = new Set([
 ]);
 
 const PLAYLIST_ID_REGEX = /[?&]list=([A-Za-z0-9_-]{2,})(?:&|$)/;
+const VIDEO_ID_REGEX = /^[A-Za-z0-9_-]{6,20}$/;
 const ISO_8601_DURATION_REGEX =
   /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/;
 
 const UNAVAILABLE_VIDEO_TITLES = new Set(["deleted video", "private video"]);
 
+export const ALLOWED_CHUNK_MINUTES = [15, 20, 30, 45] as const;
+export type AllowedChunkMinutes = (typeof ALLOWED_CHUNK_MINUTES)[number];
+export const DEFAULT_CHUNK_MINUTES: AllowedChunkMinutes = 20;
+
+export type PlaylistSourceType = "playlist" | "video";
+export type VideoBreakdownMode = "chapters" | "chunks";
+
+const ALLOWED_CHUNK_SET = new Set<number>(ALLOWED_CHUNK_MINUTES);
+
+// Matches leading timestamp lines such as "00:00 Intro", "[14:20] HTML", "- 1:05:30 - CSS Grid", "1. 05:10 Setup"
+const LEADING_CHAPTER_REGEX =
+  /^(?:[-*•]\s*|\d+[.)]\s*)?[\[(]?\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[\])]?\s*(?:[-–—:|•]\s*)?(.*)$/;
+
+// Matches trailing timestamp lines such as "Intro - 00:00", "CSS Grid (1:05:30)", "HTML [14:20]"
+const TRAILING_CHAPTER_REGEX =
+  /^(?:[-*•]\s*)?(.+?)\s*(?:[-–—:|•]\s*|\s+[\[(]?)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[\])]?$/;
+
 export interface YouTubePlaylistMetadata {
   youtube_playlist_id: string;
   title: string;
   channel_name: string;
+  source_type: PlaylistSourceType;
   total_videos: number;
   total_duration_sec: number;
 }
@@ -31,11 +50,14 @@ export interface YouTubePlaylistVideo {
   title: string;
   position: number;
   duration_sec: number;
+  start_sec: number | null;
+  end_sec: number | null;
 }
 
 export interface FetchedYouTubePlaylist {
   playlist: YouTubePlaylistMetadata;
   videos: YouTubePlaylistVideo[];
+  breakdownMode?: VideoBreakdownMode;
 }
 
 interface YouTubeApiErrorBody {
@@ -74,6 +96,11 @@ interface YouTubePlaylistItemsListResponse {
 interface YouTubeVideosListResponse {
   items?: Array<{
     id?: string;
+    snippet?: {
+      title?: string;
+      channelTitle?: string;
+      description?: string;
+    };
     contentDetails?: {
       duration?: string;
     };
@@ -132,6 +159,253 @@ export function extractPlaylistId(rawUrl: string): string | null {
 
   const match = PLAYLIST_ID_REGEX.exec(parsed.search);
   return match ? match[1] : null;
+}
+
+/**
+ * Extracts a YouTube single video ID from `youtube.com/watch?v=...`, `youtu.be/...`,
+ * `youtube.com/live/...`, `/embed/...`, or `/shorts/...` URLs.
+ */
+export function extractVideoId(rawUrl: string): string | null {
+  if (typeof rawUrl !== "string") {
+    return null;
+  }
+
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return null;
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (!ALLOWED_YOUTUBE_HOSTS.has(hostname)) {
+    return null;
+  }
+
+  const segments = parsed.pathname.split("/").filter(Boolean);
+
+  if (hostname === "youtu.be") {
+    const candidate = segments[0] ?? "";
+    return VIDEO_ID_REGEX.test(candidate) ? candidate : null;
+  }
+
+  const vParam = parsed.searchParams.get("v")?.trim() ?? "";
+  if (vParam && VIDEO_ID_REGEX.test(vParam)) {
+    return vParam;
+  }
+
+  if (
+    segments.length >= 2 &&
+    (segments[0] === "live" || segments[0] === "embed" || segments[0] === "shorts")
+  ) {
+    const candidate = segments[1];
+    return VIDEO_ID_REGEX.test(candidate) ? candidate : null;
+  }
+
+  return null;
+}
+
+/**
+ * Validates and normalizes `chunkMinutes` to one of `15 | 20 | 30 | 45`.
+ * Returns `DEFAULT_CHUNK_MINUTES` (20) when omitted/null, or `null` when explicitly invalid.
+ */
+export function normalizeChunkMinutes(raw: unknown): AllowedChunkMinutes | null {
+  if (raw === undefined || raw === null || raw === "") {
+    return DEFAULT_CHUNK_MINUTES;
+  }
+  const numeric = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isInteger(numeric) || !ALLOWED_CHUNK_SET.has(numeric)) {
+    return null;
+  }
+  return numeric as AllowedChunkMinutes;
+}
+
+/**
+ * Builds the shared Supabase cache key (`playlists.youtube_playlist_id`) for a single video.
+ */
+export function buildVideoCacheKey(videoId: string, chunkMinutes?: AllowedChunkMinutes): string {
+  if (chunkMinutes !== undefined) {
+    return `vid_${videoId}_${chunkMinutes}m`;
+  }
+  return `vid_${videoId}`;
+}
+
+/**
+ * Formats seconds as `MM:SS` under 1 hour or `H:MM:SS` at 1 hour and above.
+ */
+export function formatTimestamp(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(Number.isFinite(totalSeconds) ? totalSeconds : 0));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function parseTimestampToSeconds(raw: string): number | null {
+  const parts = raw.trim().split(":").map(Number);
+  if (parts.some((n) => !Number.isInteger(n) || n < 0)) {
+    return null;
+  }
+  if (parts.length === 2) {
+    const [minutes, seconds] = parts;
+    if (seconds >= 60 || minutes >= 60) {
+      return null;
+    }
+    return minutes * 60 + seconds;
+  }
+  if (parts.length === 3) {
+    const [hours, minutes, seconds] = parts;
+    if (minutes >= 60 || seconds >= 60) {
+      return null;
+    }
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+  return null;
+}
+
+function cleanChapterTitle(raw: string): string {
+  return raw
+    .replace(/^[\s\-–—:|•)\]]+/, "")
+    .replace(/[\s\-–—:|•(\[]+$/, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function parseChapterLine(line: string): { sec: number; title: string } | null {
+  const trimmed = line.trim();
+  if (!trimmed || /^https?:\/\//i.test(trimmed)) {
+    return null;
+  }
+
+  const leading = LEADING_CHAPTER_REGEX.exec(trimmed);
+  if (leading) {
+    const sec = parseTimestampToSeconds(leading[1]);
+    const rest = leading[2] ?? "";
+    if (sec !== null && !/^https?:\/\//i.test(rest.trim())) {
+      const title = cleanChapterTitle(rest);
+      if (title.length > 0 || trimmed === leading[1]) {
+        return { sec, title };
+      }
+    }
+  }
+
+  const trailing = TRAILING_CHAPTER_REGEX.exec(trimmed);
+  if (trailing) {
+    const rawTitle = trailing[1] ?? "";
+    const sec = parseTimestampToSeconds(trailing[2]);
+    if (sec !== null && !/https?:\/\//i.test(rawTitle)) {
+      const title = cleanChapterTitle(rawTitle);
+      if (title.length > 0) {
+        return { sec, title };
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extracts ordered chapter checkpoints from a YouTube video description.
+ * Requires at least 2 valid timestamps in strictly ascending order within `[0, totalDurationSec)`.
+ * Returns null if insufficient valid chapters are detected.
+ */
+export function parseChaptersFromDescription(
+  description: string,
+  videoId: string,
+  totalDurationSec: number
+): YouTubePlaylistVideo[] | null {
+  if (!description || totalDurationSec <= 0) {
+    return null;
+  }
+
+  const candidates: Array<{ sec: number; title: string }> = [];
+  for (const line of description.split(/\r?\n/)) {
+    const parsed = parseChapterLine(line);
+    if (!parsed) {
+      continue;
+    }
+    if (parsed.sec < 0 || parsed.sec >= totalDurationSec) {
+      continue;
+    }
+    candidates.push(parsed);
+  }
+
+  if (candidates.length < 2) {
+    return null;
+  }
+
+  // Extract strictly ascending runs so stray footer/promo timestamps don't break valid chapters.
+  let bestRun: Array<{ sec: number; title: string }> = [];
+  let currentRun: Array<{ sec: number; title: string }> = [];
+
+  for (const entry of candidates) {
+    if (currentRun.length === 0 || entry.sec > currentRun[currentRun.length - 1].sec) {
+      currentRun.push(entry);
+    } else {
+      if (currentRun.length > bestRun.length) {
+        bestRun = currentRun;
+      }
+      currentRun = [entry];
+    }
+  }
+  if (currentRun.length > bestRun.length) {
+    bestRun = currentRun;
+  }
+
+  if (bestRun.length < 2) {
+    return null;
+  }
+
+  return bestRun.map((chapter, idx) => {
+    const startSec = chapter.sec;
+    const endSec = idx + 1 < bestRun.length ? bestRun[idx + 1].sec : totalDurationSec;
+    return {
+      youtube_video_id: videoId,
+      title: chapter.title || `Chapter ${idx + 1}`,
+      position: idx + 1,
+      duration_sec: Math.max(1, endSec - startSec),
+      start_sec: startSec,
+      end_sec: endSec,
+    };
+  });
+}
+
+/**
+ * Fallback splitter that partitions a video into sequential `chunkMinutes` checkpoints.
+ */
+export function buildChunkCheckpoints(
+  videoId: string,
+  totalDurationSec: number,
+  chunkMinutes: AllowedChunkMinutes
+): YouTubePlaylistVideo[] {
+  const chunkSec = chunkMinutes * 60;
+  const checkpoints: YouTubePlaylistVideo[] = [];
+
+  for (let startSec = 0; startSec < totalDurationSec; startSec += chunkSec) {
+    const endSec = Math.min(totalDurationSec, startSec + chunkSec);
+    const position = checkpoints.length + 1;
+    checkpoints.push({
+      youtube_video_id: videoId,
+      title: `Part ${position} (${formatTimestamp(startSec)} – ${formatTimestamp(endSec)})`,
+      position,
+      duration_sec: Math.max(1, endSec - startSec),
+      start_sec: startSec,
+      end_sec: endSec,
+    });
+  }
+
+  return checkpoints;
 }
 
 /**
@@ -323,6 +597,7 @@ export async function fetchYouTubePlaylist(
         youtube_playlist_id: playlistId,
         title: playlistTitle,
         channel_name: channelName,
+        source_type: "playlist",
         total_videos: 0,
         total_duration_sec: 0,
       },
@@ -349,6 +624,8 @@ export async function fetchYouTubePlaylist(
       title: item.title,
       position: videos.length + 1,
       duration_sec: durationSec,
+      start_sec: null,
+      end_sec: null,
     });
     totalDurationSec += durationSec;
   }
@@ -358,9 +635,72 @@ export async function fetchYouTubePlaylist(
       youtube_playlist_id: playlistId,
       title: playlistTitle,
       channel_name: channelName,
+      source_type: "playlist",
       total_videos: videos.length,
       total_duration_sec: totalDurationSec,
     },
     videos,
+  };
+}
+
+/**
+ * Fetches a single YouTube video (1 API unit: `videos.list?part=snippet,contentDetails`)
+ * and breaks it into ordered chapter checkpoints (Tier 1) or time chunks (Tier 2).
+ */
+export async function fetchYouTubeSingleVideo(
+  videoId: string,
+  chunkMinutes: AllowedChunkMinutes,
+  apiKey: string
+): Promise<FetchedYouTubePlaylist> {
+  const params = new URLSearchParams({
+    part: "snippet,contentDetails",
+    id: videoId,
+    key: apiKey,
+  });
+
+  const data = await fetchYouTubeJson<YouTubeVideosListResponse>(
+    `${YOUTUBE_API_BASE}/videos?${params.toString()}`,
+    "videos.list"
+  );
+
+  const item = data.items?.[0];
+  if (!item) {
+    throw new PlaylistNotFoundError("YouTube video not found or is private");
+  }
+
+  const title = item.snippet?.title?.trim() || "Untitled Video";
+  const channelName = item.snippet?.channelTitle?.trim() || "";
+  const description = item.snippet?.description ?? "";
+  const totalDurationSec = item.contentDetails?.duration
+    ? parseIso8601Duration(item.contentDetails.duration)
+    : null;
+
+  if (totalDurationSec === null || totalDurationSec <= 0) {
+    throw new YouTubeApiError(
+      "Live streams or zero-duration videos cannot be split into checkpoints.",
+      400
+    );
+  }
+
+  const chapterCheckpoints = parseChaptersFromDescription(description, videoId, totalDurationSec);
+  const breakdownMode: VideoBreakdownMode = chapterCheckpoints ? "chapters" : "chunks";
+  const checkpoints =
+    chapterCheckpoints ?? buildChunkCheckpoints(videoId, totalDurationSec, chunkMinutes);
+  const cacheKey =
+    breakdownMode === "chapters"
+      ? buildVideoCacheKey(videoId)
+      : buildVideoCacheKey(videoId, chunkMinutes);
+
+  return {
+    playlist: {
+      youtube_playlist_id: cacheKey,
+      title,
+      channel_name: channelName,
+      source_type: "video",
+      total_videos: checkpoints.length,
+      total_duration_sec: totalDurationSec,
+    },
+    videos: checkpoints,
+    breakdownMode,
   };
 }

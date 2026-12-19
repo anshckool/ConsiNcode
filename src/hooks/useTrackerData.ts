@@ -38,6 +38,7 @@ import {
   type UserPlaylistWithPlaylist,
 } from '../services/trackerService';
 import type {
+  AllowedChunkMinutes,
   DailyActivityResult,
   Playlist,
   PlaylistVideo,
@@ -221,6 +222,8 @@ function buildSynthesizedVideos(playlist: Playlist | null): PlaylistVideo[] {
     title: `Video #${idx + 1}`,
     position: idx + 1,
     duration_sec: avgSec,
+    start_sec: null,
+    end_sec: null,
   }));
 }
 
@@ -614,9 +617,9 @@ export function useTrackerData() {
   );
 
   const previewPlaylist = useCallback(
-    async (url: string): Promise<PreviewPlaylistResult> => {
+    async (url: string, chunkMinutes?: AllowedChunkMinutes): Promise<PreviewPlaylistResult> => {
       const token = (await getAccessToken()) ?? '';
-      return previewPlaylistService(url, token);
+      return previewPlaylistService(url, token, chunkMinutes);
     },
     [getAccessToken],
   );
@@ -625,12 +628,13 @@ export function useTrackerData() {
     async (
       url: string,
       initialPlan?: StudyPlanPayload | null,
+      chunkMinutes?: AllowedChunkMinutes,
     ): Promise<ImportPlaylistResult> => {
       if (!userId) {
-        throw new Error('You must be signed in to import a playlist.');
+        throw new Error('You must be signed in to import a playlist or video.');
       }
       const token = (await getAccessToken()) ?? '';
-      const result = await importPlaylistService(url, token, initialPlan, userId);
+      const result = await importPlaylistService(url, token, initialPlan, userId, chunkMinutes);
 
       const joined: UserPlaylistWithPlaylist = {
         ...result.userPlaylist,

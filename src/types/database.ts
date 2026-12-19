@@ -8,6 +8,12 @@ export type Json =
 
 export type PlanDailyMode = 'lectures' | 'time';
 
+export type PlaylistSourceType = 'playlist' | 'video';
+
+export type VideoBreakdownMode = 'chapters' | 'chunks';
+
+export type AllowedChunkMinutes = 15 | 20 | 30 | 45;
+
 export type ProfileRow = {
   id: string;
   display_name: string | null;
@@ -42,6 +48,7 @@ export type PlaylistRow = {
   youtube_playlist_id: string;
   title: string;
   channel_name: string | null;
+  source_type: PlaylistSourceType;
   total_videos: number;
   total_duration_sec: number;
   last_synced_at: string;
@@ -51,6 +58,7 @@ export type PlaylistInsert = {
   youtube_playlist_id: string;
   title: string;
   channel_name?: string | null;
+  source_type?: PlaylistSourceType;
   total_videos: number;
   total_duration_sec: number;
   last_synced_at?: string;
@@ -60,6 +68,7 @@ export type PlaylistUpdate = {
   youtube_playlist_id?: string;
   title?: string;
   channel_name?: string | null;
+  source_type?: PlaylistSourceType;
   total_videos?: number;
   total_duration_sec?: number;
   last_synced_at?: string;
@@ -72,6 +81,8 @@ export type PlaylistVideoRow = {
   title: string;
   position: number;
   duration_sec: number;
+  start_sec: number | null;
+  end_sec: number | null;
 };
 
 export type PlaylistVideoInsert = {
@@ -81,6 +92,8 @@ export type PlaylistVideoInsert = {
   title: string;
   position: number;
   duration_sec: number;
+  start_sec?: number | null;
+  end_sec?: number | null;
 };
 
 export type PlaylistVideoUpdate = {
@@ -90,6 +103,8 @@ export type PlaylistVideoUpdate = {
   title?: string;
   position?: number;
   duration_sec?: number;
+  start_sec?: number | null;
+  end_sec?: number | null;
 };
 
 export type UserPlaylistRow = {

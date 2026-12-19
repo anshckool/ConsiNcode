@@ -1,7 +1,13 @@
 import {
+  buildVideoCacheKey,
   extractPlaylistId,
+  extractVideoId,
   fetchYouTubePlaylist,
+  fetchYouTubeSingleVideo,
+  normalizeChunkMinutes,
   PlaylistNotFoundError,
+  type PlaylistSourceType,
+  type VideoBreakdownMode,
   YouTubeApiError,
 } from "../lib/youtube";
 
@@ -25,8 +31,10 @@ interface PlaylistRow {
   youtube_playlist_id: string;
   title: string;
   channel_name: string | null;
+  source_type?: PlaylistSourceType;
   total_videos: number;
   total_duration_sec: number;
+  last_synced_at?: string;
 }
 
 interface PlaylistVideoRow {
@@ -35,6 +43,8 @@ interface PlaylistVideoRow {
   title: string;
   position: number;
   duration_sec: number;
+  start_sec?: number | null;
+  end_sec?: number | null;
 }
 
 class SupabaseApiError extends Error {
@@ -49,8 +59,9 @@ class SupabaseApiError extends Error {
 
 const SUPABASE_INSERT_BATCH_SIZE = 500;
 const PLAYLIST_SELECT =
-  "youtube_playlist_id,title,channel_name,total_videos,total_duration_sec";
-const VIDEO_SELECT = "id,youtube_video_id,title,position,duration_sec";
+  "youtube_playlist_id,title,channel_name,source_type,total_videos,total_duration_sec,last_synced_at";
+const VIDEO_SELECT = "id,youtube_video_id,title,position,duration_sec,start_sec,end_sec";
+const CHUNK_CACHE_KEY_REGEX = /^vid_[A-Za-z0-9_-]+_\d+m$/;
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -98,23 +109,42 @@ function buildServiceHeaders(serviceRoleKey: string): Record<string, string> {
   };
 }
 
+function inferBreakdownMode(row: PlaylistRow): VideoBreakdownMode | undefined {
+  if (row.source_type === "video" || row.youtube_playlist_id.startsWith("vid_")) {
+    return CHUNK_CACHE_KEY_REGEX.test(row.youtube_playlist_id) ? "chunks" : "chapters";
+  }
+  return undefined;
+}
+
 function formatPlaylistResponse(row: PlaylistRow): {
   youtube_playlist_id: string;
   title: string;
   channel_name: string;
+  source_type: PlaylistSourceType;
   total_videos: number;
   total_duration_sec: number;
+  last_synced_at?: string;
 } {
   return {
     youtube_playlist_id: row.youtube_playlist_id,
     title: row.title,
     channel_name: row.channel_name ?? "",
+    source_type: row.source_type === "video" ? "video" : "playlist",
     total_videos: row.total_videos,
     total_duration_sec: row.total_duration_sec,
+    last_synced_at: row.last_synced_at,
   };
 }
 
-function formatVideosResponse(rows: PlaylistVideoRow[]): PlaylistVideoRow[] {
+function formatVideosResponse(rows: PlaylistVideoRow[]): Array<{
+  id: string;
+  youtube_video_id: string;
+  title: string;
+  position: number;
+  duration_sec: number;
+  start_sec: number | null;
+  end_sec: number | null;
+}> {
   return [...rows]
     .sort((a, b) => a.position - b.position)
     .map((row) => ({
@@ -123,6 +153,8 @@ function formatVideosResponse(rows: PlaylistVideoRow[]): PlaylistVideoRow[] {
       title: row.title,
       position: row.position,
       duration_sec: row.duration_sec,
+      start_sec: row.start_sec ?? null,
+      end_sec: row.end_sec ?? null,
     }));
 }
 
@@ -267,6 +299,7 @@ async function savePlaylistCache(
           youtube_playlist_id: fetched.playlist.youtube_playlist_id,
           title: fetched.playlist.title,
           channel_name: fetched.playlist.channel_name,
+          source_type: fetched.playlist.source_type,
           total_videos: fetched.playlist.total_videos,
           total_duration_sec: fetched.playlist.total_duration_sec,
           last_synced_at: new Date().toISOString(),
@@ -312,6 +345,8 @@ async function savePlaylistCache(
       title: video.title,
       position: video.position,
       duration_sec: video.duration_sec,
+      start_sec: video.start_sec,
+      end_sec: video.end_sec,
     }));
 
     let insertRes: Response;
@@ -370,7 +405,7 @@ export async function onRequest(): Promise<Response> {
   });
 }
 
-/** Handles `POST /api/playlist`: authenticates JWT, checks Supabase cache, or fetches & caches YouTube playlist. */
+/** Handles `POST /api/playlist`: authenticates JWT, checks Supabase cache, or fetches & caches YouTube playlist or single video. */
 export async function onRequestPost(context: PagesContext<Env>): Promise<Response> {
   const { request, env } = context;
 
@@ -405,7 +440,7 @@ export async function onRequestPost(context: PagesContext<Env>): Promise<Respons
       return jsonResponse({ error: "Failed to verify authentication" }, 502);
     }
 
-    // Step 2: Parse JSON body and extract playlist ID via regex.
+    // Step 2: Parse JSON body and detect playlist vs single video URL.
     let body: unknown;
     try {
       body = await request.json();
@@ -413,40 +448,88 @@ export async function onRequestPost(context: PagesContext<Env>): Promise<Respons
       return jsonResponse({ error: "Invalid JSON request body" }, 400);
     }
 
-    const rawUrl =
+    const parsedBody =
       body && typeof body === "object" && !Array.isArray(body)
-        ? (body as { url?: unknown }).url
-        : undefined;
+        ? (body as { url?: unknown; chunkMinutes?: unknown })
+        : {};
+    const rawUrl = parsedBody.url;
     if (typeof rawUrl !== "string") {
       return jsonResponse({ error: "Request body must include a 'url' string" }, 400);
     }
 
-    const playlistId = extractPlaylistId(rawUrl);
-    if (!playlistId) {
-      return jsonResponse({ error: "Invalid YouTube playlist URL" }, 400);
+    const chunkMinutes = normalizeChunkMinutes(parsedBody.chunkMinutes);
+    if (chunkMinutes === null) {
+      return jsonResponse(
+        { error: "chunkMinutes must be one of 15, 20, 30, or 45" },
+        400
+      );
     }
 
-    // Step 3: Return cached playlist immediately if present in Supabase.
-    const cachedResult = await findCachedPlaylist(supabaseUrl, serviceHeaders, playlistId);
-    if (cachedResult) {
+    const playlistId = extractPlaylistId(rawUrl);
+    if (playlistId) {
+      // Existing playlist flow.
+      const cachedResult = await findCachedPlaylist(supabaseUrl, serviceHeaders, playlistId);
+      if (cachedResult) {
+        return jsonResponse({
+          playlist: formatPlaylistResponse(cachedResult.playlist),
+          videos: formatVideosResponse(cachedResult.videos),
+          cached: true,
+        });
+      }
+
+      const fetched = await fetchYouTubePlaylist(playlistId, youtubeApiKey);
+      const saved = await savePlaylistCache(supabaseUrl, serviceHeaders, fetched);
+
       return jsonResponse({
-        playlist: formatPlaylistResponse(cachedResult.playlist),
-        videos: formatVideosResponse(cachedResult.videos),
-        cached: true,
+        playlist: formatPlaylistResponse(saved.playlist),
+        videos: formatVideosResponse(saved.videos),
+        cached: false,
       });
     }
 
-    // Step 4: Fetch playlist metadata, paginated items, and batched durations from YouTube Data API v3.
-    const fetched = await fetchYouTubePlaylist(playlistId, youtubeApiKey);
+    const videoId = extractVideoId(rawUrl);
+    if (!videoId) {
+      return jsonResponse(
+        { error: "Invalid YouTube playlist or video URL" },
+        400
+      );
+    }
 
-    // Step 5: Persist playlist and video rows in Supabase cache.
-    const saved = await savePlaylistCache(supabaseUrl, serviceHeaders, fetched);
+    // Step 3 (Single Video): Check chapter cache first (`vid_${videoId}`), then chunk cache (`vid_${videoId}_${chunkMin}m`).
+    const chapterCacheKey = buildVideoCacheKey(videoId);
+    const cachedChapters = await findCachedPlaylist(supabaseUrl, serviceHeaders, chapterCacheKey);
+    if (cachedChapters) {
+      return jsonResponse({
+        playlist: formatPlaylistResponse(cachedChapters.playlist),
+        videos: formatVideosResponse(cachedChapters.videos),
+        cached: true,
+        breakdownMode: inferBreakdownMode(cachedChapters.playlist) ?? "chapters",
+      });
+    }
 
-    // Step 6: Return freshly fetched and cached payload.
+    const chunkCacheKey = buildVideoCacheKey(videoId, chunkMinutes);
+    const cachedChunks = await findCachedPlaylist(supabaseUrl, serviceHeaders, chunkCacheKey);
+    if (cachedChunks) {
+      return jsonResponse({
+        playlist: formatPlaylistResponse(cachedChunks.playlist),
+        videos: formatVideosResponse(cachedChunks.videos),
+        cached: true,
+        breakdownMode: inferBreakdownMode(cachedChunks.playlist) ?? "chunks",
+      });
+    }
+
+    // Step 4 (Single Video): Fetch metadata + duration via videos.list (1 API unit) and split into chapters or chunks.
+    const fetchedVideo = await fetchYouTubeSingleVideo(videoId, chunkMinutes, youtubeApiKey);
+
+    // Step 5 (Single Video): Persist into shared playlists + playlist_videos tables.
+    const savedVideo = await savePlaylistCache(supabaseUrl, serviceHeaders, fetchedVideo);
+
+    // Step 6 (Single Video): Return freshly fetched and cached payload.
     return jsonResponse({
-      playlist: formatPlaylistResponse(saved.playlist),
-      videos: formatVideosResponse(saved.videos),
+      playlist: formatPlaylistResponse(savedVideo.playlist),
+      videos: formatVideosResponse(savedVideo.videos),
       cached: false,
+      breakdownMode: fetchedVideo.breakdownMode ?? inferBreakdownMode(savedVideo.playlist),
     });
   } catch (error) {
     if (error instanceof PlaylistNotFoundError) {

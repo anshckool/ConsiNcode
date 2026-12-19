@@ -1,17 +1,23 @@
 import { useState, type FormEvent } from 'react';
-import { formatDuration, formatVerboseDuration } from '../lib/analytics';
+import { formatDuration, formatTimestamp, formatVerboseDuration } from '../lib/analytics';
 import type {
   ImportPlaylistResult,
   PreviewPlaylistResult,
   StudyPlanPayload,
 } from '../services/trackerService';
-import type { PlanDailyMode } from '../types/database';
+import type { AllowedChunkMinutes, PlanDailyMode } from '../types/database';
+
+const CHUNK_OPTIONS: readonly AllowedChunkMinutes[] = [15, 20, 30, 45];
 
 interface AddPlaylistModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onPreview: (url: string) => Promise<PreviewPlaylistResult>;
-  onImport: (url: string, initialPlan?: StudyPlanPayload | null) => Promise<ImportPlaylistResult>;
+  onPreview: (url: string, chunkMinutes?: AllowedChunkMinutes) => Promise<PreviewPlaylistResult>;
+  onImport: (
+    url: string,
+    initialPlan?: StudyPlanPayload | null,
+    chunkMinutes?: AllowedChunkMinutes,
+  ) => Promise<ImportPlaylistResult>;
   onImported: (youtubePlaylistId: string) => void;
 }
 
@@ -27,6 +33,7 @@ export function AddPlaylistModal({
   const [isFetching, setIsFetching] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chunkMinutes, setChunkMinutes] = useState<AllowedChunkMinutes>(20);
 
   const [includePlan, setIncludePlan] = useState(true);
   const [timeframeDays, setTimeframeDays] = useState('30');
@@ -40,18 +47,27 @@ export function AddPlaylistModal({
     onClose();
   }
 
-  async function handleFetch() {
+  async function handleFetch(requestedChunk: AllowedChunkMinutes = chunkMinutes) {
     setError(null);
     setIsFetching(true);
     try {
-      const result = await onPreview(url);
+      const result = await onPreview(url, requestedChunk);
       setPreview(result);
     } catch (err) {
       setPreview(null);
-      setError(err instanceof Error ? err.message : 'Failed to fetch playlist.');
+      setError(err instanceof Error ? err.message : 'Failed to fetch playlist or video.');
     } finally {
       setIsFetching(false);
     }
+  }
+
+  async function handleChunkChange(nextChunk: AllowedChunkMinutes) {
+    if (nextChunk === chunkMinutes && preview?.breakdownMode === 'chunks') {
+      return;
+    }
+    setChunkMinutes(nextChunk);
+    if (!url.trim()) return;
+    await handleFetch(nextChunk);
   }
 
   function handleModeSwitch(mode: PlanDailyMode) {
@@ -74,17 +90,21 @@ export function AddPlaylistModal({
           dailyTarget: parsedPace,
         };
       }
-      const imported = await onImport(url, initialPlan);
+      const imported = await onImport(url, initialPlan, chunkMinutes);
       setUrl('');
       setPreview(null);
+      setChunkMinutes(20);
       onImported(imported.playlist.youtube_playlist_id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to import playlist.');
+      setError(err instanceof Error ? err.message : 'Failed to import playlist or video.');
     } finally {
       setIsImporting(false);
     }
   }
 
+  const isSingleVideo = preview?.playlist.source_type === 'video';
+  const breakdownMode = preview?.breakdownMode;
+  const previewCheckpoints = isSingleVideo && preview ? preview.videos.slice(0, 4) : [];
   const avgDurationSec =
     preview && preview.playlist.total_videos > 0
       ? preview.playlist.total_duration_sec / preview.playlist.total_videos
@@ -101,7 +121,7 @@ export function AddPlaylistModal({
         {/* Modal Header */}
         <header className="px-gutter-xl py-gutter-lg border-b border-bp-blue-soft flex items-center justify-between gap-gutter-md">
           <h1 id="modal-title" className="font-headline text-headline-md font-bold text-bp-ink">
-            Add Playlist
+            Add Playlist or Video
           </h1>
           <button
             type="button"
@@ -121,7 +141,7 @@ export function AddPlaylistModal({
             {/* URL Input Row */}
             <div className="flex flex-col gap-gutter-sm">
               <label htmlFor="playlist-url-input" className="font-label text-label-md font-semibold text-bp-ink">
-                YouTube Playlist URL
+                YouTube Playlist or Single Video URL
               </label>
               <div className="flex items-center gap-gutter-sm">
                 <input
@@ -134,7 +154,7 @@ export function AddPlaylistModal({
                     if (preview) setPreview(null);
                     if (error) setError(null);
                   }}
-                  placeholder="https://www.youtube.com/playlist?list=..."
+                  placeholder="https://www.youtube.com/playlist?list=... or /watch?v=..."
                   className="flex-1 min-w-0 px-gutter-md py-gutter-sm bp-input rounded-md text-body-sm placeholder:text-bp-muted focus:outline-none focus:ring-2 focus:ring-bp-blue"
                 />
                 <button
@@ -157,10 +177,10 @@ export function AddPlaylistModal({
               </div>
             ) : null}
 
-            {/* Playlist Preview Box */}
+            {/* Playlist / Single Video Preview Box */}
             {preview ? (
               <section
-                aria-label="Playlist Preview"
+                aria-label={isSingleVideo ? 'Single Video Preview' : 'Playlist Preview'}
                 className="bg-bp-surface-alt border border-bp-blue-soft rounded-md p-gutter-lg flex flex-col gap-gutter-md"
               >
                 <div className="flex items-start justify-between gap-gutter-md">
@@ -168,42 +188,137 @@ export function AddPlaylistModal({
                     <h2 className="font-title text-title-md font-bold text-bp-ink">
                       {preview.playlist.title}
                     </h2>
-                    <p className="font-body text-body-sm text-bp-muted">
+                    <p className="font-body text-body-sm text-bp-muted tabular-nums">
                       {preview.playlist.channel_name || 'YouTube Creator'}
+                      {isSingleVideo
+                        ? ` · ${formatDuration(preview.playlist.total_duration_sec)} total`
+                        : ''}
                     </p>
                   </div>
-                  <span className="font-mono text-label-sm font-semibold uppercase tracking-wider px-gutter-sm py-gutter-xs rounded bg-bp-surface border border-bp-blue text-bp-blue shrink-0">
-                    {preview.cached ? 'Cached' : 'Fetched'}
-                  </span>
+                  <div className="flex items-center gap-gutter-xs shrink-0">
+                    {isSingleVideo ? (
+                      <span className="font-mono text-label-sm font-bold uppercase tracking-wider px-gutter-sm py-gutter-xs rounded bg-bp-surface border border-bp-blue-soft text-bp-ink">
+                        SINGLE VIDEO
+                      </span>
+                    ) : null}
+                    <span className="font-mono text-label-sm font-semibold uppercase tracking-wider px-gutter-sm py-gutter-xs rounded bg-bp-surface border border-bp-blue text-bp-blue">
+                      {preview.cached ? 'Cached' : 'Fetched'}
+                    </span>
+                  </div>
                 </div>
 
-                {/* 3 Tabular Metadata Values */}
-                <div className="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-bp-blue-soft">
-                  <div className="flex flex-col gap-gutter-xs">
-                    <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
-                      Total Videos
-                    </span>
-                    <span className="font-mono text-mono-md font-bold text-bp-ink tabular-nums">
-                      {preview.playlist.total_videos}
-                    </span>
+                {isSingleVideo ? (
+                  <div className="flex flex-col gap-gutter-md pt-gutter-md border-t border-bp-blue-soft">
+                    {breakdownMode === 'chapters' ? (
+                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                        <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-bp-surface border border-bp-green text-bp-green font-mono text-label-sm font-bold tabular-nums">
+                          {preview.videos.length} chapters detected
+                        </span>
+                        <span className="font-body text-body-sm text-bp-muted">
+                          from video description
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                        <span className="font-body text-body-sm text-bp-muted">
+                          No chapters found — split into chunks:
+                        </span>
+                        <div className="flex flex-wrap items-center gap-gutter-sm">
+                          <div
+                            className="flex items-center gap-gutter-xs"
+                            role="group"
+                            aria-label="Chunk duration"
+                          >
+                            {CHUNK_OPTIONS.map((opt) => {
+                              const isActive = chunkMinutes === opt;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  disabled={isFetching}
+                                  aria-pressed={isActive}
+                                  onClick={() => void handleChunkChange(opt)}
+                                  className={`px-gutter-sm py-gutter-xs rounded font-mono text-mono-sm tabular-nums transition-colors duration-state-change disabled:opacity-50 ${
+                                    isActive
+                                      ? 'bg-bp-blue border border-bp-blue text-white font-semibold'
+                                      : 'bg-bp-surface bp-pill text-bp-muted hover:text-bp-ink'
+                                  }`}
+                                >
+                                  {opt}m
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
+                            {isFetching
+                              ? 'Updating...'
+                              : `→ ${preview.videos.length} ${preview.videos.length === 1 ? 'checkpoint' : 'checkpoints'}`}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {previewCheckpoints.length > 0 ? (
+                      <ul
+                        aria-label="Detected chapters preview"
+                        className="max-h-40 overflow-y-auto flex flex-col divide-y divide-bp-blue-soft bg-bp-surface border border-bp-blue-soft rounded-md"
+                      >
+                        {previewCheckpoints.map((cp) => (
+                          <li
+                            key={cp.id || `${cp.position}-${cp.start_sec}`}
+                            className="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm"
+                          >
+                            <div className="flex items-center gap-gutter-sm min-w-0">
+                              <span className="font-mono text-mono-sm font-semibold text-bp-blue tabular-nums shrink-0">
+                                #{String(cp.position).padStart(2, '0')}
+                              </span>
+                              <span className="font-body text-body-sm text-bp-ink truncate">
+                                {cp.title}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-gutter-md shrink-0">
+                              {cp.start_sec != null && cp.end_sec != null ? (
+                                <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
+                                  {formatTimestamp(cp.start_sec)} – {formatTimestamp(cp.end_sec)}
+                                </span>
+                              ) : null}
+                              <span className="font-mono text-mono-sm font-semibold text-bp-ink tabular-nums w-12 text-right">
+                                {formatDuration(cp.duration_sec)}
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </div>
-                  <div className="flex flex-col gap-gutter-xs">
-                    <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
-                      Total Duration
-                    </span>
-                    <span className="font-mono text-mono-md font-bold text-bp-ink tabular-nums">
-                      {formatDuration(preview.playlist.total_duration_sec)}
-                    </span>
+                ) : (
+                  <div className="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-bp-blue-soft">
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
+                        Total Videos
+                      </span>
+                      <span className="font-mono text-mono-md font-bold text-bp-ink tabular-nums">
+                        {preview.playlist.total_videos}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
+                        Total Duration
+                      </span>
+                      <span className="font-mono text-mono-md font-bold text-bp-ink tabular-nums">
+                        {formatDuration(preview.playlist.total_duration_sec)}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
+                        Avg Video Length
+                      </span>
+                      <span className="font-mono text-mono-md font-bold text-bp-ink tabular-nums">
+                        {formatVerboseDuration(avgDurationSec)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-gutter-xs">
-                    <span className="font-mono text-label-sm uppercase tracking-wider text-bp-muted font-semibold">
-                      Avg Video Length
-                    </span>
-                    <span className="font-mono text-mono-md font-bold text-bp-ink tabular-nums">
-                      {formatVerboseDuration(avgDurationSec)}
-                    </span>
-                  </div>
-                </div>
+                )}
               </section>
             ) : null}
 
@@ -309,10 +424,14 @@ export function AddPlaylistModal({
             </button>
             <button
               type="submit"
-              disabled={isImporting || !url.trim()}
+              disabled={isImporting || isFetching || !url.trim()}
               className="px-gutter-lg py-gutter-sm rounded-md bg-bp-blue text-white bp-btn font-mono text-mono-sm font-semibold disabled:opacity-50"
             >
-              {isImporting ? 'Importing...' : 'Import Playlist'}
+              {isImporting
+                ? 'Importing...'
+                : isSingleVideo
+                  ? 'Import as Checkpoints'
+                  : 'Import Playlist'}
             </button>
           </footer>
         </form>

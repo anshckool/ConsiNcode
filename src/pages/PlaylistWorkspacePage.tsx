@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { formatDuration, formatVerboseDuration } from '../lib/analytics';
+import { formatDuration, formatTimestamp, formatVerboseDuration } from '../lib/analytics';
 import { formatMonthDay } from '../lib/streakProtection';
 import type { EnrichedUserPlaylist } from '../hooks/useTrackerData';
 import { PaceFlowChart } from '../components/PaceFlowChart';
@@ -75,6 +75,7 @@ export function PlaylistWorkspacePage({
 
   const pct = analytics.completionPercent;
   const dashOffset = RING_CIRCUMFERENCE * (1 - pct / 100);
+  const isSingleVideo = playlist?.source_type === 'video';
   const isCompleted =
     analytics.totalVideos > 0 && analytics.completedCount >= analytics.totalVideos;
   const completedDateLabel = formatMonthDay(paceFlow.completionDate);
@@ -129,10 +130,17 @@ export function PlaylistWorkspacePage({
               </p>
             </div>
 
-            {/* 3 Brutalist Pill Badges */}
+            {/* Brutalist Pill Badges */}
             <div className="flex flex-wrap items-center gap-gutter-sm">
+              {isSingleVideo ? (
+                <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-ink font-mono text-mono-sm font-semibold">
+                  Single Video
+                </span>
+              ) : null}
               <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-ink font-mono text-mono-sm font-semibold tabular-nums">
-                {analytics.totalVideos} Videos
+                {isSingleVideo
+                  ? `${analytics.totalVideos} ${analytics.totalVideos === 1 ? 'Chapter' : 'Chapters'}`
+                  : `${analytics.totalVideos} Videos`}
               </span>
               <span className="inline-flex items-center px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-ink font-mono text-mono-sm font-semibold tabular-nums">
                 {formatDuration(analytics.adjustedTotalSec)}
@@ -209,9 +217,14 @@ export function PlaylistWorkspacePage({
             {videos.map((video) => {
               const checked = completedVideoIds.has(video.id);
               const seqLabel = `#${String(video.position).padStart(2, '0')}`;
-              const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(
-                video.youtube_video_id,
-              )}&list=${encodeURIComponent(targetId)}`;
+              const hasTimestampRange = video.start_sec != null && video.end_sec != null;
+              const watchUrl = hasTimestampRange
+                ? `https://www.youtube.com/watch?v=${encodeURIComponent(
+                    video.youtube_video_id,
+                  )}&t=${video.start_sec}s`
+                : `https://www.youtube.com/watch?v=${encodeURIComponent(
+                    video.youtube_video_id,
+                  )}&list=${encodeURIComponent(targetId)}`;
 
               return (
                 <li
@@ -259,14 +272,23 @@ export function PlaylistWorkspacePage({
                     </span>
                   </div>
                   <div className="flex items-center gap-gutter-md shrink-0">
-                    <span className="font-mono text-mono-sm tabular-nums text-bp-muted">
+                    {hasTimestampRange ? (
+                      <span className="px-gutter-sm py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded font-mono text-mono-sm text-bp-muted tabular-nums">
+                        {formatTimestamp(video.start_sec!)} – {formatTimestamp(video.end_sec!)}
+                      </span>
+                    ) : null}
+                    <span className="font-mono text-mono-sm tabular-nums text-bp-muted w-12 text-right">
                       {formatDuration(video.duration_sec)}
                     </span>
                     <a
                       href={watchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open video ${seqLabel} on YouTube`}
+                      aria-label={
+                        hasTimestampRange
+                          ? `Jump to ${seqLabel} on YouTube`
+                          : `Open video ${seqLabel} on YouTube`
+                      }
                       className="text-bp-muted hover:text-bp-red transition-colors duration-state-change inline-flex items-center"
                     >
                       <span className="material-symbols-outlined icon-sm" aria-hidden="true">
@@ -416,11 +438,19 @@ export function PlaylistWorkspacePage({
                 Remaining Checkpoints
               </dt>
               <dd className="font-mono text-mono-md font-semibold text-bp-ink tabular-nums">
-                {isCompleted ? '0 videos' : `${analytics.remainingCount} videos`}
+                {isCompleted
+                  ? isSingleVideo
+                    ? '0 chapters'
+                    : '0 videos'
+                  : isSingleVideo
+                    ? `${analytics.remainingCount} chapters`
+                    : `${analytics.remainingCount} videos`}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-gutter-md">
-              <dt className="font-body text-body-sm text-bp-muted">Average Video Length</dt>
+              <dt className="font-body text-body-sm text-bp-muted">
+                {isSingleVideo ? 'Average Chapter Length' : 'Average Video Length'}
+              </dt>
               <dd className="font-mono text-mono-md font-semibold text-bp-ink tabular-nums">
                 {formatVerboseDuration(analytics.averageVideoSec)}
               </dd>

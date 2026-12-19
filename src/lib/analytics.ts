@@ -203,6 +203,19 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 /**
+ * Formats seconds as a chapter timestamp (`MM:SS` under 1 hour, `H:MM:SS` at 1 hour+).
+ */
+export function formatTimestamp(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(Number.isFinite(totalSeconds) ? totalSeconds : 0));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/**
  * Formats seconds into human-readable breakdown labels (e.g., "42h 15m", "19m 21s", "45s").
  */
 export function formatVerboseDuration(totalSeconds: number): string {
