@@ -158,7 +158,7 @@ export function GroupDetailPage({
       <main className="p-page-margin">
         <div className="bp-card rounded-md p-gutter-xl flex items-center gap-gutter-md">
           <span className="w-2.5 h-2.5 rounded-full bg-bp-blue shrink-0" aria-hidden="true" />
-          <span className="font-body text-body-sm text-bp-muted">
+          <span className="font-body text-body-sm text-on-surface-muted">
             Joining study group and loading leaderboard...
           </span>
         </div>
@@ -173,7 +173,7 @@ export function GroupDetailPage({
           <button
             type="button"
             onClick={() => onNavigate('/groups')}
-            className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-bp-muted hover:text-bp-ink"
+            className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-muted hover:text-on-surface"
           >
             <span aria-hidden="true">←</span>
             <span>Back to Study Groups</span>
@@ -181,10 +181,10 @@ export function GroupDetailPage({
         </div>
         <div
           role="alert"
-          className="bg-bp-surface border border-bp-red rounded-lg p-gutter-xl flex flex-col gap-gutter-sm"
+          className="bg-surface border border-red-500 rounded-lg p-gutter-xl flex flex-col gap-gutter-sm"
         >
-          <h2 className="font-title text-title-md text-bp-ink">Unable to open study group</h2>
-          <p className="font-body text-body-sm text-bp-muted">{error}</p>
+          <h2 className="font-title text-title-md text-on-surface">Unable to open study group</h2>
+          <p className="font-body text-body-sm text-on-surface-muted">{error}</p>
         </div>
       </main>
     );
@@ -199,7 +199,7 @@ export function GroupDetailPage({
         <button
           type="button"
           onClick={() => onNavigate('/groups')}
-          className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-bp-muted hover:text-bp-ink transition-colors duration-state-change"
+          className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change"
         >
           <span aria-hidden="true">←</span>
           <span>Back to Study Groups</span>
@@ -208,7 +208,7 @@ export function GroupDetailPage({
         <button
           type="button"
           onClick={() => void handleLeave()}
-          className="font-label text-label-md text-bp-muted hover:text-bp-red transition-colors duration-state-change"
+          className="font-label text-label-md text-on-surface-muted hover:text-red-400 transition-colors duration-state-change"
         >
           Leave Group
         </button>
@@ -217,7 +217,7 @@ export function GroupDetailPage({
       {error ? (
         <div
           role="alert"
-          className="bg-bp-surface-alt border border-bp-red rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-bp-ink"
+          className="bg-surface-elevated border border-red-500 rounded-md px-gutter-lg py-gutter-sm font-body text-body-sm text-on-surface"
         >
           {error}
         </div>
@@ -231,36 +231,36 @@ export function GroupDetailPage({
         <div className="flex flex-wrap items-start justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs min-w-0">
             <div className="flex flex-wrap items-center gap-gutter-md">
-              <h2 className="font-headline text-headline-lg text-bp-ink leading-tight">
+              <h2 className="font-headline text-headline-lg text-on-surface leading-tight">
                 {group.name}
               </h2>
-              <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-muted">
+              <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface-muted">
                 /{group.slug}
               </span>
             </div>
-            <p className="font-body text-body-md text-bp-muted">
+            <p className="font-body text-body-md text-on-surface-muted">
               {group.playlist_title}
               {group.playlist_channel ? ` • ${group.playlist_channel}` : ''}
             </p>
           </div>
 
           {groupPaceFlow?.target_start_date && groupPaceFlow?.target_end_date ? (
-            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink tabular-nums shrink-0">
+            <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface tabular-nums shrink-0">
               Group Goal: {formatShortMonthDay(groupPaceFlow.target_start_date)} →{' '}
               {formatShortMonthDay(groupPaceFlow.target_end_date)}
             </span>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-gutter-lg pt-gutter-md border-t border-bp-blue-soft">
+        <div className="flex flex-wrap items-center justify-between gap-gutter-lg pt-gutter-md border-t border-bp-border-soft">
           <div className="flex flex-wrap items-center gap-gutter-sm">
-            <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink tabular-nums">
+            <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface tabular-nums">
               {group.total_videos} Videos
             </span>
-            <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink tabular-nums">
+            <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface tabular-nums">
               {formatDurationHM(group.total_duration_sec)}
             </span>
-            <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink tabular-nums">
+            <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface tabular-nums">
               {group.member_count} {group.member_count === 1 ? 'Member' : 'Members'}
             </span>
           </div>
@@ -280,7 +280,7 @@ export function GroupDetailPage({
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="px-gutter-lg py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-label text-label-md text-bp-ink hover:border-bp-blue-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
+              className="px-gutter-lg py-gutter-sm bg-surface-elevated border border-bp-border-soft rounded-md font-label text-label-md text-on-surface hover:border-bp-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
             >
               {copiedInvite ? 'Copied Invite Link' : 'Copy Invite Link'}
             </button>
@@ -288,17 +288,17 @@ export function GroupDetailPage({
             <button
               type="button"
               onClick={() => onOpenInviteFriends(group)}
-              className="px-gutter-lg py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-label text-label-md text-bp-ink hover:border-bp-blue-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
+              className="px-gutter-lg py-gutter-sm bg-surface-elevated border border-bp-border-soft rounded-md font-label text-label-md text-on-surface hover:border-bp-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue"
             >
               + Invite Friends
             </button>
 
-            <span className="font-mono text-mono-sm px-gutter-md py-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink tabular-nums">
+            <span className="font-mono text-mono-sm px-gutter-md py-gutter-sm bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface tabular-nums">
               {group.join_code}
             </span>
 
             <div className="flex items-center gap-gutter-sm pl-gutter-xs">
-              <span className="font-label text-label-md text-bp-muted">
+              <span className="font-label text-label-md text-on-surface-muted">
                 Anonymous Mode: {group.is_anonymous ? 'On' : 'Off'}
               </span>
               <button
@@ -309,8 +309,8 @@ export function GroupDetailPage({
                 onClick={() => void onToggleAnonymous(group.id, !group.is_anonymous)}
                 className={`w-10 h-6 rounded-full border p-0.5 flex items-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue ${
                   group.is_anonymous
-                    ? 'bg-bp-blue border-bp-red'
-                    : 'bg-bp-surface-alt border-bp-blue-soft'
+                    ? 'bg-bp-blue border-red-500'
+                    : 'bg-surface-elevated border-bp-border-soft'
                 }`}
               >
                 <span
@@ -340,19 +340,19 @@ export function GroupDetailPage({
         aria-label="Playlist Leaderboard"
         className="bp-card rounded-md overflow-hidden"
       >
-        <header className="px-gutter-xl py-gutter-lg border-b border-bp-blue-soft flex items-center justify-between gap-gutter-md">
-          <h3 className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+        <header className="px-gutter-xl py-gutter-lg border-b border-bp-border-soft flex items-center justify-between gap-gutter-md">
+          <h3 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
             PLAYLIST LEADERBOARD
           </h3>
-          <span className="font-body text-body-sm text-bp-muted">
+          <span className="font-body text-body-sm text-on-surface-muted">
             Ranked by watch-time %
           </span>
         </header>
 
         {/* Mobile Stacked Leaderboard Cards */}
-        <div className="md:hidden divide-y divide-bp-blue-soft tabular-nums">
+        <div className="md:hidden divide-y divide-bp-border-soft tabular-nums">
           {leaderboard.length === 0 ? (
-            <div className="px-gutter-xl py-gutter-xl font-body text-body-sm text-bp-muted text-center">
+            <div className="px-gutter-xl py-gutter-xl font-body text-body-sm text-on-surface-muted text-center">
               {isJoiningOrLoading ? 'Loading leaderboard...' : 'No members found yet.'}
             </div>
           ) : (
@@ -385,22 +385,22 @@ export function GroupDetailPage({
                   }}
                   className={`p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bp-blue ${
                     isSpotlighted
-                      ? 'bg-bp-surface-alt border-l-2 border-l-primary'
+                      ? 'bg-surface-elevated border-l-2 border-l-primary'
                       : row.is_current_user
-                        ? 'bg-bp-surface-alt/40'
-                        : 'hover:bg-bp-surface-alt/60'
+                        ? 'bg-surface-elevated/40'
+                        : 'hover:bg-surface-elevated/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-gutter-md">
                     <div className="flex items-center gap-gutter-sm min-w-0">
                       <span
                         className={`font-mono text-mono-md shrink-0 ${
-                          rankHighlight ? 'text-bp-red' : 'text-bp-muted'
+                          rankHighlight ? 'text-red-400' : 'text-on-surface-muted'
                         }`}
                       >
                         #{row.rank}
                       </span>
-                      <span className="font-body text-body-md text-bp-ink truncate">
+                      <span className="font-body text-body-md text-on-surface truncate">
                         {isHiddenOther
                           ? maskedName
                           : row.is_current_user
@@ -410,7 +410,7 @@ export function GroupDetailPage({
                             : row.display_name}
                       </span>
                       {row.is_current_user ? (
-                        <span className="font-label text-label-sm px-gutter-xs py-0.5 rounded bg-bp-surface-alt border border-bp-red text-bp-red shrink-0">
+                        <span className="font-label text-label-sm px-gutter-xs py-0.5 rounded bg-surface-elevated border border-red-500 text-red-400 shrink-0">
                           You
                         </span>
                       ) : null}
@@ -418,24 +418,24 @@ export function GroupDetailPage({
                     <span
                       className={`font-mono text-mono-sm shrink-0 ${
                         isDone
-                          ? 'text-bp-green'
+                          ? 'text-success'
                           : row.is_current_user
-                            ? 'text-bp-red'
-                            : 'text-bp-ink'
+                            ? 'text-red-400'
+                            : 'text-on-surface'
                       }`}
                     >
                       {pct}%
                     </span>
                   </div>
 
-                  <div className="h-1.5 bg-bp-surface-alt rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-surface-elevated rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${isDone ? 'bg-bp-green' : 'bg-bp-blue'}`}
+                      className={`h-full rounded-full ${isDone ? 'bg-success' : 'bg-bp-blue'}`}
                       style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between font-mono text-mono-sm text-bp-muted">
+                  <div className="flex items-center justify-between font-mono text-mono-sm text-on-surface-muted">
                     <span>
                       {row.videos_completed} / {row.total_videos} videos
                     </span>
@@ -453,51 +453,51 @@ export function GroupDetailPage({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-bp-blue-soft bg-bp-surface-alt">
+              <tr className="border-b border-bp-border-soft bg-surface-elevated">
                 <th
                   scope="col"
-                  className="px-gutter-xl py-gutter-md font-label text-label-sm uppercase tracking-wider text-bp-muted w-20"
+                  className="px-gutter-xl py-gutter-md font-label text-label-sm uppercase tracking-wider text-on-surface-muted w-20"
                 >
                   RANK
                 </th>
                 <th
                   scope="col"
-                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-bp-muted"
+                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-on-surface-muted"
                 >
                   MEMBER
                 </th>
                 <th
                   scope="col"
-                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-bp-muted w-64"
+                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-on-surface-muted w-64"
                 >
                   PROGRESS
                 </th>
                 <th
                   scope="col"
-                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-bp-muted w-32"
+                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-on-surface-muted w-32"
                 >
                   VIDEOS
                 </th>
                 <th
                   scope="col"
-                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-bp-muted w-36"
+                  className="px-gutter-lg py-gutter-md font-label text-label-sm uppercase tracking-wider text-on-surface-muted w-36"
                 >
                   TIME WATCHED
                 </th>
                 <th
                   scope="col"
-                  className="px-gutter-xl py-gutter-md font-label text-label-sm uppercase tracking-wider text-bp-muted text-right w-24"
+                  className="px-gutter-xl py-gutter-md font-label text-label-sm uppercase tracking-wider text-on-surface-muted text-right w-24"
                 >
                   STREAK
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-bp-blue-soft tabular-nums">
+            <tbody className="divide-y divide-bp-border-soft tabular-nums">
               {leaderboard.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-gutter-xl py-gutter-xl font-body text-body-sm text-bp-muted text-center"
+                    className="px-gutter-xl py-gutter-xl font-body text-body-sm text-on-surface-muted text-center"
                   >
                     {isJoiningOrLoading ? 'Loading leaderboard...' : 'No members found yet.'}
                   </td>
@@ -524,15 +524,15 @@ export function GroupDetailPage({
                       }
                       className={`cursor-pointer transition-colors duration-state-change ${
                         isSpotlighted
-                          ? 'bg-bp-surface-alt'
+                          ? 'bg-surface-elevated'
                           : row.is_current_user
-                            ? 'bg-bp-surface-alt hover:bg-bp-surface-alt'
-                            : 'hover:bg-bp-surface-alt/60'
+                            ? 'bg-surface-elevated hover:bg-surface-elevated'
+                            : 'hover:bg-surface-elevated/60'
                       }`}
                     >
                       <td
                         className={`px-gutter-xl py-gutter-lg font-mono text-mono-md ${
-                          rankHighlight ? 'text-bp-red' : 'text-bp-muted'
+                          rankHighlight ? 'text-red-400' : 'text-on-surface-muted'
                         }`}
                       >
                         #{row.rank}
@@ -541,7 +541,7 @@ export function GroupDetailPage({
                         <div className="flex items-center gap-gutter-md">
                           {isHiddenOther ? (
                             <span
-                              className="w-7 h-7 rounded-full bg-bp-surface-alt border border-bp-blue-soft inline-flex items-center justify-center font-label text-label-sm text-bp-muted shrink-0"
+                              className="w-7 h-7 rounded-full bg-surface-elevated border border-bp-border-soft inline-flex items-center justify-center font-label text-label-sm text-on-surface-muted shrink-0"
                               aria-hidden="true"
                             >
                               ?
@@ -551,15 +551,15 @@ export function GroupDetailPage({
                               src={row.avatar_url}
                               alt={row.display_name}
                               className={`w-7 h-7 rounded-full border object-cover shrink-0 ${
-                                row.is_current_user ? 'border-bp-red' : 'border-bp-blue-soft'
+                                row.is_current_user ? 'border-red-500' : 'border-bp-border-soft'
                               }`}
                             />
                           ) : (
                             <span
-                              className={`w-7 h-7 rounded-full bg-bp-surface-alt border inline-flex items-center justify-center font-label text-label-sm shrink-0 ${
+                              className={`w-7 h-7 rounded-full bg-surface-elevated border inline-flex items-center justify-center font-label text-label-sm shrink-0 ${
                                 row.is_current_user
-                                  ? 'border-bp-red text-bp-red'
-                                  : 'border-bp-blue-soft text-bp-ink'
+                                  ? 'border-red-500 text-red-400'
+                                  : 'border-bp-border-soft text-on-surface'
                               }`}
                               aria-hidden="true"
                             >
@@ -568,15 +568,15 @@ export function GroupDetailPage({
                           )}
 
                           {isHiddenOther ? (
-                            <span className="font-body text-body-md text-bp-muted">
+                            <span className="font-body text-body-md text-on-surface-muted">
                               {maskedName}
                             </span>
                           ) : row.is_current_user ? (
                             <>
-                              <span className="font-body text-body-md text-bp-ink">
+                              <span className="font-body text-body-md text-on-surface">
                                 {row.is_anonymous ? `${row.display_name} (Hidden)` : row.display_name}
                               </span>
-                              <span className="font-label text-label-sm px-gutter-sm py-0.5 rounded bg-bp-surface-alt border border-bp-red text-bp-red">
+                              <span className="font-label text-label-sm px-gutter-sm py-0.5 rounded bg-surface-elevated border border-red-500 text-red-400">
                                 (You)
                               </span>
                             </>
@@ -587,7 +587,7 @@ export function GroupDetailPage({
                                 e.stopPropagation();
                                 onNavigate(`/friends/${encodeURIComponent(row.user_id)}`);
                               }}
-                              className="font-body text-body-md text-bp-ink hover:text-bp-red transition-colors duration-state-change text-left"
+                              className="font-body text-body-md text-on-surface hover:text-red-400 transition-colors duration-state-change text-left"
                             >
                               {row.display_name}
                             </button>
@@ -596,10 +596,10 @@ export function GroupDetailPage({
                       </td>
                       <td className="px-gutter-lg py-gutter-lg">
                         <div className="flex items-center gap-gutter-md">
-                          <div className="flex-1 h-1.5 bg-bp-surface-alt rounded-full overflow-hidden">
+                          <div className="flex-1 h-1.5 bg-surface-elevated rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full ${
-                                isDone ? 'bg-bp-green' : 'bg-bp-blue'
+                                isDone ? 'bg-success' : 'bg-bp-blue'
                               }`}
                               style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                             />
@@ -607,25 +607,25 @@ export function GroupDetailPage({
                           <span
                             className={`font-mono text-mono-sm w-10 text-right ${
                               isDone
-                                ? 'text-bp-green'
+                                ? 'text-success'
                                 : row.is_current_user
-                                  ? 'text-bp-red'
-                                  : 'text-bp-ink'
+                                  ? 'text-red-400'
+                                  : 'text-on-surface'
                             }`}
                           >
                             {pct}%
                           </span>
                         </div>
                       </td>
-                      <td className="px-gutter-lg py-gutter-lg font-mono text-mono-sm text-bp-ink">
+                      <td className="px-gutter-lg py-gutter-lg font-mono text-mono-sm text-on-surface">
                         {row.videos_completed} / {row.total_videos}
                       </td>
-                      <td className="px-gutter-lg py-gutter-lg font-mono text-mono-sm text-bp-ink">
+                      <td className="px-gutter-lg py-gutter-lg font-mono text-mono-sm text-on-surface">
                         {formatDurationHM(row.watched_sec)}
                       </td>
                       <td
                         className={`px-gutter-xl py-gutter-lg font-mono text-mono-sm text-right ${
-                          row.is_current_user ? 'text-bp-red' : 'text-bp-muted'
+                          row.is_current_user ? 'text-red-400' : 'text-on-surface-muted'
                         }`}
                       >
                         {row.current_streak}d

@@ -61,34 +61,34 @@ const STATUS_STYLE: Record<
   }
 > = {
   ahead: {
-    color: '#92400E',
-    textClass: 'text-bp-amber',
-    badgeClass: 'bg-bp-amber text-white bp-pill',
+    color: '#FACC15',
+    textClass: 'text-primary',
+    badgeClass: 'bg-primary text-on-primary bp-pill',
   },
   on_track: {
-    color: '#111111',
-    textClass: 'text-bp-ink',
-    badgeClass: 'bg-bp-surface text-bp-ink bp-pill',
+    color: '#93C5FD',
+    textClass: 'text-on-surface',
+    badgeClass: 'bg-surface text-on-surface bp-pill',
   },
   behind: {
-    color: '#B91C1C',
-    textClass: 'text-bp-red',
+    color: '#F87171',
+    textClass: 'text-red-400',
     badgeClass: 'bg-bp-blue text-white bp-pill',
   },
   completed_early: {
-    color: '#047857',
-    textClass: 'text-bp-green',
-    badgeClass: 'bg-bp-green text-white bp-pill',
+    color: '#22C55E',
+    textClass: 'text-success',
+    badgeClass: 'bg-success text-on-success bp-pill',
   },
   completed_on_time: {
-    color: '#047857',
-    textClass: 'text-bp-green',
-    badgeClass: 'bg-bp-green text-white bp-pill',
+    color: '#22C55E',
+    textClass: 'text-success',
+    badgeClass: 'bg-success text-on-success bp-pill',
   },
   completed_late: {
-    color: '#92400E',
-    textClass: 'text-bp-amber',
-    badgeClass: 'bg-bp-amber text-white bp-pill',
+    color: '#FACC15',
+    textClass: 'text-primary',
+    badgeClass: 'bg-primary text-on-primary bp-pill',
   },
 };
 
@@ -515,7 +515,7 @@ export function PaceFlowChart({
   const badgeLabel = getTvaBadgeLabel(paceFlow);
   const badgeClass = paceFlow.hasPlan
     ? statusMeta.badgeClass
-    : 'bg-bp-surface-alt border border-bp-blue-soft text-bp-muted';
+    : 'bg-surface-elevated border border-bp-border-soft text-on-surface-muted';
 
   const unitPlural = paceFlow.unit === 'minutes' ? 'MINS' : 'VIDEOS';
   const unitSingular = paceFlow.unit === 'minutes' ? 'MIN' : 'VIDEO';
@@ -571,14 +571,14 @@ export function PaceFlowChart({
   const monitorViewport = (
     <div
       ref={monitorRef}
-      className="relative w-full bg-bp-surface border border-bp-blue-soft rounded-md overflow-hidden"
+      className="relative w-full bg-surface border border-bp-border-soft rounded-md overflow-hidden"
     >
       {/* Interactive Hover Tooltip */}
       {activeHovered && tooltipPos ? (
         <div
           ref={tooltipRef}
           style={{ left: `${tooltipPos.left}px`, top: `${tooltipPos.top}px` }}
-          className="pointer-events-none absolute z-20 px-2.5 py-1.5 rounded bg-bp-surface border border-bp-blue-soft text-bp-ink font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap shadow-[2px_2px_0px_#111111]"
+          className="pointer-events-none absolute z-20 px-2.5 py-1.5 rounded bg-surface border border-bp-border-soft text-on-surface font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap shadow-[2px_2px_0px_#090B10]"
         >
           {(() => {
             const pt = activeHovered.point;
@@ -595,13 +595,13 @@ export function PaceFlowChart({
             const dayText = formatTooltipDayLabel(pt.date, isTodayPoint, isFinishedPoint);
             const unitShort = paceFlow.unit === 'minutes' ? 'm' : '';
             const varianceInfo = isFinishedPoint
-              ? { label: 'SEALED', color: '#047857' }
+              ? { label: 'SEALED', color: '#22C55E' }
               : getTooltipVarianceLabel(pt.deviation, paceFlow.unit);
             return (
               <>
-                <span className="text-bp-ink">{dayText}</span>
+                <span className="text-on-surface">{dayText}</span>
                 {' · '}
-                <span className="text-bp-muted">
+                <span className="text-on-surface-muted">
                   IDEAL {formatPaceNumber(pt.ideal)}
                   {unitShort} / ACTUAL {formatPaceNumber(pt.actual)}
                   {unitShort}
@@ -726,19 +726,19 @@ export function PaceFlowChart({
           </defs>
 
           {/* Top Yellowline Threshold Band */}
-          <rect x={0} y={0} width={svgWidth} height={bandHeight} fill="#FEF3C7" />
+          <rect x={0} y={0} width={svgWidth} height={bandHeight} fill="#FACC15" fillOpacity={0.08} />
           <line
             x1={0}
             y1={bandHeight}
             x2={svgWidth}
             y2={bandHeight}
-            stroke="#D97706"
+            stroke="#FACC15"
             strokeWidth={1.5}
           />
           <text
             x={16}
             y={isCompact ? 12 : 14}
-            fill="#92400E"
+            fill="#FCD34D"
             fontSize={isCompact ? 8 : 10}
             fontWeight="700"
             fontFamily="Spline Sans Mono, monospace"
@@ -753,20 +753,21 @@ export function PaceFlowChart({
             y={svgHeight - bandHeight}
             width={svgWidth}
             height={bandHeight}
-            fill="#FEE2E2"
+            fill="#7F1D1D"
+            fillOpacity={0.28}
           />
           <line
             x1={0}
             y1={svgHeight - bandHeight}
             x2={svgWidth}
             y2={svgHeight - bandHeight}
-            stroke="#DC2626"
+            stroke="#EF4444"
             strokeWidth={1.5}
           />
           <text
             x={16}
             y={svgHeight - (isCompact ? 6 : 7)}
-            fill="#991B1B"
+            fill="#FCA5A5"
             fontSize={isCompact ? 8 : 10}
             fontWeight="700"
             fontFamily="Spline Sans Mono, monospace"
@@ -781,7 +782,7 @@ export function PaceFlowChart({
             y1={bandHeight}
             x2={xStart}
             y2={svgHeight - bandHeight}
-            stroke="#DBEAFE"
+            stroke="#1E3A8A"
             strokeWidth={1}
           />
           {quarterTicks.map((tickX) => (
@@ -791,7 +792,7 @@ export function PaceFlowChart({
               y1={bandHeight}
               x2={tickX}
               y2={svgHeight - bandHeight}
-              stroke="#DBEAFE"
+              stroke="#1E3A8A"
               strokeWidth={1}
               strokeDasharray="2 4"
             />
@@ -801,8 +802,8 @@ export function PaceFlowChart({
             y1={bandHeight}
             x2={todayX}
             y2={svgHeight - bandHeight}
-            stroke="#D97706"
-            strokeOpacity={0.3}
+            stroke="#FACC15"
+            strokeOpacity={0.35}
             strokeWidth={1}
             strokeDasharray="3 3"
           />
@@ -811,7 +812,7 @@ export function PaceFlowChart({
             y1={bandHeight}
             x2={xEnd}
             y2={svgHeight - bandHeight}
-            stroke="#1E1E22"
+            stroke="#3B82F6"
             strokeWidth={1}
           />
 
@@ -987,7 +988,7 @@ export function PaceFlowChart({
               <path
                 d={sacredWavePath}
                 fill="none"
-                stroke="#111111"
+                stroke="#93C5FD"
                 strokeWidth={isCompact ? 1.75 : 2}
                 strokeDasharray="5 5"
               />
@@ -999,7 +1000,7 @@ export function PaceFlowChart({
                   y1={baselineY - (isCompact ? 11 : 14)}
                   x2={todayX}
                   y2={baselineY + (isCompact ? 11 : 14)}
-                  stroke="#111111"
+                  stroke="#F3F0F2"
                   strokeWidth={1.75}
                 />
                 <line
@@ -1007,14 +1008,14 @@ export function PaceFlowChart({
                   y1={baselineY}
                   x2={todayX + 5}
                   y2={baselineY}
-                  stroke="#111111"
+                  stroke="#F3F0F2"
                   strokeWidth={1.5}
                 />
-                <circle cx={todayX} cy={baselineY} r={2.5} fill="#111111" />
+                <circle cx={todayX} cy={baselineY} r={2.5} fill="#F3F0F2" />
                 <text
                   x={todayLabelX}
                   y={todayLabelY}
-                  fill="#111111"
+                  fill="#F3F0F2"
                   fontSize={isCompact ? 8 : 9}
                   fontWeight="700"
                   fontFamily="Spline Sans Mono, monospace"
@@ -1035,7 +1036,7 @@ export function PaceFlowChart({
                       key={`run-${idx}`}
                       d={d}
                       fill="none"
-                      stroke="#111111"
+                      stroke="#93C5FD"
                       strokeWidth={isCompact ? 2 : 2.5}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1048,7 +1049,7 @@ export function PaceFlowChart({
                     key={`run-${idx}`}
                     d={d}
                     fill="none"
-                    stroke={isAhead ? '#047857' : '#B91C1C'}
+                    stroke={isAhead ? '#22C55E' : '#EF4444'}
                     strokeWidth={isCompact ? 2.5 : 3}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1147,23 +1148,23 @@ export function PaceFlowChart({
     <div className="flex flex-wrap items-center gap-gutter-md">
       {isSealedCompletion ? (
         <>
-          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-bp-muted">
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-on-surface-muted">
             <span className="inline-block w-3 h-0.5 bg-brutal-ink" /> BASELINE
           </span>
-          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-bp-green font-semibold">
-            <span className="inline-block w-3 h-0.5 bg-bp-green" /> SEALED
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-success font-semibold">
+            <span className="inline-block w-3 h-0.5 bg-success" /> SEALED
           </span>
         </>
       ) : (
         <>
-          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-bp-ink font-semibold">
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-on-surface font-semibold">
             <span className="inline-block w-3 h-0.5 bg-brutal-ink" /> IDEAL
           </span>
-          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-bp-green font-semibold">
-            <span className="inline-block w-3 h-0.5 bg-bp-green" /> AHEAD
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-success font-semibold">
+            <span className="inline-block w-3 h-0.5 bg-success" /> AHEAD
           </span>
-          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-bp-red font-semibold">
-            <span className="inline-block w-3 h-0.5 bg-bp-red" /> BEHIND
+          <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-red-400 font-semibold">
+            <span className="inline-block w-3 h-0.5 bg-red-600" /> BEHIND
           </span>
         </>
       )}
@@ -1180,18 +1181,18 @@ export function PaceFlowChart({
     paceFlow.totalDaysTaken === 1 ? '1 day' : `${paceFlow.totalDaysTaken ?? 1} days`;
   const completionFooter = (
     <div
-      className={`flex flex-wrap items-center justify-between gap-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md font-mono tabular-nums ${
+      className={`flex flex-wrap items-center justify-between gap-gutter-sm bg-surface-elevated border border-bp-border-soft rounded-md font-mono tabular-nums ${
         isCompact ? 'px-gutter-md py-gutter-xs text-[11px]' : 'px-gutter-lg py-gutter-sm text-mono-sm'
       }`}
     >
-      <span className="text-bp-muted">Start · {startShort}</span>
-      <span className="text-bp-green font-semibold">
+      <span className="text-on-surface-muted">Start · {startShort}</span>
+      <span className="text-success font-semibold">
         Finished · {finishedShort} ({paceFlow.totalVideos} / {paceFlow.totalVideos} ·{' '}
         {completionDaysLabel})
       </span>
       <span
         className={
-          paceFlow.completionOutcome === 'late' ? 'text-bp-amber font-semibold' : 'text-bp-muted'
+          paceFlow.completionOutcome === 'late' ? 'text-primary font-semibold' : 'text-on-surface-muted'
         }
       >
         Target · {targetShort}
@@ -1203,29 +1204,29 @@ export function PaceFlowChart({
     return (
       <div className="w-full flex flex-col gap-gutter-xs">
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-          <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-bp-ink">
+          <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-on-surface">
             PACE FLOW · SACRED TIMELINE
           </span>
           <div className="flex flex-wrap items-center gap-gutter-sm text-[11px]">
             {isSealedCompletion ? (
               <>
-                <span className="inline-flex items-center gap-gutter-xs font-mono text-bp-muted">
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-on-surface-muted">
                   <span className="inline-block w-2.5 h-0.5 bg-brutal-ink" /> BASELINE
                 </span>
-                <span className="inline-flex items-center gap-gutter-xs font-mono text-bp-green font-semibold">
-                  <span className="inline-block w-2.5 h-0.5 bg-bp-green" /> SEALED
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-success font-semibold">
+                  <span className="inline-block w-2.5 h-0.5 bg-success" /> SEALED
                 </span>
               </>
             ) : (
               <>
-                <span className="inline-flex items-center gap-gutter-xs font-mono text-bp-ink font-semibold">
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-on-surface font-semibold">
                   <span className="inline-block w-2.5 h-0.5 bg-brutal-ink" /> IDEAL
                 </span>
-                <span className="inline-flex items-center gap-gutter-xs font-mono text-bp-green font-semibold">
-                  <span className="inline-block w-2.5 h-0.5 bg-bp-green" /> AHEAD
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-success font-semibold">
+                  <span className="inline-block w-2.5 h-0.5 bg-success" /> AHEAD
                 </span>
-                <span className="inline-flex items-center gap-gutter-xs font-mono text-bp-red font-semibold">
-                  <span className="inline-block w-2.5 h-0.5 bg-bp-red" /> BEHIND
+                <span className="inline-flex items-center gap-gutter-xs font-mono text-red-400 font-semibold">
+                  <span className="inline-block w-2.5 h-0.5 bg-red-600" /> BEHIND
                 </span>
               </>
             )}
@@ -1244,32 +1245,32 @@ export function PaceFlowChart({
           isSealedCompletion ? (
             completionFooter
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm bg-bp-surface-alt border border-bp-blue-soft rounded-md px-gutter-md py-gutter-xs font-mono tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm bg-surface-elevated border border-bp-border-soft rounded-md px-gutter-md py-gutter-xs font-mono tabular-nums">
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">START</span>
-                <span className="text-[11px] text-bp-ink font-semibold">{startMonthDay} · DAY 01</span>
+                <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">START</span>
+                <span className="text-[11px] text-on-surface font-semibold">{startMonthDay} · DAY 01</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">
+                <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">
                   TODAY (IDEAL vs ACTUAL)
                 </span>
-                <span className="text-[11px] text-bp-ink font-semibold">
+                <span className="text-[11px] text-on-surface font-semibold">
                   {formatPaceNumber(paceFlow.idealToday)}{' '}
-                  <span className="text-bp-muted">vs</span>{' '}
+                  <span className="text-on-surface-muted">vs</span>{' '}
                   {formatPaceNumber(paceFlow.actualToday)}{' '}
-                  <span className="text-bp-muted">{unitPlural}</span>
+                  <span className="text-on-surface-muted">{unitPlural}</span>
                 </span>
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">VARIANCE</span>
+                <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">VARIANCE</span>
                 <span className={`text-[11px] font-semibold ${statusMeta.textClass}`}>
                   {formatSignedPaceNumber(paceFlow.deviation)} {varianceUnitWord}
                   {varianceDaysLabel}
                 </span>
               </div>
               <div className="flex flex-col sm:items-end">
-                <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">TARGET</span>
-                <span className="text-[11px] text-bp-ink font-semibold">{targetRightLabel}</span>
+                <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">TARGET</span>
+                <span className="text-[11px] text-on-surface font-semibold">{targetRightLabel}</span>
               </div>
             </div>
           )
@@ -1284,14 +1285,14 @@ export function PaceFlowChart({
       className="bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-md"
     >
       {/* Card Header */}
-      <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-bp-blue-soft">
+      <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-bp-border-soft">
         <div className="flex flex-wrap items-center gap-gutter-md min-w-0">
-          <h2 className="font-headline text-title-md font-bold uppercase text-bp-ink">
+          <h2 className="font-headline text-title-md font-bold uppercase text-on-surface">
             PACE FLOW —
           </h2>
           {headerControls ??
             (playlistTitle ? (
-              <span className="font-mono text-mono-sm font-semibold px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-ink truncate max-w-full sm:max-w-xs">
+              <span className="font-mono text-mono-sm font-semibold px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface truncate max-w-full sm:max-w-xs">
                 {playlistTitle}
               </span>
             ) : null)}
@@ -1307,35 +1308,35 @@ export function PaceFlowChart({
         isSealedCompletion ? (
           completionFooter
         ) : (
-          <footer className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md bg-bp-surface-alt border border-bp-blue-soft rounded-md px-gutter-lg py-gutter-sm font-mono tabular-nums">
+          <footer className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md bg-surface-elevated border border-bp-border-soft rounded-md px-gutter-lg py-gutter-sm font-mono tabular-nums">
             <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">START</span>
-              <span className="text-mono-sm text-bp-ink font-semibold">{startMonthDay} · DAY 01</span>
+              <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">START</span>
+              <span className="text-mono-sm text-on-surface font-semibold">{startMonthDay} · DAY 01</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">
+              <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">
                 TODAY (IDEAL vs ACTUAL)
               </span>
-              <span className="text-mono-sm text-bp-ink font-semibold">
+              <span className="text-mono-sm text-on-surface font-semibold">
                 {formatPaceNumber(paceFlow.idealToday)}{' '}
-                <span className="text-bp-muted">vs</span>{' '}
+                <span className="text-on-surface-muted">vs</span>{' '}
                 {formatPaceNumber(paceFlow.actualToday)}{' '}
-                <span className="text-bp-muted">{unitPlural}</span>
+                <span className="text-on-surface-muted">{unitPlural}</span>
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">VARIANCE</span>
+              <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">VARIANCE</span>
               <span className={`text-mono-sm font-semibold ${statusMeta.textClass}`}>
                 {formatSignedPaceNumber(paceFlow.deviation)} {varianceUnitWord}
                 {varianceDaysLabel}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">TARGET</span>
-              <span className="text-mono-sm text-bp-ink font-semibold">{targetRightLabel}</span>
+              <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">TARGET</span>
+              <span className="text-mono-sm text-on-surface font-semibold">{targetRightLabel}</span>
             </div>
             <div className="flex flex-col lg:items-end col-span-2 sm:col-span-1">
-              <span className="text-[10px] uppercase tracking-wider text-bp-muted font-semibold">STATUS</span>
+              <span className="text-[10px] uppercase tracking-wider text-on-surface-muted font-semibold">STATUS</span>
               <span className={`text-mono-sm font-semibold ${statusMeta.textClass}`}>
                 {paceFlow.statusLabel.toUpperCase()}
               </span>

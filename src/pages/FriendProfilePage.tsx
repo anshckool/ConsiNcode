@@ -40,7 +40,7 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
       <main className="p-page-margin">
         <div className="bp-card rounded-md p-gutter-xl flex items-center gap-gutter-md">
           <span className="w-2.5 h-2.5 rounded-full bg-bp-blue shrink-0" aria-hidden="true" />
-          <span className="font-body text-body-sm text-bp-muted">
+          <span className="font-body text-body-sm text-on-surface-muted">
             Loading learner profile...
           </span>
         </div>
@@ -55,7 +55,7 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
           <button
             type="button"
             onClick={() => onNavigate('/friends')}
-            className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-bp-muted hover:text-bp-ink"
+            className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-muted hover:text-on-surface"
           >
             <span aria-hidden="true">←</span>
             <span>Back to Friends</span>
@@ -63,10 +63,10 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
         </div>
         <div
           role="alert"
-          className="bg-bp-surface border border-bp-red rounded-lg p-gutter-xl flex flex-col gap-gutter-sm"
+          className="bg-surface border border-red-500 rounded-lg p-gutter-xl flex flex-col gap-gutter-sm"
         >
-          <h2 className="font-title text-title-md text-bp-ink">Profile unavailable</h2>
-          <p className="font-body text-body-sm text-bp-muted">
+          <h2 className="font-title text-title-md text-on-surface">Profile unavailable</h2>
+          <p className="font-body text-body-sm text-on-surface-muted">
             {error ?? 'This profile is private.'}
           </p>
         </div>
@@ -80,7 +80,7 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
         <button
           type="button"
           onClick={() => onNavigate('/friends')}
-          className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-bp-muted hover:text-bp-ink transition-colors duration-state-change"
+          className="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change"
         >
           <span aria-hidden="true">←</span>
           <span>Back to Friends</span>
@@ -97,35 +97,35 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
             <img
               src={data.avatar_url}
               alt={data.display_name}
-              className="w-14 h-14 rounded-full border border-bp-blue-soft object-cover shrink-0"
+              className="w-14 h-14 rounded-full border border-bp-border-soft object-cover shrink-0"
             />
           ) : (
             <div
-              className="w-14 h-14 rounded-full bg-bp-surface-alt border border-bp-blue-soft flex items-center justify-center shrink-0"
+              className="w-14 h-14 rounded-full bg-surface-elevated border border-bp-border-soft flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
-              <span className="font-title text-title-md text-bp-ink">
+              <span className="font-title text-title-md text-on-surface">
                 {getInitials(data.display_name)}
               </span>
             </div>
           )}
 
           <div className="flex flex-col gap-gutter-sm min-w-0">
-            <h2 className="font-headline text-headline-lg text-bp-ink leading-tight">
+            <h2 className="font-headline text-headline-lg text-on-surface leading-tight">
               {data.display_name}
             </h2>
-            <p className="font-body text-body-md text-bp-ink">
+            <p className="font-body text-body-md text-on-surface">
               {data.bio || 'Focused on consistent YouTube playlist learning.'}
             </p>
             <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-              <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-red rounded-md text-bp-red tabular-nums">
+              <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-red-500 rounded-md text-red-400 tabular-nums">
                 {data.current_streak}-day streak
               </span>
-              <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-muted tabular-nums">
+              <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-on-surface-muted tabular-nums">
                 {data.total_active_days} days active
               </span>
               {data.is_friend ? (
-                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded-md text-bp-green">
+                <span className="font-label text-label-md px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded-md text-success">
                   Friend
                 </span>
               ) : null}
@@ -140,74 +140,74 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg"
       >
         <article className="bp-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
             CHECKPOINTS DONE
           </span>
-          <span className="font-headline text-headline-lg font-bold text-bp-red tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-red-400 tabular-nums leading-none">
             {data.stats.checkpoints_done}
           </span>
-          <span className="font-body text-body-sm text-bp-muted tabular-nums">
+          <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
             across {data.stats.playlists_total}{' '}
             {data.stats.playlists_total === 1 ? 'playlist' : 'playlists'}
           </span>
         </article>
 
         <article className="bp-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
             TIME WATCHED
           </span>
-          <span className="font-headline text-headline-lg font-bold text-bp-red tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-red-400 tabular-nums leading-none">
             {formatDurationHM(data.stats.time_watched_sec)}
           </span>
-          <span className="font-body text-body-sm text-bp-muted">total study time</span>
+          <span className="font-body text-body-sm text-on-surface-muted">total study time</span>
         </article>
 
         <article className="bp-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
             PLAYLISTS COMPLETED
           </span>
-          <span className="font-headline text-headline-lg font-bold text-bp-red tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-red-400 tabular-nums leading-none">
             {data.stats.playlists_completed} / {data.stats.playlists_total}
           </span>
-          <span className="font-body text-body-sm text-bp-muted">completed</span>
+          <span className="font-body text-body-sm text-on-surface-muted">completed</span>
         </article>
 
         <article className="bp-card rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+          <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
             STUDY GROUPS
           </span>
-          <span className="font-headline text-headline-lg font-bold text-bp-red tabular-nums leading-none">
+          <span className="font-headline text-headline-lg font-bold text-red-400 tabular-nums leading-none">
             {data.stats.study_groups_count}
           </span>
-          <span className="font-body text-body-sm text-bp-muted">active groups</span>
+          <span className="font-body text-body-sm text-on-surface-muted">active groups</span>
         </article>
       </section>
 
       {/* Current Focus + Shared Playlists Comparison */}
       <section className="grid grid-cols-1 lg:grid-cols-5 gap-gutter-lg items-start">
         <article className="lg:col-span-2 bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-md">
-          <header className="pb-gutter-md border-b border-bp-blue-soft">
-            <h3 className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+          <header className="pb-gutter-md border-b border-bp-border-soft">
+            <h3 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
               CURRENT FOCUS
             </h3>
           </header>
-          <p className="font-body text-body-md text-bp-ink">
+          <p className="font-body text-body-md text-on-surface">
             {data.current_focus || 'No current focus specified.'}
           </p>
         </article>
 
         <article className="lg:col-span-3 bp-card rounded-md p-gutter-xl flex flex-col gap-gutter-xl">
-          <header className="pb-gutter-md border-b border-bp-blue-soft flex items-center justify-between gap-gutter-md">
-            <h3 className="font-label text-label-sm uppercase tracking-wider text-bp-muted">
+          <header className="pb-gutter-md border-b border-bp-border-soft flex items-center justify-between gap-gutter-md">
+            <h3 className="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">
               SHARED PLAYLISTS COMPARISON
             </h3>
-            <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
+            <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
               {data.shared_playlists.length} SHARED
             </span>
           </header>
 
           {data.shared_playlists.length === 0 ? (
-            <p className="font-body text-body-sm text-bp-muted">
+            <p className="font-body text-body-sm text-on-surface-muted">
               You and {data.display_name} do not share any playlists yet.
             </p>
           ) : (
@@ -219,7 +219,7 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
                   <div
                     key={pl.youtube_playlist_id}
                     className={`flex flex-col gap-gutter-md ${
-                      idx > 0 ? 'pt-gutter-md border-t border-bp-blue-soft' : ''
+                      idx > 0 ? 'pt-gutter-md border-t border-bp-border-soft' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-gutter-md">
@@ -228,30 +228,30 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
                         onClick={() =>
                           onNavigate(`/playlist/${encodeURIComponent(pl.youtube_playlist_id)}`)
                         }
-                        className="text-left font-title text-title-md text-bp-ink hover:text-bp-red truncate"
+                        className="text-left font-title text-title-md text-on-surface hover:text-red-400 truncate"
                       >
                         {pl.title}
                       </button>
-                      <span className="font-body text-body-sm text-bp-muted shrink-0 tabular-nums">
+                      <span className="font-body text-body-sm text-on-surface-muted shrink-0 tabular-nums">
                         {pl.total_videos} videos
                       </span>
                     </div>
 
                     <div className="flex flex-col gap-gutter-xs">
                       <div className="flex items-center justify-between text-body-sm">
-                        <span className="text-bp-muted">{data.display_name}</span>
+                        <span className="text-on-surface-muted">{data.display_name}</span>
                         <span
                           className={`font-mono text-mono-sm tabular-nums ${
-                            friendPct >= 100 ? 'text-bp-green' : 'text-bp-red'
+                            friendPct >= 100 ? 'text-success' : 'text-red-400'
                           }`}
                         >
                           {friendPct}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-bp-surface-alt rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            friendPct >= 100 ? 'bg-bp-green' : 'bg-bp-blue'
+                            friendPct >= 100 ? 'bg-success' : 'bg-bp-blue'
                           }`}
                           style={{ width: `${Math.min(100, Math.max(0, friendPct))}%` }}
                         />
@@ -260,19 +260,19 @@ export function FriendProfilePage({ targetUserId, onNavigate }: FriendProfilePag
 
                     <div className="flex flex-col gap-gutter-xs">
                       <div className="flex items-center justify-between text-body-sm">
-                        <span className="text-bp-muted">You</span>
+                        <span className="text-on-surface-muted">You</span>
                         <span
                           className={`font-mono text-mono-sm tabular-nums ${
-                            yourPct >= 100 ? 'text-bp-green' : 'text-bp-ink'
+                            yourPct >= 100 ? 'text-success' : 'text-on-surface'
                           }`}
                         >
                           {yourPct}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-bp-surface-alt rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            yourPct >= 100 ? 'bg-bp-green' : 'bg-on-surface-muted'
+                            yourPct >= 100 ? 'bg-success' : 'bg-on-surface-muted'
                           }`}
                           style={{ width: `${Math.min(100, Math.max(0, yourPct))}%` }}
                         />

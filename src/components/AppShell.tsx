@@ -95,9 +95,9 @@ export function AppShell({
   });
 
   return (
-    <div className="min-h-screen flex flex-col bp-grid-bg text-bp-ink font-body antialiased">
+    <div className="min-h-screen flex flex-col bp-grid-bg text-on-surface font-body antialiased">
       {/* Top Blueprint Drafting Header */}
-      <header className="bg-bp-surface/95 border-b-2 border-bp-blue px-page-margin py-gutter-sm sticky top-0 z-30">
+      <header className="bg-surface/95 border-b-2 border-bp-blue px-page-margin py-gutter-sm sticky top-0 z-30">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
           {/* Brand */}
           <button
@@ -105,16 +105,16 @@ export function AppShell({
             onClick={() => onNavigate('/overview')}
             className="flex items-center gap-gutter-sm shrink-0 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bp-blue"
           >
-            <div className="w-8 h-8 border border-bp-blue bg-bp-surface-alt flex items-center justify-center">
-              <span className="material-symbols-outlined icon-md text-bp-blue" aria-hidden="true">
+            <div className="w-8 h-8 border border-bp-blue bg-surface-elevated flex items-center justify-center">
+              <span className="material-symbols-outlined icon-md text-bp-blue-soft" aria-hidden="true">
                 architecture
               </span>
             </div>
             <div className="flex flex-col leading-none">
-              <span className="font-headline text-headline-md font-bold text-bp-ink tracking-tight">
+              <span className="font-headline text-headline-md font-bold text-on-surface tracking-tight">
                 consiNcode
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-bp-muted mt-0.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-muted mt-0.5">
                 PLAYLIST LEARNING TRACKER • DWG-01
               </span>
             </div>
@@ -134,7 +134,7 @@ export function AppShell({
                   className={
                     isActive
                       ? 'px-gutter-md py-gutter-xs bg-bp-blue text-white border border-bp-blue font-mono text-mono-sm font-semibold uppercase flex items-center gap-1.5'
-                      : 'px-gutter-sm py-gutter-xs bg-bp-surface border border-bp-blue-soft text-bp-ink hover:border-bp-blue hover:text-bp-blue font-mono text-mono-sm uppercase transition-colors duration-state-change'
+                      : 'px-gutter-sm py-gutter-xs bg-surface border border-bp-border-soft text-on-surface hover:border-bp-blue hover:text-bp-blue-soft font-mono text-mono-sm uppercase transition-colors duration-state-change'
                   }
                 >
                   [{item.code}] {item.label}
@@ -151,16 +151,16 @@ export function AppShell({
               aria-expanded={isStreakPopoverOpen}
               aria-controls="streak-protection-popover"
               onClick={onToggleStreakPopover}
-              className="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs bg-bp-surface bp-pill hover:bg-bp-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bp-blue"
+              className="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs bg-surface bp-pill hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bp-blue"
             >
               <span className="w-6 h-6 bg-bp-blue text-white font-mono text-mono-sm inline-flex items-center justify-center">
                 {initials}
               </span>
               <div className="flex flex-col leading-none text-left">
-                <span className="font-label text-label-md font-semibold text-bp-ink">
+                <span className="font-label text-label-md font-semibold text-on-surface">
                   {displayName}
                 </span>
-                <span className="font-mono text-label-sm text-bp-blue tabular-nums">
+                <span className="font-mono text-label-sm text-bp-blue-soft tabular-nums">
                   {currentStreak}d STREAK {isProtected ? '· PROTECTED' : ''}
                 </span>
               </div>
@@ -170,7 +170,7 @@ export function AppShell({
               type="button"
               aria-label="Notifications"
               onClick={() => setShowNotifications((prev) => !prev)}
-              className="relative inline-flex items-center justify-center w-9 h-9 bg-bp-surface text-bp-ink bp-btn"
+              className="relative inline-flex items-center justify-center w-9 h-9 bg-surface text-on-surface bp-btn"
             >
               <span className="material-symbols-outlined icon-md" aria-hidden="true">
                 notifications
@@ -178,7 +178,7 @@ export function AppShell({
               {overdueOrDueToday.length > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-bp-red border border-bp-surface"
+                  className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-600 border border-surface"
                 />
               ) : null}
             </button>
@@ -188,7 +188,7 @@ export function AppShell({
               aria-label="Sign out"
               title="Sign out"
               onClick={() => void signOut()}
-              className="inline-flex items-center justify-center w-9 h-9 bg-bp-surface text-bp-ink bp-btn"
+              className="inline-flex items-center justify-center w-9 h-9 bg-surface text-on-surface bp-btn"
             >
               <span className="material-symbols-outlined icon-md" aria-hidden="true">
                 logout
@@ -201,14 +201,14 @@ export function AppShell({
 
             {showNotifications ? (
               <div className="absolute right-0 top-12 w-72 bp-card p-gutter-md z-40 flex flex-col gap-gutter-sm">
-                <div className="flex items-center justify-between pb-gutter-xs border-b border-bp-blue-soft">
-                  <span className="font-mono text-label-sm uppercase tracking-wider text-bp-ink font-bold">
+                <div className="flex items-center justify-between pb-gutter-xs border-b border-bp-border-soft">
+                  <span className="font-mono text-label-sm uppercase tracking-wider text-on-surface font-bold">
                     Notifications
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowNotifications(false)}
-                    className="text-bp-muted hover:text-bp-ink"
+                    className="text-on-surface-muted hover:text-on-surface"
                     aria-label="Close notifications"
                   >
                     <span className="material-symbols-outlined icon-sm" aria-hidden="true">
@@ -217,7 +217,7 @@ export function AppShell({
                   </button>
                 </div>
                 {overdueOrDueToday.length === 0 ? (
-                  <p className="font-body text-body-sm text-bp-muted">
+                  <p className="font-body text-body-sm text-on-surface-muted">
                     No overdue or due-today tasks.
                   </p>
                 ) : (
@@ -226,12 +226,12 @@ export function AppShell({
                       const dl = formatTaskDeadline(t.deadline);
                       return (
                         <li key={t.id} className="flex items-center justify-between gap-gutter-sm">
-                          <span className="font-body text-body-sm text-bp-ink truncate">
+                          <span className="font-body text-body-sm text-on-surface truncate">
                             {t.title}
                           </span>
                           <span
                             className={`font-mono text-mono-sm shrink-0 font-semibold ${
-                              dl.status === 'overdue' ? 'text-bp-red' : 'text-bp-amber'
+                              dl.status === 'overdue' ? 'text-red-400' : 'text-primary'
                             }`}
                           >
                             {dl.label}
@@ -252,14 +252,14 @@ export function AppShell({
         {error ? (
           <div
             role="alert"
-            className="mx-page-margin mt-gutter-lg bp-card-sm px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md border-bp-red"
+            className="mx-page-margin mt-gutter-lg bp-card-sm px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md border-red-500"
           >
-            <span className="font-body text-body-sm font-medium text-bp-red">{error}</span>
+            <span className="font-body text-body-sm font-medium text-red-400">{error}</span>
             <button
               type="button"
               onClick={onClearError}
               aria-label="Dismiss error"
-              className="text-bp-muted hover:text-bp-ink"
+              className="text-on-surface-muted hover:text-on-surface"
             >
               <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                 close

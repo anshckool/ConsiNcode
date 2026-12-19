@@ -132,8 +132,8 @@ function TrackerAppContent() {
       return (
         <main className="p-page-margin">
           <div className="bp-card rounded-md p-gutter-xl flex items-center gap-gutter-md">
-            <span className="w-2.5 h-2.5 rounded-full bg-bp-red shrink-0" aria-hidden="true" />
-            <span className="font-body text-body-sm text-bp-muted">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0" aria-hidden="true" />
+            <span className="font-body text-body-sm text-on-surface-muted">
               Loading your study workspace...
             </span>
           </div>

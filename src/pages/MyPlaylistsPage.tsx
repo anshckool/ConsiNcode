@@ -39,10 +39,10 @@ export function MyPlaylistsPage({
       {/* Page Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-gutter-lg">
         <div className="flex items-baseline gap-gutter-md">
-          <h1 className="font-headline text-headline-lg font-bold uppercase text-bp-ink">
+          <h1 className="font-headline text-headline-lg font-bold uppercase text-on-surface">
             My Playlists
           </h1>
-          <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
+          <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
             {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'}
           </span>
         </div>
@@ -67,8 +67,8 @@ export function MyPlaylistsPage({
                   onClick={() => setActiveFilter(tab.key)}
                   className={`px-gutter-md py-gutter-xs rounded-md font-mono text-mono-sm font-semibold border transition-colors duration-state-change ${
                     isSelected
-                      ? 'bg-bp-blue text-white border-bp-blue-soft bp-btn'
-                      : 'text-bp-ink border-bp-blue-soft bg-bp-surface hover:bg-bp-surface-alt'
+                      ? 'bg-bp-blue text-white border-bp-border-soft bp-btn'
+                      : 'text-on-surface border-bp-border-soft bg-surface hover:bg-surface-elevated'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -94,7 +94,7 @@ export function MyPlaylistsPage({
           aria-label="Empty playlists state"
           className="bp-card rounded-md p-section flex flex-col items-center justify-center gap-gutter-lg text-center"
         >
-          <p className="font-body text-body-md text-bp-muted">
+          <p className="font-body text-body-md text-on-surface-muted">
             {playlists.length === 0 ? 'No playlists added yet' : 'No playlists match this filter'}
           </p>
           <button
@@ -135,10 +135,10 @@ export function MyPlaylistsPage({
                   {/* Top Row */}
                   <div className="flex items-start justify-between gap-gutter-md">
                     <div className="flex flex-col gap-gutter-xs min-w-0">
-                      <h2 className="font-headline text-headline-md font-bold text-bp-ink">
+                      <h2 className="font-headline text-headline-md font-bold text-on-surface">
                         {playlist?.title ?? youtubePlaylistId}
                       </h2>
-                      <p className="font-body text-body-sm text-bp-muted">
+                      <p className="font-body text-body-sm text-on-surface-muted">
                         {playlist?.channel_name || 'YouTube'}
                         {isPrimary ? ' · Primary' : ''}
                       </p>
@@ -156,7 +156,7 @@ export function MyPlaylistsPage({
                             cur === youtubePlaylistId ? null : youtubePlaylistId,
                           );
                         }}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-bp-surface text-bp-ink bp-btn"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface text-on-surface bp-btn"
                       >
                         <span className="material-symbols-outlined icon-md" aria-hidden="true">
                           more_horiz
@@ -174,7 +174,7 @@ export function MyPlaylistsPage({
                               setOpenMenuId(null);
                               onNavigate(`/study-plans?playlist=${encodeURIComponent(youtubePlaylistId)}`);
                             }}
-                            className="w-full text-left block px-gutter-md py-gutter-sm font-body text-body-sm text-bp-ink hover:bg-bp-surface-alt"
+                            className="w-full text-left block px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface hover:bg-surface-elevated"
                           >
                             Edit Study Plan
                           </button>
@@ -185,7 +185,7 @@ export function MyPlaylistsPage({
                                 setOpenMenuId(null);
                                 void onSelectPrimaryPlaylist(youtubePlaylistId);
                               }}
-                              className="w-full text-left block px-gutter-md py-gutter-sm font-body text-body-sm text-bp-ink hover:bg-bp-surface-alt"
+                              className="w-full text-left block px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface hover:bg-surface-elevated"
                             >
                               Set as Primary
                             </button>
@@ -196,7 +196,7 @@ export function MyPlaylistsPage({
                               setOpenMenuId(null);
                               void onDeletePlaylist(youtubePlaylistId);
                             }}
-                            className="w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-bp-red font-semibold hover:bg-bp-surface-alt"
+                            className="w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-red-400 font-semibold hover:bg-surface-elevated"
                           >
                             Delete Playlist
                           </button>
@@ -207,13 +207,13 @@ export function MyPlaylistsPage({
 
                   {/* Metadata Pills */}
                   <div className="flex flex-wrap items-center gap-gutter-sm">
-                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-ink font-semibold tabular-nums">
+                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded text-on-surface font-semibold tabular-nums">
                       {analytics.totalVideos} Videos
                     </span>
-                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-ink font-semibold tabular-nums">
+                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded text-on-surface font-semibold tabular-nums">
                       {formatDuration(analytics.adjustedTotalSec)}
                     </span>
-                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-bp-surface-alt border border-bp-blue-soft rounded text-bp-blue font-semibold tabular-nums">
+                    <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs bg-surface-elevated border border-bp-border-soft rounded text-bp-blue-soft font-semibold tabular-nums">
                       {pacePill}
                     </span>
                   </div>
@@ -221,20 +221,20 @@ export function MyPlaylistsPage({
                   {/* Progress Section */}
                   <div className="flex flex-col gap-gutter-sm">
                     <div className="flex items-center justify-between gap-gutter-md">
-                      <span className="font-body text-body-sm text-bp-muted tabular-nums">
+                      <span className="font-body text-body-sm text-on-surface-muted tabular-nums">
                         {analytics.completedCount} / {analytics.totalVideos} checkpoints
                       </span>
                       <span
                         className={`font-mono text-mono-md font-bold tabular-nums ${
-                          isCompleted ? 'text-bp-green' : 'text-bp-blue'
+                          isCompleted ? 'text-success' : 'text-bp-blue-soft'
                         }`}
                       >
                         {analytics.completionPercent}%
                       </span>
                     </div>
-                    <div className="w-full h-2.5 bg-bp-surface-alt border border-bp-blue-soft rounded-full overflow-hidden">
+                    <div className="w-full h-2.5 bg-surface-elevated border border-bp-border-soft rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${isCompleted ? 'bg-bp-green' : 'bg-bp-blue'}`}
+                        className={`h-full rounded-full ${isCompleted ? 'bg-success' : 'bg-bp-blue'}`}
                         style={{ width: `${analytics.completionPercent}%` }}
                       />
                     </div>
@@ -242,8 +242,8 @@ export function MyPlaylistsPage({
                 </div>
 
                 {/* Bottom Row */}
-                <footer className="pt-gutter-md border-t border-bp-blue-soft flex items-center justify-between gap-gutter-md">
-                  <span className="font-mono text-mono-sm text-bp-muted tabular-nums">
+                <footer className="pt-gutter-md border-t border-bp-border-soft flex items-center justify-between gap-gutter-md">
+                  <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
                     {formatDuration(analytics.adjustedRemainingSec)} left · Target: {targetDateLabel}
                   </span>
                   <a
@@ -252,7 +252,7 @@ export function MyPlaylistsPage({
                       e.preventDefault();
                       onNavigate(`/playlist/${encodeURIComponent(youtubePlaylistId)}`);
                     }}
-                    className="font-mono text-mono-sm font-bold text-bp-red hover:underline shrink-0"
+                    className="font-mono text-mono-sm font-bold text-red-400 hover:underline shrink-0"
                   >
                     OPEN →
                   </a>

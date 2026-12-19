@@ -73,28 +73,28 @@ export function PersonalChecklistPage({
       {/* 1. Page Header Bar */}
       <div className="flex flex-wrap items-end justify-between gap-gutter-lg">
         <div className="flex flex-col gap-gutter-xs">
-          <h1 className="font-headline text-headline-lg font-bold uppercase text-bp-ink">
+          <h1 className="font-headline text-headline-lg font-bold uppercase text-on-surface">
             Personal Checklist
           </h1>
-          <p className="font-mono text-mono-sm text-bp-muted">{todayFormatted}</p>
+          <p className="font-mono text-mono-sm text-on-surface-muted">{todayFormatted}</p>
         </div>
 
         <div className="flex flex-col gap-gutter-sm w-60">
           <div className="flex items-center justify-between gap-gutter-sm">
-            <span className="font-label text-label-md font-semibold text-bp-muted">
+            <span className="font-label text-label-md font-semibold text-on-surface-muted">
               Progress
             </span>
             <span
               className={`font-mono text-mono-sm font-bold tabular-nums ${
-                isAllDone ? 'text-bp-green' : 'text-bp-blue'
+                isAllDone ? 'text-success' : 'text-bp-blue-soft'
               }`}
             >
               {taskStats.completed} / {taskStats.total} completed
             </span>
           </div>
-          <div className="w-full h-2.5 bg-bp-surface border border-bp-blue-soft rounded-full overflow-hidden">
+          <div className="w-full h-2.5 bg-surface border border-bp-border-soft rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full ${isAllDone ? 'bg-bp-green' : 'bg-bp-blue'}`}
+              className={`h-full rounded-full ${isAllDone ? 'bg-success' : 'bg-bp-blue'}`}
               style={{ width: `${taskStats.completionPercent}%` }}
             />
           </div>
@@ -113,7 +113,7 @@ export function PersonalChecklistPage({
             onChange={(e) => setTitleInput(e.target.value)}
             placeholder="Add a daily task..."
             aria-label="Add a daily task"
-            className="flex-1 min-w-0 px-gutter-md py-gutter-sm bp-input rounded-md text-body-sm placeholder:text-bp-muted focus:outline-none focus:ring-2 focus:ring-bp-blue"
+            className="flex-1 min-w-0 px-gutter-md py-gutter-sm bp-input rounded-md text-body-sm placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-bp-blue"
           />
           <input
             type="text"
@@ -121,7 +121,7 @@ export function PersonalChecklistPage({
             onChange={(e) => setDeadlineInput(e.target.value)}
             placeholder="Set deadline (e.g. Today, 9:00 PM)"
             aria-label="Set deadline"
-            className="w-full sm:w-56 px-gutter-md py-gutter-sm bp-input rounded-md font-mono text-mono-sm placeholder:text-bp-muted focus:outline-none focus:ring-2 focus:ring-bp-blue"
+            className="w-full sm:w-56 px-gutter-md py-gutter-sm bp-input rounded-md font-mono text-mono-sm placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-bp-blue"
           />
           <button
             type="submit"
@@ -140,7 +140,7 @@ export function PersonalChecklistPage({
       >
         {/* Filter Tabs (Top of Card) */}
         <div
-          className="flex items-center gap-gutter-xl border-b border-bp-blue-soft pb-gutter-md"
+          className="flex items-center gap-gutter-xl border-b border-bp-border-soft pb-gutter-md"
           role="tablist"
           aria-label="Filter tasks"
         >
@@ -161,8 +161,8 @@ export function PersonalChecklistPage({
                 onClick={() => setActiveFilter(tab.key)}
                 className={`font-mono text-mono-sm font-bold border-b pb-gutter-xs transition-colors duration-state-change ${
                   isSelected
-                    ? 'text-bp-red border-bp-red'
-                    : 'text-bp-muted hover:text-bp-ink border-transparent'
+                    ? 'text-red-400 border-red-500'
+                    : 'text-on-surface-muted hover:text-on-surface border-transparent'
                 }`}
               >
                 {tab.label}
@@ -174,7 +174,7 @@ export function PersonalChecklistPage({
         {/* Task Rows (Vertical Stack) or Empty State */}
         {filteredTasks.length === 0 ? (
           <div className="py-section text-center">
-            <span className="font-body text-body-md text-bp-muted">
+            <span className="font-body text-body-md text-on-surface-muted">
               No tasks added yet
             </span>
           </div>
@@ -185,18 +185,18 @@ export function PersonalChecklistPage({
               const isEditing = editingTaskId === task.id;
               const deadlineBtnClass =
                 dl.status === 'overdue' && !task.is_completed
-                  ? 'font-mono text-mono-sm font-semibold px-gutter-sm py-gutter-xs rounded bg-bp-blue text-white border border-bp-blue-soft tabular-nums'
+                  ? 'font-mono text-mono-sm font-semibold px-gutter-sm py-gutter-xs rounded bg-bp-blue text-white border border-bp-border-soft tabular-nums'
                   : dl.status === 'today' && !task.is_completed
-                    ? 'font-mono text-mono-sm font-semibold text-bp-blue tabular-nums hover:underline'
-                    : 'font-mono text-mono-sm text-bp-muted tabular-nums hover:text-bp-ink';
+                    ? 'font-mono text-mono-sm font-semibold text-bp-blue-soft tabular-nums hover:underline'
+                    : 'font-mono text-mono-sm text-on-surface-muted tabular-nums hover:text-on-surface';
 
               return (
                 <li
                   key={task.id}
                   className={`flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md border rounded-md transition-colors duration-state-change ${
                     task.is_completed
-                      ? 'bg-bp-surface-alt border-bp-green'
-                      : 'bg-bp-surface border-bp-blue-soft hover:bg-bp-surface-alt'
+                      ? 'bg-surface-elevated border-success'
+                      : 'bg-surface border-bp-border-soft hover:bg-surface-elevated'
                   }`}
                 >
                   <div className="flex items-center gap-gutter-md min-w-0">
@@ -208,8 +208,8 @@ export function PersonalChecklistPage({
                       }
                       className={`shrink-0 inline-flex items-center justify-center ${
                         task.is_completed
-                          ? 'text-bp-green'
-                          : 'text-bp-muted hover:text-bp-ink'
+                          ? 'text-success'
+                          : 'text-on-surface-muted hover:text-on-surface'
                       }`}
                     >
                       <span
@@ -225,8 +225,8 @@ export function PersonalChecklistPage({
                     <span
                       className={`font-body text-body-md ${
                         task.is_completed
-                          ? 'text-bp-muted line-through'
-                          : 'text-bp-ink font-medium'
+                          ? 'text-on-surface-muted line-through'
+                          : 'text-on-surface font-medium'
                       }`}
                     >
                       {task.title}
@@ -253,14 +253,14 @@ export function PersonalChecklistPage({
                         />
                         <button
                           type="submit"
-                          className="px-gutter-sm py-gutter-xs bg-bp-blue text-white border border-bp-blue-soft rounded font-mono text-mono-sm font-semibold"
+                          className="px-gutter-sm py-gutter-xs bg-bp-blue text-white border border-bp-border-soft rounded font-mono text-mono-sm font-semibold"
                         >
                           Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingTaskId(null)}
-                          className="px-gutter-sm py-gutter-xs bg-bp-surface border border-bp-blue-soft text-bp-ink rounded font-mono text-mono-sm"
+                          className="px-gutter-sm py-gutter-xs bg-surface border border-bp-border-soft text-on-surface rounded font-mono text-mono-sm"
                         >
                           Cancel
                         </button>
@@ -287,7 +287,7 @@ export function PersonalChecklistPage({
                       type="button"
                       onClick={() => void onDeleteTask(task.id)}
                       aria-label="Delete task"
-                      className="inline-flex items-center justify-center text-bp-muted hover:text-bp-red"
+                      className="inline-flex items-center justify-center text-on-surface-muted hover:text-red-400"
                     >
                       <span className="material-symbols-outlined icon-sm" aria-hidden="true">
                         close
