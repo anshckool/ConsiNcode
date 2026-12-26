@@ -14,15 +14,20 @@ import {
   SUPABASE_CONFIG_ERROR,
   supabase,
 } from '../lib/supabase';
+import { DownloadDesktopButton } from '../components/DownloadDesktopButton';
+import { isDesktopMode, localDb } from '../lib/localDb';
 
 export interface AuthContextValue {
   user: User | null;
   session: Session | null;
   loading: boolean;
   authError: string | null;
+  isOfflineSession: boolean;
+  needsReauth: boolean;
   signInWithGoogle: () => Promise<void>;
-  signOut: () => Promise<void>;
+  signOut: (options?: { force?: boolean }) => Promise<void>;
   getAccessToken: () => Promise<string | null>;
+  dismissReauthPrompt: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -150,6 +155,8 @@ function GoogleLoginGate({
           <span>{isSigningIn ? 'Redirecting to Google...' : 'Continue with Google'}</span>
         </button>
 
+        <DownloadDesktopButton variant="auth" />
+
         <p className="font-mono text-label-sm text-on-surface-muted text-center border-t border-bp-border-soft pt-4">
           Private per-account progress · Supabase Auth
         </p>
@@ -183,6 +190,24 @@ export interface AuthProviderProps {
   gateUnauthenticated?: boolean;
 }
 
+function buildOfflineUser(
+  userId: string,
+  profile?: { email?: string | null; display_name?: string | null } | null,
+): User {
+  return {
+    id: userId,
+    app_metadata: {},
+    user_metadata: profile?.display_name ? { full_name: profile.display_name } : {},
+    aud: 'authenticated',
+    created_at: '',
+    email: profile?.email ?? undefined,
+  } as User;
+}
+
+function isBrowserOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 export function AuthProvider({
   children,
   gateUnauthenticated = true,
@@ -192,14 +217,79 @@ export function AuthProvider({
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [authError, setAuthError] = useState<string | null>(SUPABASE_CONFIG_ERROR);
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
+  const [isOfflineSession, setIsOfflineSession] = useState<boolean>(false);
+  const [needsReauth, setNeedsReauth] = useState<boolean>(false);
 
   const sessionRef = useRef<Session | null>(null);
   sessionRef.current = session;
+
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
+
+  const isOfflineSessionRef = useRef<boolean>(false);
+  isOfflineSessionRef.current = isOfflineSession;
 
   const resetSigningIn = useCallback(() => {
     setIsSigningIn(false);
   }, []);
   useResetOnBfcacheRestore(resetSigningIn);
+
+  const dismissReauthPrompt = useCallback(() => {
+    setNeedsReauth(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktopMode() || !isSupabaseConfigured) {
+      return;
+    }
+
+    const unsubscribe = localDb.onAuthCallback((payload) => {
+      void (async () => {
+        try {
+          if (payload.error || payload.errorDescription) {
+            setAuthError(
+              payload.errorDescription || payload.error || 'Google sign-in failed.',
+            );
+            setIsSigningIn(false);
+            return;
+          }
+
+          if (!payload.code) {
+            setAuthError('No authorization code received from Google sign-in.');
+            setIsSigningIn(false);
+            return;
+          }
+
+          const { data, error } = await supabase.auth.exchangeCodeForSession(payload.code);
+          if (error) {
+            setAuthError(error.message);
+            setIsSigningIn(false);
+            return;
+          }
+
+          const nextSession = data.session ?? null;
+          sessionRef.current = nextSession;
+          setSession(nextSession);
+          setUser(nextSession?.user ?? null);
+          setIsOfflineSession(false);
+          setNeedsReauth(false);
+          setAuthError(null);
+
+          if (nextSession?.user?.id) {
+            await localDb.setLastUserId(nextSession.user.id);
+          }
+        } catch (err) {
+          setAuthError(
+            err instanceof Error ? err.message : 'Failed to complete Google sign-in.',
+          );
+        } finally {
+          setIsSigningIn(false);
+        }
+      })();
+    });
+
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -209,16 +299,55 @@ export function AuthProvider({
 
     let isMounted = true;
 
+    const loadOfflineDesktopUser = async (): Promise<boolean> => {
+      if (!isDesktopMode()) {
+        return false;
+      }
+      try {
+        const lastUserId = await localDb.getLastUserId();
+        if (!lastUserId || !isMounted) {
+          return false;
+        }
+        let profile: { email?: string | null; display_name?: string | null } | null = null;
+        try {
+          const dashboard = await localDb.getDashboard(lastUserId);
+          profile = dashboard.profile;
+        } catch {
+          // Proceed with minimal offline user if dashboard read fails.
+        }
+        if (!isMounted) return false;
+        setSession(null);
+        sessionRef.current = null;
+        setUser(buildOfflineUser(lastUserId, profile));
+        setIsOfflineSession(true);
+        setAuthError(null);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!isMounted) return;
-      sessionRef.current = nextSession;
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
       if (nextSession) {
+        sessionRef.current = nextSession;
+        setSession(nextSession);
+        setUser(nextSession.user);
+        setIsOfflineSession(false);
+        setNeedsReauth(false);
         setAuthError(null);
         consumeOAuthReturnPath();
+        if (isDesktopMode()) {
+          void localDb.setLastUserId(nextSession.user.id);
+        }
+      } else if (event === 'SIGNED_OUT') {
+        sessionRef.current = null;
+        setSession(null);
+        setUser(null);
+        setIsOfflineSession(false);
+        setNeedsReauth(false);
       }
       setLoading(false);
     });
@@ -229,18 +358,29 @@ export function AuthProvider({
         if (!isMounted) return;
 
         if (error) {
+          if (isBrowserOffline() && (await loadOfflineDesktopUser())) {
+            return;
+          }
           setAuthError(error.message);
           setSession(null);
           setUser(null);
         } else {
           const initialSession = data.session;
-          sessionRef.current = initialSession;
-          setSession(initialSession);
-          setUser(initialSession?.user ?? null);
-
           if (initialSession) {
+            sessionRef.current = initialSession;
+            setSession(initialSession);
+            setUser(initialSession.user);
+            setIsOfflineSession(false);
             consumeOAuthReturnPath();
+            if (isDesktopMode()) {
+              void localDb.setLastUserId(initialSession.user.id);
+            }
+          } else if (isBrowserOffline() && (await loadOfflineDesktopUser())) {
+            return;
           } else {
+            sessionRef.current = null;
+            setSession(null);
+            setUser(null);
             const urlError = extractUrlAuthError();
             if (urlError) {
               setAuthError(urlError);
@@ -249,6 +389,9 @@ export function AuthProvider({
         }
       } catch (err) {
         if (!isMounted) return;
+        if (isBrowserOffline() && (await loadOfflineDesktopUser())) {
+          return;
+        }
         setAuthError(err instanceof Error ? err.message : 'Failed to load authentication session.');
       } finally {
         if (isMounted) {
@@ -257,9 +400,58 @@ export function AuthProvider({
       }
     })();
 
+    const handleOnline = () => {
+      if (!isMounted) return;
+      if (!sessionRef.current && !isOfflineSessionRef.current) {
+        return;
+      }
+
+      void (async () => {
+        try {
+          const { data, error } = await supabase.auth.refreshSession();
+          if (!isMounted) return;
+
+          if (error || !data.session) {
+            if (isOfflineSessionRef.current || userRef.current) {
+              setNeedsReauth(true);
+              setAuthError(
+                'Your session expired while offline. Please sign in again to sync your changes.',
+              );
+            }
+            return;
+          }
+
+          sessionRef.current = data.session;
+          setSession(data.session);
+          setUser(data.session.user);
+          setIsOfflineSession(false);
+          setNeedsReauth(false);
+          setAuthError(null);
+          if (isDesktopMode()) {
+            await localDb.setLastUserId(data.session.user.id);
+          }
+        } catch {
+          if (!isMounted) return;
+          if (isOfflineSessionRef.current || userRef.current) {
+            setNeedsReauth(true);
+            setAuthError(
+              'Your session expired while offline. Please sign in again to sync your changes.',
+            );
+          }
+        }
+      })();
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', handleOnline);
+    }
+
     return () => {
       isMounted = false;
       subscription.unsubscribe();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', handleOnline);
+      }
     };
   }, []);
 
@@ -273,6 +465,31 @@ export function AuthProvider({
     setIsSigningIn(true);
 
     try {
+      if (isDesktopMode()) {
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: 'http://127.0.0.1:47832/auth/callback',
+            skipBrowserRedirect: true,
+          },
+        });
+
+        if (error) {
+          setAuthError(error.message);
+          setIsSigningIn(false);
+          return;
+        }
+
+        if (!data?.url) {
+          setAuthError('Failed to generate Google sign-in URL.');
+          setIsSigningIn(false);
+          return;
+        }
+
+        await localDb.openExternal(data.url);
+        return;
+      }
+
       if (typeof window !== 'undefined') {
         const returnPath = `${window.location.pathname}${window.location.search}`;
         if (returnPath && returnPath !== '/') {
@@ -299,25 +516,69 @@ export function AuthProvider({
     }
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (options?: { force?: boolean }) => {
     if (!isSupabaseConfigured) {
       return;
     }
 
+    const activeUserId = userRef.current?.id;
+    if (isDesktopMode() && activeUserId && !options?.force) {
+      try {
+        const counts = await localDb.getOutboxCounts(activeUserId);
+        const totalUnsynced = counts.pending + counts.failed;
+        if (
+          totalUnsynced > 0 &&
+          typeof window !== 'undefined' &&
+          typeof window.confirm === 'function'
+        ) {
+          const confirmed = window.confirm(
+            `You have ${totalUnsynced} unsynced local change(s) in your outbox. They will stay saved locally for this account, but won't sync until you sign back in. Sign out anyway?`,
+          );
+          if (!confirmed) {
+            return;
+          }
+        }
+      } catch {
+        // Proceed with sign-out if outbox count lookup fails.
+      }
+    }
+
     setAuthError(null);
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      setAuthError(error.message);
-      return;
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error && !isBrowserOffline()) {
+        setAuthError(error.message);
+        return;
+      }
+    } catch (err) {
+      if (!isBrowserOffline()) {
+        setAuthError(err instanceof Error ? err.message : 'Failed to sign out.');
+        return;
+      }
+    }
+
+    if (isDesktopMode()) {
+      // Never clear or mix another user's outbox; only clear last_user_id pointer.
+      try {
+        await localDb.setLastUserId(null);
+      } catch {
+        // Ignore IPC errors on sign-out.
+      }
     }
 
     sessionRef.current = null;
     setSession(null);
     setUser(null);
+    setIsOfflineSession(false);
+    setNeedsReauth(false);
   }, []);
 
   const getAccessToken = useCallback(async (): Promise<string | null> => {
     if (!isSupabaseConfigured) {
+      return null;
+    }
+
+    if (isOfflineSessionRef.current && !sessionRef.current) {
       return null;
     }
 
@@ -342,18 +603,34 @@ export function AuthProvider({
       session,
       loading,
       authError,
+      isOfflineSession,
+      needsReauth,
       signInWithGoogle,
       signOut,
       getAccessToken,
+      dismissReauthPrompt,
     }),
-    [user, session, loading, authError, signInWithGoogle, signOut, getAccessToken],
+    [
+      user,
+      session,
+      loading,
+      authError,
+      isOfflineSession,
+      needsReauth,
+      signInWithGoogle,
+      signOut,
+      getAccessToken,
+      dismissReauthPrompt,
+    ],
   );
+
+  const isAuthenticated = Boolean(user && (session || isOfflineSession));
 
   let renderedContent = children;
   if (gateUnauthenticated) {
     if (loading) {
       renderedContent = <AuthLoadingScreen />;
-    } else if (!session || !user) {
+    } else if (!isAuthenticated) {
       renderedContent = (
         <GoogleLoginGate
           errorMessage={authError}
@@ -371,14 +648,14 @@ export function AuthProvider({
  * Explicit auth gate wrapper for apps that mount `<AuthProvider gateUnauthenticated={false}>`.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
-  const { user, session, loading, authError, signInWithGoogle } = useAuth();
+  const { user, session, loading, authError, isOfflineSession, signInWithGoogle } = useAuth();
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   useEffect(() => {
-    if (authError) {
+    if (authError || user) {
       setIsSigningIn(false);
     }
-  }, [authError]);
+  }, [authError, user]);
 
   const resetSigningIn = useCallback(() => {
     setIsSigningIn(false);
@@ -394,7 +671,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return <AuthLoadingScreen />;
   }
 
-  if (!session || !user) {
+  if (!user || (!session && !isOfflineSession)) {
     return (
       <GoogleLoginGate
         errorMessage={authError}

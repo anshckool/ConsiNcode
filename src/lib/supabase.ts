@@ -55,6 +55,7 @@ export const supabase: SupabaseClient<Database> = createClient<Database>(
   isSupabaseConfigured ? supabaseAnonKey : 'placeholder-anon-key',
   {
     auth: {
+      flowType: 'pkce',
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,

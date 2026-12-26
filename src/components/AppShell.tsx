@@ -4,6 +4,7 @@ import { formatTaskDeadline } from '../services/trackerService';
 import type { PrimaryDeadlineInfo, StreakStats, TaskStats } from '../hooks/useTrackerData';
 import type { Profile, StreakProtectionStatus, Task } from '../types/database';
 import { StreakProtectionPopover } from './StreakProtectionPopover';
+import { DownloadDesktopButton } from './DownloadDesktopButton';
 
 export type AppNavRoute =
   | 'overview'
@@ -33,6 +34,16 @@ interface AppShellProps {
   onToggleTask: (taskId: string) => Promise<void>;
   error: string | null;
   onClearError: () => void;
+  isOnline?: boolean;
+  isSyncing?: boolean;
+  pendingSyncCount?: number;
+  failedSyncCount?: number;
+  syncLastError?: string | null;
+  onSyncNow?: () => Promise<unknown> | void;
+  needsReauth?: boolean;
+  reauthMessage?: string | null;
+  onReauth?: () => void;
+  onDismissReauth?: () => void;
   children: ReactNode;
 }
 
@@ -68,10 +79,21 @@ export function AppShell({
   tasks,
   error,
   onClearError,
+  isOnline = true,
+  isSyncing = false,
+  pendingSyncCount = 0,
+  failedSyncCount = 0,
+  syncLastError = null,
+  onSyncNow,
+  needsReauth = false,
+  reauthMessage = null,
+  onReauth,
+  onDismissReauth,
   children,
 }: AppShellProps) {
   const { user, signOut } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showSignOutWarning, setShowSignOutWarning] = useState(false);
 
   const meta = user?.user_metadata as { full_name?: string; name?: string } | undefined;
   const email = profile?.email ?? user?.email ?? 'student@consincode.dev';
@@ -93,6 +115,33 @@ export function AppShell({
     const status = formatTaskDeadline(t.deadline).status;
     return status === 'overdue' || status === 'today';
   });
+
+  const canClickSync = isOnline && !isSyncing && Boolean(onSyncNow);
+  let syncPillLabel = 'SYNCED';
+  let syncPillClasses =
+    'border-success/70 text-success bg-surface hover:bg-surface-elevated cursor-pointer';
+  let syncPillTitle = 'All changes synced. Click to sync now.';
+
+  if (isSyncing) {
+    syncPillLabel = 'SYNCING...';
+    syncPillClasses = 'border-bp-blue text-bp-blue-soft bg-surface-elevated cursor-wait';
+    syncPillTitle = 'Syncing local changes...';
+  } else if (!isOnline) {
+    syncPillLabel = pendingSyncCount > 0 ? `OFFLINE (${pendingSyncCount} PENDING)` : 'OFFLINE';
+    syncPillClasses = 'border-amber-500/70 text-amber-300 bg-surface cursor-default';
+    syncPillTitle =
+      pendingSyncCount > 0
+        ? `Offline with ${pendingSyncCount} pending change(s). Will sync when reconnected.`
+        : 'Offline mode.';
+  } else if (failedSyncCount > 0 || syncLastError) {
+    const errCount = failedSyncCount > 0 ? failedSyncCount : 1;
+    syncPillLabel = `SYNC ERROR (${errCount})`;
+    syncPillClasses =
+      'border-red-500 text-red-400 bg-surface hover:bg-surface-elevated cursor-pointer';
+    syncPillTitle = syncLastError
+      ? `Sync error: ${syncLastError}. Click to retry.`
+      : 'Sync error. Click to retry.';
+  }
 
   return (
     <div className="min-h-screen flex flex-col bp-grid-bg text-on-surface font-body antialiased">
@@ -187,7 +236,13 @@ export function AppShell({
               type="button"
               aria-label="Sign out"
               title="Sign out"
-              onClick={() => void signOut()}
+              onClick={() => {
+                if (pendingSyncCount > 0) {
+                  setShowSignOutWarning(true);
+                } else {
+                  void signOut();
+                }
+              }}
               className="inline-flex items-center justify-center w-9 h-9 bg-surface text-on-surface bp-btn"
             >
               <span className="material-symbols-outlined icon-md" aria-hidden="true">
@@ -198,6 +253,22 @@ export function AppShell({
             <span className="hidden md:inline-flex items-center px-gutter-md py-gutter-xs bp-pill-blue font-mono text-mono-sm font-semibold uppercase tracking-wide">
               VERIFIED STUDY MODE
             </span>
+
+            <button
+              type="button"
+              disabled={!canClickSync}
+              title={syncPillTitle}
+              onClick={() => {
+                if (canClickSync) {
+                  void onSyncNow?.();
+                }
+              }}
+              className={`inline-flex items-center px-gutter-md py-gutter-xs border font-mono text-mono-sm font-semibold uppercase tracking-wide transition-colors duration-state-change ${syncPillClasses}`}
+            >
+              {syncPillLabel}
+            </button>
+
+            <DownloadDesktopButton variant="sidebar" />
 
             {showNotifications ? (
               <div className="absolute right-0 top-12 w-72 bp-card p-gutter-md z-40 flex flex-col gap-gutter-sm">
@@ -249,6 +320,66 @@ export function AppShell({
 
       {/* Main Content Area */}
       <div className="max-w-[1440px] w-full mx-auto flex-1 flex flex-col">
+        {needsReauth ? (
+          <div
+            role="alert"
+            className="mx-page-margin mt-gutter-lg bp-card-sm px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md border-amber-500/80"
+          >
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-amber-300">
+                RE-AUTHENTICATION REQUIRED
+              </span>
+              <span className="font-body text-body-sm text-on-surface">
+                {reauthMessage ||
+                  'Your session expired while offline. Sign in again to resume syncing your local changes.'}
+              </span>
+            </div>
+            <div className="flex items-center gap-gutter-sm shrink-0">
+              {onReauth ? (
+                <button
+                  type="button"
+                  onClick={onReauth}
+                  className="px-gutter-md py-gutter-xs rounded bg-bp-blue text-white bp-btn font-mono text-mono-sm font-semibold"
+                >
+                  Sign in again
+                </button>
+              ) : null}
+              {onDismissReauth ? (
+                <button
+                  type="button"
+                  onClick={onDismissReauth}
+                  aria-label="Dismiss re-authentication prompt"
+                  className="text-on-surface-muted hover:text-on-surface"
+                >
+                  <span className="material-symbols-outlined icon-sm" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {syncLastError && !error ? (
+          <div
+            role="alert"
+            className="mx-page-margin mt-gutter-lg bp-card-sm px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md border-red-500"
+          >
+            <span className="font-body text-body-sm font-medium text-red-400">
+              Sync error: {syncLastError}
+            </span>
+            {onSyncNow && isOnline ? (
+              <button
+                type="button"
+                onClick={onSyncNow}
+                className="px-gutter-md py-gutter-xs rounded bg-bp-blue text-white bp-btn font-mono text-mono-sm font-semibold"
+              >
+                Retry Sync
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
         {error ? (
           <div
             role="alert"
@@ -276,6 +407,68 @@ export function AppShell({
         onClose={onCloseStreakPopover}
         streakProtection={streakProtection}
       />
+
+      {showSignOutWarning ? (
+        <div className="fixed inset-0 z-50 bg-background/75 flex items-center justify-center p-gutter-xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-warning-title"
+            className="w-full max-w-md bp-card rounded-md flex flex-col"
+          >
+            <header className="px-gutter-xl py-gutter-lg border-b border-bp-border-soft flex items-center justify-between gap-gutter-md">
+              <div className="flex items-center gap-gutter-sm">
+                <span className="material-symbols-outlined icon-md text-amber-400" aria-hidden="true">
+                  warning
+                </span>
+                <h2
+                  id="signout-warning-title"
+                  className="font-headline text-headline-md font-bold text-on-surface"
+                >
+                  Unsynced Changes
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSignOutWarning(false)}
+                aria-label="Close sign-out warning"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface text-on-surface bp-btn"
+              >
+                <span className="material-symbols-outlined icon-md" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </header>
+            <div className="p-gutter-xl flex flex-col gap-gutter-sm">
+              <p className="font-body text-body-sm text-on-surface">
+                You have {pendingSyncCount} unsynced local change{pendingSyncCount === 1 ? '' : 's'}.
+              </p>
+              <p className="font-body text-body-sm text-on-surface-muted">
+                Your local changes will stay saved for this account and sync the next time you sign in, or you can wait until you are online to sync first.
+              </p>
+            </div>
+            <footer className="px-gutter-xl py-gutter-lg border-t border-bp-border-soft flex items-center justify-end gap-gutter-sm">
+              <button
+                type="button"
+                onClick={() => setShowSignOutWarning(false)}
+                className="px-gutter-lg py-gutter-sm rounded-md bg-surface text-on-surface bp-btn font-mono text-mono-sm font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSignOutWarning(false);
+                  void signOut({ force: true });
+                }}
+                className="px-gutter-lg py-gutter-sm rounded-md bg-bp-blue text-white bp-btn font-mono text-mono-sm font-semibold"
+              >
+                Sign Out Anyway
+              </button>
+            </footer>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

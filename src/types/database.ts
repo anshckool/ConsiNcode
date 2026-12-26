@@ -117,6 +117,8 @@ export type UserPlaylistRow = {
   plan_daily_mode: PlanDailyMode | null;
   plan_daily_target: number | null;
   added_at: string;
+  client_updated_at?: string;
+  deleted_at?: string | null;
 };
 
 export type UserPlaylistInsert = {
@@ -129,6 +131,8 @@ export type UserPlaylistInsert = {
   plan_daily_mode?: PlanDailyMode | null;
   plan_daily_target?: number | null;
   added_at?: string;
+  client_updated_at?: string;
+  deleted_at?: string | null;
 };
 
 export type UserPlaylistUpdate = {
@@ -141,6 +145,8 @@ export type UserPlaylistUpdate = {
   plan_daily_mode?: PlanDailyMode | null;
   plan_daily_target?: number | null;
   added_at?: string;
+  client_updated_at?: string;
+  deleted_at?: string | null;
 };
 
 export type UserCheckpointRow = {
@@ -149,6 +155,7 @@ export type UserCheckpointRow = {
   youtube_playlist_id: string;
   is_completed: boolean;
   completed_at: string | null;
+  client_updated_at?: string;
 };
 
 export type UserCheckpointInsert = {
@@ -157,6 +164,7 @@ export type UserCheckpointInsert = {
   youtube_playlist_id: string;
   is_completed?: boolean;
   completed_at?: string | null;
+  client_updated_at?: string;
 };
 
 export type UserCheckpointUpdate = {
@@ -165,6 +173,7 @@ export type UserCheckpointUpdate = {
   youtube_playlist_id?: string;
   is_completed?: boolean;
   completed_at?: string | null;
+  client_updated_at?: string;
 };
 
 export type TaskRow = {
@@ -175,6 +184,8 @@ export type TaskRow = {
   deadline: string | null;
   created_at: string;
   completed_at: string | null;
+  client_updated_at?: string;
+  deleted_at?: string | null;
 };
 
 export type TaskInsert = {
@@ -185,6 +196,8 @@ export type TaskInsert = {
   deadline?: string | null;
   created_at?: string;
   completed_at?: string | null;
+  client_updated_at?: string;
+  deleted_at?: string | null;
 };
 
 export type TaskUpdate = {
@@ -195,6 +208,8 @@ export type TaskUpdate = {
   deadline?: string | null;
   created_at?: string;
   completed_at?: string | null;
+  client_updated_at?: string;
+  deleted_at?: string | null;
 };
 
 export type RecordDailyActivityArgs = {
@@ -267,6 +282,132 @@ export type GetStreakProtectionStatusArgs = {
 };
 
 export type GetStreakProtectionStatusReturns = StreakProtectionStatus;
+
+export type SyncEntity =
+  | 'user_checkpoints'
+  | 'user_playlists'
+  | 'tasks'
+  | 'profiles';
+
+export type SyncAction = 'upsert' | 'update' | 'delete';
+
+export type ApplyMutationArgs = {
+  p_mutation_id: string;
+  p_entity: SyncEntity | string;
+  p_record_id: string;
+  p_action: SyncAction | string;
+  p_payload: Json;
+  p_client_updated_at: string;
+};
+
+export type ApplyMutationResult = {
+  applied: boolean;
+  duplicate: boolean;
+  mutation_id: string;
+  effective_ts?: string;
+};
+
+export type OutboxMutationStatus = 'pending' | 'failed';
+
+export type OutboxMutation = {
+  seq: number;
+  mutation_id: string;
+  user_id: string;
+  entity: SyncEntity | string;
+  record_id: string;
+  action: SyncAction | string;
+  payload_json: string;
+  client_updated_at: string;
+  status: OutboxMutationStatus;
+  attempts: number;
+  last_error: string | null;
+};
+
+export type OutboxCounts = {
+  pending: number;
+  failed: number;
+  total: number;
+};
+
+export type SyncStatusState = 'synced' | 'syncing' | 'offline' | 'error';
+
+export type SyncStatus = {
+  isOnline: boolean;
+  isSyncing: boolean;
+  pendingCount: number;
+  failedCount: number;
+  lastSyncedAt: string | null;
+  lastError: string | null;
+  state: SyncStatusState;
+};
+
+export type DesktopSyncSnapshot = {
+  profile?: ProfileRow | null;
+  playlists?: PlaylistRow[];
+  playlistVideos?: PlaylistVideoRow[];
+  userPlaylists?: UserPlaylistRow[];
+  checkpoints?: UserCheckpointRow[];
+  tasks?: TaskRow[];
+  streakProtections?: StreakProtectionRow[];
+};
+
+export type DesktopAuthCallbackPayload = {
+  code: string | null;
+  error?: string | null;
+  errorDescription?: string | null;
+};
+
+export interface DesktopBridge {
+  isDesktop: true;
+  getDashboard(userId: string): Promise<import('../services/trackerService').DashboardData>;
+  getWorkspace(
+    userId: string,
+    youtubePlaylistId: string,
+  ): Promise<import('../services/trackerService').PlaylistWorkspaceData>;
+  setCheckpoint(
+    userId: string,
+    youtubePlaylistId: string,
+    videoId: string,
+    isCompleted: boolean,
+    activityDate?: string,
+  ): Promise<import('../services/trackerService').CheckpointToggleResult>;
+  updatePlaybackSpeed(
+    userId: string,
+    youtubePlaylistId: string,
+    speed: number,
+  ): Promise<UserPlaylistRow>;
+  saveStudyPlan(
+    userId: string,
+    youtubePlaylistId: string,
+    plan: import('../services/trackerService').StudyPlanPayload,
+  ): Promise<UserPlaylistRow>;
+  deletePlaylist(userId: string, youtubePlaylistId: string): Promise<void>;
+  setPrimaryPlaylist(userId: string, youtubePlaylistId: string | null): Promise<ProfileRow>;
+  createTask(userId: string, title: string, deadline?: string | null): Promise<TaskRow>;
+  setTaskCompleted(
+    userId: string,
+    taskId: string,
+    isCompleted: boolean,
+  ): Promise<import('../services/trackerService').TaskToggleResult>;
+  updateTaskDeadline(userId: string, taskId: string, deadline: string | null): Promise<TaskRow>;
+  deleteTask(userId: string, taskId: string): Promise<void>;
+  getPendingMutations(userId: string): Promise<OutboxMutation[]>;
+  markSynced(mutationIds: string[]): Promise<void>;
+  markFailed(mutationId: string, errorMessage: string): Promise<void>;
+  mergeSnapshot(userId: string, snapshot: DesktopSyncSnapshot): Promise<void>;
+  getLastUserId(): Promise<string | null>;
+  setLastUserId(userId: string | null): Promise<string | null>;
+  getOutboxCounts(userId: string): Promise<OutboxCounts>;
+  clearUserSyncData(userId: string): Promise<void>;
+  openExternal(url: string): Promise<void>;
+  onAuthCallback(callback: (payload: DesktopAuthCallbackPayload) => void): () => void;
+}
+
+declare global {
+  interface Window {
+    consincodeDesktop?: DesktopBridge;
+  }
+}
 
 export type Database = {
   public: {
@@ -369,6 +510,10 @@ export type Database = {
       get_streak_protection_status: {
         Args: GetStreakProtectionStatusArgs;
         Returns: GetStreakProtectionStatusReturns;
+      };
+      apply_mutation: {
+        Args: ApplyMutationArgs;
+        Returns: ApplyMutationResult;
       };
     };
     Enums: {

@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { formatDuration, formatTimestamp, formatVerboseDuration } from '../lib/analytics';
-import type {
-  ImportPlaylistResult,
-  PreviewPlaylistResult,
-  StudyPlanPayload,
+import { isNetworkError } from '../lib/syncEngine';
+import {
+  OFFLINE_IMPORT_BLOCKED_CODE,
+  OFFLINE_IMPORT_BLOCKED_MESSAGE,
+  type ImportPlaylistResult,
+  type PreviewPlaylistResult,
+  type StudyPlanPayload,
 } from '../services/trackerService';
 import type { AllowedChunkMinutes, PlanDailyMode } from '../types/database';
 
@@ -11,6 +14,7 @@ const CHUNK_OPTIONS: readonly AllowedChunkMinutes[] = [15, 20, 30, 45];
 
 interface AddPlaylistModalProps {
   isOpen: boolean;
+  isOnline?: boolean;
   onClose: () => void;
   onPreview: (url: string, chunkMinutes?: AllowedChunkMinutes) => Promise<PreviewPlaylistResult>;
   onImport: (
@@ -21,8 +25,17 @@ interface AddPlaylistModalProps {
   onImported: (youtubePlaylistId: string) => void;
 }
 
+function isOfflineOrNetworkError(err: unknown): boolean {
+  if (!err) return false;
+  if (typeof err === 'object' && 'code' in err && (err as { code?: unknown }).code === OFFLINE_IMPORT_BLOCKED_CODE) {
+    return true;
+  }
+  return isNetworkError(err);
+}
+
 export function AddPlaylistModal({
   isOpen,
+  isOnline,
   onClose,
   onPreview,
   onImport,
@@ -33,6 +46,7 @@ export function AddPlaylistModal({
   const [isFetching, setIsFetching] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isOfflineBlocked, setIsOfflineBlocked] = useState(false);
   const [chunkMinutes, setChunkMinutes] = useState<AllowedChunkMinutes>(20);
 
   const [includePlan, setIncludePlan] = useState(true);
@@ -40,14 +54,95 @@ export function AddPlaylistModal({
   const [dailyMode, setDailyMode] = useState<PlanDailyMode>('lectures');
   const [dailyPace, setDailyPace] = useState('2');
 
+  const effectiveIsOnline =
+    isOnline ?? (typeof navigator !== 'undefined' ? navigator.onLine : true);
+
   if (!isOpen) return null;
 
   function handleClose() {
     setError(null);
+    setIsOfflineBlocked(false);
     onClose();
   }
 
+  if (!effectiveIsOnline || isOfflineBlocked) {
+    return (
+      <div className="fixed inset-0 z-40 bg-background/75 flex items-center justify-center p-gutter-xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="offline-modal-title"
+          className="w-full max-w-md bp-card rounded-md flex flex-col"
+        >
+          <header className="px-gutter-xl py-gutter-lg border-b border-bp-border-soft flex items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <span
+                className="material-symbols-outlined icon-md text-amber-400"
+                aria-hidden="true"
+              >
+                wifi_off
+              </span>
+              <h1
+                id="offline-modal-title"
+                className="font-headline text-headline-md font-bold text-on-surface"
+              >
+                You are offline
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close offline dialog"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface text-on-surface bp-btn"
+            >
+              <span className="material-symbols-outlined icon-md" aria-hidden="true">
+                close
+              </span>
+            </button>
+          </header>
+
+          <div className="p-gutter-xl flex flex-col gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <span className="font-mono text-label-sm font-bold uppercase tracking-wider px-gutter-sm py-gutter-xs rounded bg-surface border border-amber-500/70 text-amber-300">
+                OFFLINE MODE
+              </span>
+            </div>
+            <p className="font-body text-body-sm text-on-surface">
+              {OFFLINE_IMPORT_BLOCKED_MESSAGE}
+            </p>
+            <p className="font-body text-body-sm text-on-surface-muted">
+              Your existing playlists, study plans, and checklist remain available offline.
+            </p>
+          </div>
+
+          <footer className="px-gutter-xl py-gutter-lg border-t border-bp-border-soft flex items-center justify-end gap-gutter-sm">
+            {effectiveIsOnline && isOfflineBlocked ? (
+              <button
+                type="button"
+                onClick={() => setIsOfflineBlocked(false)}
+                className="px-gutter-lg py-gutter-sm rounded-md bg-surface text-on-surface bp-btn font-mono text-mono-sm font-semibold"
+              >
+                Try Again
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleClose}
+              className="px-gutter-lg py-gutter-sm rounded-md bg-bp-blue text-white bp-btn font-mono text-mono-sm font-semibold"
+            >
+              Close
+            </button>
+          </footer>
+        </div>
+      </div>
+    );
+  }
+
   async function handleFetch(requestedChunk: AllowedChunkMinutes = chunkMinutes) {
+    if (!effectiveIsOnline) {
+      setIsOfflineBlocked(true);
+      return;
+    }
     setError(null);
     setIsFetching(true);
     try {
@@ -55,7 +150,11 @@ export function AddPlaylistModal({
       setPreview(result);
     } catch (err) {
       setPreview(null);
-      setError(err instanceof Error ? err.message : 'Failed to fetch playlist or video.');
+      if (isOfflineOrNetworkError(err)) {
+        setIsOfflineBlocked(true);
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to fetch playlist or video.');
+      }
     } finally {
       setIsFetching(false);
     }
@@ -77,6 +176,10 @@ export function AddPlaylistModal({
 
   async function handleImport(e: FormEvent) {
     e.preventDefault();
+    if (!effectiveIsOnline) {
+      setIsOfflineBlocked(true);
+      return;
+    }
     setError(null);
     setIsImporting(true);
     try {
@@ -96,7 +199,11 @@ export function AddPlaylistModal({
       setChunkMinutes(20);
       onImported(imported.playlist.youtube_playlist_id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to import playlist or video.');
+      if (isOfflineOrNetworkError(err)) {
+        setIsOfflineBlocked(true);
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to import playlist or video.');
+      }
     } finally {
       setIsImporting(false);
     }

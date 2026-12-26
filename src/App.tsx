@@ -57,7 +57,7 @@ function extractFriendUserId(pathname: string): string | null {
 }
 
 function TrackerAppContent() {
-  const { user } = useAuth();
+  const { user, needsReauth, authError, signInWithGoogle, dismissReauthPrompt } = useAuth();
   const [location, setLocation] = useState<ParsedLocation>(readLocation);
   const [isAddModalOpen, setIsAddModalOpen] = useState(
     () => window.location.pathname === '/add-playlist',
@@ -298,11 +298,22 @@ function TrackerAppContent() {
         tracker.clearError();
         social.clearError();
       }}
+      isOnline={tracker.isOnline}
+      isSyncing={tracker.isSyncing}
+      pendingSyncCount={tracker.pendingSyncCount}
+      failedSyncCount={tracker.failedSyncCount}
+      syncLastError={tracker.syncLastError}
+      onSyncNow={tracker.syncNow}
+      needsReauth={needsReauth}
+      reauthMessage={authError}
+      onReauth={() => void signInWithGoogle()}
+      onDismissReauth={dismissReauthPrompt}
     >
       {renderPage()}
 
       <AddPlaylistModal
         isOpen={isAddModalOpen}
+        isOnline={tracker.isOnline}
         onClose={closeAddPlaylistModal}
         onPreview={tracker.previewPlaylist}
         onImport={tracker.importPlaylist}

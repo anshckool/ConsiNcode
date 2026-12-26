@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { isDesktopMode, localDb } from '../lib/localDb';
 import type {
   AllowedChunkMinutes,
   DailyActivityResult,
@@ -75,6 +76,25 @@ export type DeadlineStatus = 'overdue' | 'today' | 'upcoming' | 'none';
 export interface FormattedTaskDeadline {
   label: string;
   status: DeadlineStatus;
+}
+
+export const OFFLINE_IMPORT_BLOCKED_CODE = 'OFFLINE_IMPORT_BLOCKED';
+export const OFFLINE_IMPORT_BLOCKED_MESSAGE =
+  'You are offline. Connect to the internet to fetch or import playlists and videos.';
+
+export class OfflineImportBlockedError extends Error {
+  readonly code = OFFLINE_IMPORT_BLOCKED_CODE;
+
+  constructor(message: string = OFFLINE_IMPORT_BLOCKED_MESSAGE) {
+    super(message);
+    this.name = 'OfflineImportBlockedError';
+  }
+}
+
+function assertOnlineForImport(): void {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new OfflineImportBlockedError();
+  }
 }
 
 const SUPABASE_PAGE_SIZE = 1000;
@@ -566,12 +586,17 @@ async function fetchPlaylistVideosOrdered(youtubePlaylistId: string): Promise<Pl
  * video checkpoints, and personal tasks for the dashboard and shared navigation shell.
  */
 export async function fetchDashboardData(userId: string): Promise<DashboardData> {
+  if (isDesktopMode()) {
+    return localDb.getDashboard(userId);
+  }
+
   const [profileRes, userPlaylistsRes, checkpoints, tasksRes] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
     supabase
       .from('user_playlists')
       .select('*, playlists(*)')
       .eq('user_id', userId)
+      .is('deleted_at', null)
       .order('added_at', { ascending: true }),
     fetchPaginatedRows<UserCheckpoint>((from, to) =>
       supabase
@@ -584,6 +609,7 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
       .from('tasks')
       .select('*')
       .eq('user_id', userId)
+      .is('deleted_at', null)
       .order('created_at', { ascending: false }),
   ]);
 
@@ -646,6 +672,8 @@ export async function previewPlaylist(
   accessToken: string,
   chunkMinutes?: AllowedChunkMinutes,
 ): Promise<PreviewPlaylistResult> {
+  assertOnlineForImport();
+
   const trimmedUrl = url.trim();
   if (!trimmedUrl) {
     throw new Error('Please enter a YouTube playlist or video URL.');
@@ -776,6 +804,8 @@ export async function importPlaylist(
   userId?: string,
   chunkMinutes?: AllowedChunkMinutes,
 ): Promise<ImportPlaylistResult> {
+  assertOnlineForImport();
+
   const { playlist, videos, cached, breakdownMode } = await previewPlaylist(
     url,
     accessToken,
@@ -818,14 +848,24 @@ export async function importPlaylist(
   }
 
   const row = inserted as UserPlaylist;
+  const normalizedUserPlaylist: UserPlaylist = {
+    ...row,
+    playback_speed: Number(row.playback_speed) || 1,
+    plan_daily_target: row.plan_daily_target !== null ? Number(row.plan_daily_target) : null,
+  };
+
+  if (isDesktopMode()) {
+    await localDb.mergeSnapshot(resolvedUserId, {
+      playlists: [playlist],
+      playlistVideos: videos,
+      userPlaylists: [normalizedUserPlaylist],
+    });
+  }
+
   return {
     playlist,
     videos,
-    userPlaylist: {
-      ...row,
-      playback_speed: Number(row.playback_speed) || 1,
-      plan_daily_target: row.plan_daily_target !== null ? Number(row.plan_daily_target) : null,
-    },
+    userPlaylist: normalizedUserPlaylist,
     cached,
     breakdownMode,
   };
@@ -839,6 +879,10 @@ export async function fetchPlaylistWorkspace(
   userId: string,
   youtubePlaylistId: string,
 ): Promise<PlaylistWorkspaceData> {
+  if (isDesktopMode()) {
+    return localDb.getWorkspace(userId, youtubePlaylistId);
+  }
+
   const [playlistRes, videos, userPlaylistRes, checkpoints] = await Promise.all([
     supabase
       .from('playlists')
@@ -851,6 +895,7 @@ export async function fetchPlaylistWorkspace(
       .select('*')
       .eq('user_id', userId)
       .eq('youtube_playlist_id', youtubePlaylistId)
+      .is('deleted_at', null)
       .maybeSingle(),
     fetchPaginatedRows<UserCheckpoint>((from, to) =>
       supabase
@@ -967,6 +1012,16 @@ export async function toggleCheckpoint(
   videoId: string,
   isCompleted: boolean,
 ): Promise<CheckpointToggleResult> {
+  if (isDesktopMode()) {
+    return localDb.setCheckpoint(
+      userId,
+      youtubePlaylistId,
+      videoId,
+      isCompleted,
+      getLocalDateYYYYMMDD(),
+    );
+  }
+
   const completedAt = isCompleted ? new Date().toISOString() : null;
 
   const { data: checkpointData, error: upsertError } = await supabase
@@ -1017,6 +1072,10 @@ export async function updatePlaybackSpeed(
     throw new Error('Playback speed must be greater than 0.');
   }
 
+  if (isDesktopMode()) {
+    return localDb.updatePlaybackSpeed(userId, youtubePlaylistId, speed);
+  }
+
   const { data, error } = await supabase
     .from('user_playlists')
     .update({ playback_speed: speed })
@@ -1048,6 +1107,10 @@ export async function saveStudyPlan(
 ): Promise<UserPlaylist> {
   const normalized = normalizeStudyPlanPayload(plan);
 
+  if (isDesktopMode()) {
+    return localDb.saveStudyPlan(userId, youtubePlaylistId, normalized);
+  }
+
   const { data, error } = await supabase
     .from('user_playlists')
     .update(normalized)
@@ -1075,6 +1138,10 @@ export async function deleteUserPlaylist(
   userId: string,
   youtubePlaylistId: string,
 ): Promise<void> {
+  if (isDesktopMode()) {
+    return localDb.deletePlaylist(userId, youtubePlaylistId);
+  }
+
   const { error } = await supabase
     .from('user_playlists')
     .delete()
@@ -1093,6 +1160,10 @@ export async function setPrimaryPlaylist(
   userId: string,
   youtubePlaylistId: string | null,
 ): Promise<Profile> {
+  if (isDesktopMode()) {
+    return localDb.setPrimaryPlaylist(userId, youtubePlaylistId);
+  }
+
   const { data, error } = await supabase
     .from('profiles')
     .update({ primary_playlist_id: youtubePlaylistId })
@@ -1122,6 +1193,10 @@ export async function createTask(
 
   const normalizedDeadline = parseTaskDeadlineInput(deadline);
 
+  if (isDesktopMode()) {
+    return localDb.createTask(userId, trimmedTitle, normalizedDeadline);
+  }
+
   const { data, error } = await supabase
     .from('tasks')
     .insert({
@@ -1148,6 +1223,10 @@ export async function toggleTask(
   taskId: string,
   isCompleted: boolean,
 ): Promise<TaskToggleResult> {
+  if (isDesktopMode()) {
+    return localDb.setTaskCompleted(userId, taskId, isCompleted);
+  }
+
   const completedAt = isCompleted ? new Date().toISOString() : null;
 
   const { data: taskData, error: updateError } = await supabase
@@ -1192,6 +1271,10 @@ export async function updateTaskDeadline(
 ): Promise<Task> {
   const normalizedDeadline = parseTaskDeadlineInput(deadline);
 
+  if (isDesktopMode()) {
+    return localDb.updateTaskDeadline(userId, taskId, normalizedDeadline);
+  }
+
   const { data, error } = await supabase
     .from('tasks')
     .update({ deadline: normalizedDeadline })
@@ -1211,6 +1294,10 @@ export async function updateTaskDeadline(
  * Deletes a task belonging to the user.
  */
 export async function deleteTask(userId: string, taskId: string): Promise<void> {
+  if (isDesktopMode()) {
+    return localDb.deleteTask(userId, taskId);
+  }
+
   const { error } = await supabase
     .from('tasks')
     .delete()

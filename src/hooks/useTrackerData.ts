@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   calculateOverviewKPIs,
@@ -7,12 +7,14 @@ import {
   type OverviewKPIs,
   type PlaylistAnalytics,
 } from '../lib/analytics';
+import { isDesktopMode } from '../lib/localDb';
 import {
   calculatePaceFlow,
   type CompletedCheckpointInput,
   type PaceFlowResult,
 } from '../lib/paceFlow';
 import { formatProtectionBanner } from '../lib/streakProtection';
+import { syncEngine } from '../lib/syncEngine';
 import {
   createTask as createTaskService,
   deleteTask as deleteTaskService,
@@ -44,6 +46,7 @@ import type {
   PlaylistVideo,
   Profile,
   StreakProtectionStatus,
+  SyncStatus,
   Task,
   UserCheckpoint,
 } from '../types/database';
@@ -319,11 +322,13 @@ async function loadDashboardForUser(userId: string, forceRefresh = false): Promi
  * tracked playlists, checkpoints, and derived analytics synchronized across all pages.
  */
 export function useTrackerData() {
-  const { user, getAccessToken } = useAuth();
+  const { user, getAccessToken, isOfflineSession } = useAuth();
   const userId = user?.id ?? null;
 
   const [snapshot, setSnapshot] = useState<TrackerStoreState>(() => storeState);
   const [workspaceLoadingId, setWorkspaceLoadingId] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => syncEngine.getStatus());
+  const lastSyncedAtRef = useRef<string | null>(syncStatus.lastSyncedAt);
 
   useEffect(() => {
     const sync = () => setSnapshot(storeState);
@@ -333,6 +338,42 @@ export function useTrackerData() {
       storeListeners.delete(sync);
     };
   }, []);
+
+  useEffect(() => {
+    return syncEngine.subscribe(setSyncStatus);
+  }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    if (isOfflineSession) {
+      if (isDesktopMode()) {
+        void syncEngine.refreshCounts(userId);
+      }
+      return;
+    }
+
+    return syncEngine.startAutoSync(userId);
+  }, [userId, isOfflineSession]);
+
+  useEffect(() => {
+    if (!userId || !isDesktopMode()) {
+      return;
+    }
+    void syncEngine.refreshCounts(userId);
+  }, [userId, snapshot.checkpoints, snapshot.tasks, snapshot.userPlaylists, snapshot.profile]);
+
+  useEffect(() => {
+    if (!userId || !syncStatus.lastSyncedAt) {
+      return;
+    }
+    if (syncStatus.lastSyncedAt !== lastSyncedAtRef.current) {
+      lastSyncedAtRef.current = syncStatus.lastSyncedAt;
+      void loadDashboardForUser(userId, true);
+    }
+  }, [userId, syncStatus.lastSyncedAt]);
 
   useEffect(() => {
     if (!userId) {
@@ -1119,6 +1160,15 @@ export function useTrackerData() {
     [userId],
   );
 
+  const syncNow = useCallback(async () => {
+    if (!userId) {
+      return syncEngine.getStatus();
+    }
+    const nextStatus = await syncEngine.syncNow(userId);
+    await loadDashboardForUser(userId, true);
+    return nextStatus;
+  }, [userId]);
+
   return {
     profile: snapshot.profile,
     playlists: playlistsWithAnalytics,
@@ -1142,6 +1192,12 @@ export function useTrackerData() {
     isRefreshing: snapshot.isRefreshing,
     workspaceLoadingId,
     error: snapshot.error,
+    isOnline: syncStatus.isOnline,
+    isSyncing: syncStatus.isSyncing,
+    pendingSyncCount: syncStatus.pendingCount,
+    failedSyncCount: syncStatus.failedCount,
+    syncLastError: syncStatus.lastError,
+    syncNow,
     clearError,
     refreshData,
     loadWorkspace,
