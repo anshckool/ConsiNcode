@@ -117,31 +117,8 @@ export function AppShell({
   });
 
   const canClickSync = isOnline && !isSyncing && Boolean(onSyncNow);
-  let syncPillLabel = 'SYNCED';
-  let syncPillClasses =
-    'border-success/70 text-success bg-surface hover:bg-surface-elevated cursor-pointer';
-  let syncPillTitle = 'All changes synced. Click to sync now.';
-
-  if (isSyncing) {
-    syncPillLabel = 'SYNCING...';
-    syncPillClasses = 'border-bp-blue text-bp-blue-soft bg-surface-elevated cursor-wait';
-    syncPillTitle = 'Syncing local changes...';
-  } else if (!isOnline) {
-    syncPillLabel = pendingSyncCount > 0 ? `OFFLINE (${pendingSyncCount} PENDING)` : 'OFFLINE';
-    syncPillClasses = 'border-amber-500/70 text-amber-300 bg-surface cursor-default';
-    syncPillTitle =
-      pendingSyncCount > 0
-        ? `Offline with ${pendingSyncCount} pending change(s). Will sync when reconnected.`
-        : 'Offline mode.';
-  } else if (failedSyncCount > 0 || syncLastError) {
-    const errCount = failedSyncCount > 0 ? failedSyncCount : 1;
-    syncPillLabel = `SYNC ERROR (${errCount})`;
-    syncPillClasses =
-      'border-red-500 text-red-400 bg-surface hover:bg-surface-elevated cursor-pointer';
-    syncPillTitle = syncLastError
-      ? `Sync error: ${syncLastError}. Click to retry.`
-      : 'Sync error. Click to retry.';
-  }
+  void canClickSync;
+  void failedSyncCount;
 
   return (
     <div className="min-h-screen flex flex-col bp-grid-bg text-on-surface font-body antialiased">
@@ -248,24 +225,6 @@ export function AppShell({
               <span className="material-symbols-outlined icon-md" aria-hidden="true">
                 logout
               </span>
-            </button>
-
-            <span className="hidden md:inline-flex items-center px-gutter-md py-gutter-xs bp-pill-blue font-mono text-mono-sm font-semibold uppercase tracking-wide">
-              VERIFIED STUDY MODE
-            </span>
-
-            <button
-              type="button"
-              disabled={!canClickSync}
-              title={syncPillTitle}
-              onClick={() => {
-                if (canClickSync) {
-                  void onSyncNow?.();
-                }
-              }}
-              className={`inline-flex items-center px-gutter-md py-gutter-xs border font-mono text-mono-sm font-semibold uppercase tracking-wide transition-colors duration-state-change ${syncPillClasses}`}
-            >
-              {syncPillLabel}
             </button>
 
             <DownloadDesktopButton variant="sidebar" />
