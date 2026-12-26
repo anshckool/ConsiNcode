@@ -1,5 +1,5 @@
 export const DESKTOP_APP_URL =
-  'https://huggingface.co/datasets/anshckool/consiNcode-setup/resolve/main/consiNcode-Setup.exe?download=true';
+  'https://huggingface.co/datasets/anshckool/consiNcode-setup/resolve/main/consiNcode%20Setup%201.0.0.exe?download=true';
 
 function isRunningInDesktopOrStandalone(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
@@ -62,7 +62,7 @@ export function DownloadDesktopButton({
           <span>Download Desktop App</span>
         </a>
         <span className="font-mono text-[11px] text-bp-muted tabular-nums">
-          Windows (.exe) • 240 MB
+          Windows (.exe) • 117 MB
         </span>
       </div>
     );
